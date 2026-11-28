@@ -1,0 +1,789 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "linux-temporary-files-guide-2026",
+    title: "الملفات المؤقتة في لينكس: دليل شامل من /tmp إلى systemd-tmpfiles",
+    metaTitle: "الملفات المؤقتة في لينكس: دليل /tmp وsystemd-tmpfiles 2026",
+    description:
+        "دليل معمق لإدارة الملفات المؤقتة في لينكس: /tmp و/var/tmp و/run وtmpfs، systemd-tmpfiles، XDG_RUNTIME_DIR، المخاطر الأمنية (symlink attacks)، أفضل الممارسات، واستكشاف الأخطاء.",
+    keywords: [
+        "الملفات المؤقتة في لينكس",
+        "Linux temporary files",
+        "/tmp /var/tmp",
+        "systemd-tmpfiles",
+        "tmpfs",
+        "XDG_RUNTIME_DIR",
+        "mktemp",
+        "symlink attack",
+        "Linux /tmp security",
+        "إدارة الملفات المؤقتة",
+    ],
+    category: "لينكس",
+    author: "طلال عمران",
+    date: "28 نوفمبر 2026",
+    pubDate: new Date("2026-11-28"),
+    tags: ["لينكس", "systemd", "tmpfs", "أمان", "إدارة النظام"],
+    thumbnail: "/images/linux-temporary-files-guide-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة الملفات المؤقتة في لينكس" },
+    { id: "what-are-temp-files", label: "ما هي الملفات المؤقتة ولماذا توجد؟" },
+    { id: "standard-locations", label: "المواقع القياسية: /tmp و/var/tmp و/run" },
+    { id: "tmpfs", label: "tmpfs: عندما تصبح الذاكرة قرصًا" },
+    { id: "xdg-runtime", label: "XDG_RUNTIME_DIR: المساحة المؤقتة الخاصة بالمستخدم" },
+    { id: "systemd-tmpfiles", label: "systemd-tmpfiles: مدير الملفات المؤقتة الحديث" },
+    { id: "configuring-tmpfiles", label: "ضبط systemd-tmpfiles: القواعد والأولويات" },
+    { id: "application-temp", label: "إنشاء ملفات مؤقتة في التطبيقات: mktemp والقواعد الآمنة" },
+    { id: "security-risks", label: "المخاطر الأمنية: هجمات الروابط الرمزية وTOCTOU" },
+    { id: "hardening", label: "تحصين /tmp: noexec وnosuid وnodev" },
+    { id: "troubleshooting", label: "استكشاف الأخطاء: مشاكل شائعة وحلولها" },
+    { id: "best-practices", label: "أفضل الممارسات في إدارة الملفات المؤقتة" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            كل نظام لينكس، منذ لحظة إقلاعه، ينتج ملفات مؤقتة. حزم
+            التثبيت، وسجلات الجلسات، وملفات القفل، والبيانات
+            الوسيطة التي تستخدمها التطبيقات — كلها تمر عبر نظام
+            الملفات المؤقتة. ومع ذلك، فإن قليلين يفهمون كيف تُدار
+            هذه الملفات: من ينشئها، وأين تعيش، ومتى تُحذف،
+            و<strong>لماذا قد تشكل خطرًا أمنيًا</strong> إذا لم
+            تُضبط بشكل صحيح.
+        </p>
+
+        <p>
+            في 2026، لم تعد إدارة الملفات المؤقتة مجرد “امسح /tmp
+            من حين لآخر”. أصبحت <strong>systemd-tmpfiles</strong>
+            هي الأداة المركزية، مع مواقع محددة (/tmp، /var/tmp،
+            /run)، ونظام ملفات <strong>tmpfs</strong> الذي يضع
+            الملفات في الذاكرة، و<strong>XDG_RUNTIME_DIR</strong>
+            للملفات المؤقتة الخاصة بجلسة المستخدم. هذا الدليل
+            يفكك النظام من الداخل: كيف يعمل، وكيف تضبطه، وكيف
+            تحمي نفسك من الثغرات المرتبطة به.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة الملفات المؤقتة في لينكس</h2>
+
+        <p>
+            الجدول التالي يلخص المواقع الرئيسية، وأداة الإدارة،
+            والمخاطر المرتبطة بكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الموقع / الأداة</th>
+                            <th class="px-4 py-2 font-semibold">الوظيفة</th>
+                            <th class="px-4 py-2 font-semibold">ملاحظة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>/tmp</code></strong></td>
+                            <td class="px-4 py-2">ملفات مؤقتة قصيرة العمر</td>
+                            <td class="px-4 py-2">قد يكون tmpfs، يُمسح عند الإقلاع أو بعد 10 أيام</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>/var/tmp</code></strong></td>
+                            <td class="px-4 py-2">ملفات مؤقتة تُحفظ بعد الإقلاع</td>
+                            <td class="px-4 py-2">يُمسح بعد 30 يومًا افتراضيًا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>/run</code></strong></td>
+                            <td class="px-4 py-2">بيانات وقت التشغيل (مقابس، PIDs)</td>
+                            <td class="px-4 py-2">tmpfs، يُمسح عند الإقلاع</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>XDG_RUNTIME_DIR</code></strong></td>
+                            <td class="px-4 py-2">مساحة مؤقتة خاصة بجلسة المستخدم</td>
+                            <td class="px-4 py-2">عادة <code>/run/user/$UID</code>، صلاحيات 0700</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>systemd-tmpfiles</code></strong></td>
+                            <td class="px-4 py-2">إنشاء وتنظيف الملفات المؤقتة</td>
+                            <td class="px-4 py-2">القواعد في <code>/etc/tmpfiles.d/</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>tmpfs</code></strong></td>
+                            <td class="px-4 py-2">نظام ملفات في الذاكرة</td>
+                            <td class="px-4 py-2">سريع، لكنه يستهلك RAM/swap</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>هجوم Symlink</strong></td>
+                            <td class="px-4 py-2">استغلال الروابط الرمزية في /tmp</td>
+                            <td class="px-4 py-2">خطر أمني حقيقي، يُخفف بـ <code>fs.protected_symlinks</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="what-are-temp-files">ما هي الملفات المؤقتة ولماذا توجد؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/linux-temporary-files-guide-2026/01.webp"
+                alt="الملفات المؤقتة في لينكس"
+                width="1200"
+                height="655"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            الملف المؤقت هو ملف يُنشئه برنامج أثناء عمله، ولا يحتاج
+            إليه بعد انتهاء المهمة. قد يكون نسخة احتياطية من ملف
+            قبل تعديله، أو بيانات وسيطة لمعالجة كبيرة، أو ملف
+            قفل (Lock File) يمنع نسختين من البرنامج من العمل
+            معًا، أو مقبس اتصال (Socket) بين مكونات النظام.
+        </p>
+
+        <p>
+            وجود هذه الملفات ضروري لعدة أسباب: <strong>الأداء</strong>
+            (كتابة البيانات الكبيرة إلى القرص بدلًا من الذاكرة
+            قد تكون أسرع إذا كانت الذاكرة محدودة)،
+            <strong>الأمان</strong> (حفظ نسخة مؤقتة قبل
+            تعديل ملف حساس)، و<strong>التنسيق</strong>
+            (ملفات القفل تمنع تعارض العمليات). لكنها أيضًا
+            تخلق مشكلة: من ينظفها؟ ومتى؟ إذا لم تُنظف،
+            فإنها تتراكم وتستهلك مساحة القرص أو الذاكرة.
+        </p>
+
+        <h2 id="standard-locations">المواقع القياسية: /tmp و/var/tmp و/run</h2>
+
+        <p>
+            معيار <strong>FHS (Filesystem Hierarchy Standard)</strong>
+            يحدد ثلاثة مواقع رئيسية للملفات المؤقتة:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>/tmp</code>:</strong> للملفات
+                المؤقتة قصيرة العمر. يجب أن تكون الكتابة
+                متاحة للجميع (Sticky Bit)، ولكن لا يمكن
+                لأحد حذف ملفات غيره. على العديد من
+                التوزيعات الحديثة، <code>/tmp</code> هو
+                <strong>tmpfs</strong> (في الذاكرة)،
+                ويُمسح عند إعادة التشغيل. حتى لو لم يكن
+                tmpfs، فإن <code>systemd-tmpfiles</code>
+                يمسح الملفات غير المستخدمة بعد
+                <strong>10 أيام</strong> افتراضيًا.
+            </li>
+            <li>
+                <strong><code>/var/tmp</code>:</strong>
+                للملفات المؤقتة التي يجب أن تبقى بعد
+                إعادة التشغيل. لا يُوضع على tmpfs،
+                ويُمسح بعد <strong>30 يومًا</strong>
+                افتراضيًا. مناسب للبيانات المؤقتة
+                طويلة العمر، مثل نسخ الحزم الكبيرة
+                أو جلسات التحرير التي قد تستمر
+                لأيام.
+            </li>
+            <li>
+                <strong><code>/run</code>:</strong>
+                نظام ملفات مؤقت (tmpfs) يحتوي على
+                بيانات وقت التشغيل: ملفات PID،
+                المقابس، ملفات القفل. يُمسح
+                بالكامل عند إعادة التشغيل. لا
+                يجب تخزين بيانات دائمة هنا.
+            </li>
+        </ul>
+
+        <p>
+            الفرق بين <code>/tmp</code> و<code>/var/tmp</code>
+            ليس أكاديميًا. إذا كان برنامجك ينشئ ملفًا مؤقتًا
+            قد يحتاج إليه بعد إعادة التشغيل (مثلًا، حالة
+            تحميل جزئي)، فاستخدم <code>/var/tmp</code>.
+            إذا كان الملف يمكن إعادة إنشاؤه بسهولة،
+            فاستخدم <code>/tmp</code>.
+        </p>
+
+        <h2 id="tmpfs">tmpfs: عندما تصبح الذاكرة قرصًا</h2>
+
+        <p>
+            <strong>tmpfs</strong> هو نظام ملفات يعيش في الذاكرة
+            (و/أو قسم المبادلة). عندما تكتب ملفًا إلى مجلد
+            مركّب كـtmpfs، فإنه لا يذهب إلى القرص، بل إلى
+            RAM. النتيجة: <strong>سرعة وصول فائقة</strong>،
+            لكن المحتوى يُفقد عند إعادة التشغيل (أو عند
+            تفريغ الذاكرة).
+        </p>
+
+        <p>
+            في 2026، العديد من التوزيعات تركّب <code>/tmp</code>
+            كـtmpfs افتراضيًا. الحجم الأقصى الافتراضي هو
+            <strong>50% من الذاكرة الفيزيائية</strong>، لكن
+            tmpfs لا يستهلك الذاكرة إلا عند الحاجة
+            الفعلية. يمكنك تغيير الحجم عبر
+            <code>/etc/fstab</code> أو
+            <code>systemctl edit tmp.mount</code>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# مثال: تركيب /tmp كـtmpfs بحجم 2 جيجابايت وخيارات أمان
+# /etc/fstab
+tmpfs /tmp tmpfs rw,nodev,nosuid,noexec,size=2G 0 0
+
+# أو عبر systemd:
+sudo systemctl edit tmp.mount
+
+[Mount]
+Options=rw,nodev,nosuid,noexec,size=2G`}</code></pre>
+
+        <p>
+            خيارات <code>nodev</code> و<code>nosuid</code>
+            و<code>noexec</code> مهمة أمنيًا: تمنع تنفيذ
+            ملفات من /tmp، وتمنع استخدام أجهزة افتراضية
+            أو ملفات SUID. هذا يقلل من تأثير أي ثغرة
+            تسمح بكتابة ملف في /tmp.
+        </p>
+
+        <h2 id="xdg-runtime">XDG_RUNTIME_DIR: المساحة المؤقتة الخاصة بالمستخدم</h2>
+
+        <p>
+            <code>XDG_RUNTIME_DIR</code> هو متغير بيئة يحدد
+            مجلدًا خاصًا بجلسة المستخدم، يُستخدم للملفات
+            المؤقتة غير الأساسية مثل المقابس والأنابيب
+            المسماة. عادةً ما يكون <code>/run/user/$UID</code>،
+            ويُنشأ تلقائيًا عبر <code>pam_systemd</code>
+            عند أول تسجيل دخول.
+        </p>
+
+        <p>
+            مواصفات XDG تحدد شروطًا صارمة لهذا المجلد:
+        </p>
+
+        <ul>
+            <li>
+                يجب أن يكون مملوكًا للمستخدم بصلاحيات
+                <strong>0700</strong> (لا يمكن لغيره
+                الوصول).
+            </li>
+            <li>
+                يجب أن يكون على نظام ملفات محلي (ليس
+                شبكيًا).
+            </li>
+            <li>
+                لا يجب تخزين ملفات كبيرة فيه (لأنه
+                غالبًا tmpfs).
+            </li>
+            <li>
+                يُمسح عند تسجيل الخروج، ولا يجب أن
+                يعتمد عليه للبيانات الدائمة.
+            </li>
+        </ul>
+
+        <p>
+            إذا كنت تكتب تطبيقًا سطح مكتب، فاستخدم
+            <code>$XDG_RUNTIME_DIR</code> بدلًا من
+            <code>/tmp</code> للمقابس والملفات المؤقتة
+            الخاصة بالجلسة. هذا يمنع التعارض بين
+            المستخدمين، ويوفر عزلًا أفضل.
+        </p>
+
+        <h2 id="systemd-tmpfiles">systemd-tmpfiles: مدير الملفات المؤقتة الحديث</h2>
+
+        <p>
+            <strong>systemd-tmpfiles</strong> هو الأداة
+            المسؤولة عن إنشاء وتنظيف الملفات المؤقتة في
+            التوزيعات الحديثة. يقرأ قواعد من عدة
+            مجلدات (<code>/usr/lib/tmpfiles.d/</code>،
+            <code>/run/tmpfiles.d/</code>،
+            <code>/etc/tmpfiles.d/</code>)، وينفذ
+            عمليات الإنشاء والتنظيف وفقًا لها.
+        </p>
+
+        <p>
+            الأوامر الأساسية:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>--create</code>:</strong>
+                إنشاء المسارات المحددة في القواعد
+                (مجلدات، ملفات، روابط).
+            </li>
+            <li>
+                <strong><code>--clean</code>:</strong>
+                تطبيق التنظيف حسب العمر (Age) المحدد
+                في القواعد.
+            </li>
+            <li>
+                <strong><code>--remove</code>:</strong>
+                إزالة المسارات المحددة بـ
+                <code>r</code> أو <code>R</code>.
+            </li>
+            <li>
+                <strong><code>--dry-run</code>:</strong>
+                (منذ systemd 256) عرض ما سيحدث دون
+                تنفيذ.
+            </li>
+        </ul>
+
+        <p>
+            يعمل <code>systemd-tmpfiles</code> تلقائيًا عبر
+            خدمتين: <code>systemd-tmpfiles-setup.service</code>
+            (عند الإقلاع) و
+            <code>systemd-tmpfiles-clean.timer</code>
+            (يوميًا). القواعد الافتراضية تنظف
+            <code>/tmp</code> بعد 10 أيام و
+            <code>/var/tmp</code> بعد 30 يومًا.
+        </p>
+
+        <h2 id="configuring-tmpfiles">ضبط systemd-tmpfiles: القواعد والأولويات</h2>
+
+        <p>
+            قواعد <code>tmpfiles.d</code> تُكتب في ملفات
+            بامتداد <code>.conf</code>. كل سطر يحدد
+            نوع العملية، والمسار، والصلاحيات، والمالك،
+            والعمر. مثال:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# /etc/tmpfiles.d/custom.conf
+
+# إنشاء مجلد بصلاحيات محددة
+d /run/myapp 0755 root root -
+
+# إنشاء ملف فارغ إذا لم يكن موجودًا
+f /run/myapp/state 0644 root root -
+
+# تنظيف الملفات الأقدم من 7 أيام في مجلد معين
+e /var/tmp/myapp-cache 0755 root root 7d`}</code></pre>
+
+        <p>
+            أولوية التحميل: <code>/etc/tmpfiles.d/</code>
+            يتجاوز <code>/run/tmpfiles.d/</code>، الذي
+            يتجاوز <code>/usr/lib/tmpfiles.d/</code>.
+            لتعطيل قاعدة من الحزم، أنشئ رابطًا رمزيًا
+            إلى <code>/dev/null</code> في
+            <code>/etc/tmpfiles.d/</code> بنفس اسم
+            الملف.
+        </p>
+
+        <p>
+            تحذير: لا تستخدم <code>systemd-tmpfiles --clean</code>
+            دون مراجعة القواعد أولًا. قد تحذف ملفات
+            تحتاجها. استخدم <code>--dry-run</code>
+            لمعاينة ما سيحدث.
+        </p>
+
+        <h2 id="application-temp">إنشاء ملفات مؤقتة في التطبيقات: mktemp والقواعد الآمنة</h2>
+
+        <p>
+            إذا كنت تكتب برنامجًا ينشئ ملفات مؤقتة، فلا
+            تستخدم أسماء ثابتة أو قابلة للتوقع مثل
+            <code>/tmp/myapp.tmp</code>. هذا يفتح الباب
+            لهجمات الروابط الرمزية. استخدم
+            <strong><code>mktemp</code></strong> أو
+            دوالًا آمنة في لغتك:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# في Bash: إنشاء ملف مؤقت فريد
+TMPFILE=$(mktemp) || exit 1
+echo "data" > "$TMPFILE"
+# ... استخدم الملف ...
+rm -f "$TMPFILE"
+
+# في Python: tempfile.NamedTemporaryFile
+import tempfile
+with tempfile.NamedTemporaryFile(delete=True) as f:
+    f.write(b"data")
+    # الملف يُحذف تلقائيًا عند الإغلاق`}</code></pre>
+
+        <p>
+            <code>mktemp</code> ينشئ ملفًا باسم عشوائي
+            فريد، ويضمن أن الملف لم يكن موجودًا
+            مسبقًا (عملية ذرية). هذا يمنع المهاجم
+            من تخمين الاسم وإنشاء رابط رمزي مسبقًا.
+        </p>
+
+        <h2 id="security-risks">المخاطر الأمنية: هجمات الروابط الرمزية وTOCTOU</h2>
+
+        <p>
+            هذا هو الجانب الأكثر خطورة في الملفات
+            المؤقتة. في مجلد قابل للكتابة للجميع مثل
+            <code>/tmp</code>، يمكن لمهاجم محلي أن
+            ينشئ <strong>رابطًا رمزيًا (Symlink)</strong>
+            يشير إلى ملف حساس مثل <code>/etc/shadow</code>.
+            إذا كان برنامج يعمل بصلاحيات root ينشئ
+            ملفًا مؤقتًا باسم متوقع في <code>/tmp</code>،
+            فقد يكتب عبر الرابط الرمزي إلى الملف
+            الحساس، مما يسمح بتعديله أو تخريب النظام.
+        </p>
+
+        <p>
+            هذا النوع من الهجمات يُعرف بـ
+            <strong>TOCTOU (Time-of-Check to
+            Time-of-Use)</strong>: المهاجم يستغل
+            الفترة بين فحص البرنامج للملف واستخدامه.
+            في 2026، لا تزال هذه الفئة من الثغرات
+            حاضرة. CVE-2026-25265، على سبيل المثال،
+            وصف ثغرة في Software Center تسمح
+            لمهاجم محلي بإنشاء رابط رمزي في
+            <code>/tmp</code> يشير إلى
+            <code>/etc/shadow</code> أو
+            <code>/usr/bin/sudo</code>، واستغلال
+            البرنامج لكتابة بيانات حساسة عبره.
+        </p>
+
+        <p>
+            الحماية تبدأ من مستويين:
+        </p>
+
+        <ul>
+            <li>
+                <strong>على مستوى النواة:</strong>
+                <code>fs.protected_symlinks=1</code>
+                (مفعّل افتراضيًا في معظم
+                التوزيعات) يمنع متابعة الروابط
+                الرمزية في المجلدات القابلة
+                للكتابة للجميع إذا لم يكن
+                مالك الرابط هو مالك المجلد
+                أو كان sticky bit مفعّلًا.
+            </li>
+            <li>
+                <strong>على مستوى التطبيق:</strong>
+                استخدم <code>mktemp</code> أو
+                دوال آمنة، ولا تنشئ ملفات
+                بأسماء ثابتة في /tmp. استخدم
+                <code>O_CREAT | O_EXCL</code>
+                عند فتح الملفات.
+            </li>
+        </ul>
+
+        <h2 id="hardening">تحصين /tmp: noexec وnosuid وnodev</h2>
+
+        <p>
+            إذا كان <code>/tmp</code> على نظام ملفات
+            منفصل (أو tmpfs)، يمكنك تركيبه بخيارات
+            أمان إضافية:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>noexec</code>:</strong>
+                يمنع تنفيذ أي ملف من /tmp. هذا
+                يمنع المهاجم من تحميل برنامج
+                خبيث وتشغيله مباشرة.
+            </li>
+            <li>
+                <strong><code>nosuid</code>:</strong>
+                يتجاهل بتات SUID/SGID على
+                الملفات في /tmp. يمنع
+                استغلال برامج SUID مزروعة.
+            </li>
+            <li>
+                <strong><code>nodev</code>:</strong>
+                يمنع تفسير ملفات الجهاز
+                (Device Files) في /tmp.
+            </li>
+        </ul>
+
+        <p>
+            هذه الخيارات ليست افتراضية في كل
+            التوزيعات، لكنها إضافة أمنية
+            قوية. الثمن: بعض البرامج التي
+            تحتاج إلى تنفيذ ملفات من /tmp
+            (مثل بعض مثبتات الحزم أو
+            برامج الضغط) قد تحتاج إلى
+            مسار مؤقت بديل. اختبر
+            قبل التطبيق في الإنتاج.
+        </p>
+
+        <h2 id="troubleshooting">استكشاف الأخطاء: مشاكل شائعة وحلولها</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المشكلة</th>
+                            <th class="px-4 py-2 font-semibold">السبب المرجح</th>
+                            <th class="px-4 py-2 font-semibold">الحل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">/tmp ممتلئ</td>
+                            <td class="px-4 py-2">ملفات متراكمة، أو tmpfs صغير</td>
+                            <td class="px-4 py-2">راجع <code>du -sh /tmp/*</code>، وزد حجم tmpfs</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">ملفات تختفي بعد إعادة التشغيل</td>
+                            <td class="px-4 py-2">/tmp على tmpfs</td>
+                            <td class="px-4 py-2">استخدم /var/tmp للملفات التي تحتاج البقاء</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">تطبيق يفشل في إنشاء ملف مؤقت</td>
+                            <td class="px-4 py-2">صلاحيات /tmp خاطئة أو noexec</td>
+                            <td class="px-4 py-2">تحقق من <code>ls -ld /tmp</code> (يجب أن يكون 1777)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">تنظيف غير متوقع لملفات قديمة</td>
+                            <td class="px-4 py-2">systemd-tmpfiles يطبق العمر الافتراضي</td>
+                            <td class="px-4 py-2">عدّل القواعد في /etc/tmpfiles.d/</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">خطأ “No space left on device” في /tmp</td>
+                            <td class="px-4 py-2">tmpfs ممتلئ بسبب ملفات كبيرة</td>
+                            <td class="px-4 py-2">امسح الملفات غير المستخدمة، أو انقل /tmp إلى القرص</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="best-practices">أفضل الممارسات في إدارة الملفات المؤقتة</h2>
+
+        <ul>
+            <li>
+                <strong>لا تنشئ ملفات مؤقتة بأسماء
+                ثابتة:</strong> استخدم
+                <code>mktemp</code> أو دوال
+                آمنة.
+            </li>
+            <li>
+                <strong>استخدم /var/tmp للملفات
+                التي تحتاج البقاء بعد إعادة
+                التشغيل:</strong> لا تفترض أن
+                /tmp سيبقى.
+            </li>
+            <li>
+                <strong>فعّل noexec وnosuid وnodev
+                على /tmp:</strong> إن أمكن،
+                خاصة على الخوادم.
+            </li>
+            <li>
+                <strong>راجع قواعد systemd-tmpfiles
+                قبل تخصيصها:</strong> استخدم
+                <code>--dry-run</code> لمعاينة
+                النتائج.
+            </li>
+            <li>
+                <strong>راقب مساحة /tmp:</strong>
+                إذا كان tmpfs، فإن امتلاءه
+                يستهلك الذاكرة ويؤثر على
+                النظام كله.
+            </li>
+            <li>
+                <strong>لا تخزين بيانات حساسة في
+                /tmp:</strong> حتى مع الصلاحيات
+                الضيقة، الملفات المؤقتة
+                عرضة للتسرب أو فقدان
+                النسخ الاحتياطي.
+            </li>
+            <li>
+                <strong>استخدم XDG_RUNTIME_DIR
+                للتطبيقات السطحية:</strong>
+                بدلًا من /tmp للمقابس
+                والملفات الخاصة بالجلسة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف الفرق بين /tmp و/var/tmp
+                و/run؟ ← <strong>نعم،
+                ولكل منها استخدام</strong>
+            </li>
+            <li>
+                هل /tmp لديك على tmpfs؟ ←
+                <strong>تحقق من <code>df -h
+                /tmp</code></strong>
+            </li>
+            <li>
+                هل تعرف كيف يمسح
+                systemd-tmpfiles الملفات؟ ←
+                <strong>نعم، بعد 10/30 يومًا
+                افتراضيًا</strong>
+            </li>
+            <li>
+                هل تستخدم mktemp في
+                سكربتاتك؟ ← <strong>نعم،
+                وليس أسماء ثابتة</strong>
+            </li>
+            <li>
+                هل /tmp محصن بـ
+                noexec/nosuid/nodev؟ ←
+                <strong>مستحسن على
+                الخوادم</strong>
+            </li>
+            <li>
+                هل تفهم مخاطر هجمات
+                الروابط الرمزية؟ ←
+                <strong>نعم،
+                <code>fs.protected_symlinks</code>
+                يساعد</strong>
+            </li>
+            <li>
+                هل تراقب مساحة /tmp
+                بانتظام؟ ← <strong>نعم،
+                خاصة إذا كان tmpfs</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://www.freedesktop.org/software/systemd/man/latest/tmpfiles.d.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    tmpfiles.d — Official Manual
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.freedesktop.org/software/systemd/man/latest/systemd-tmpfiles.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    systemd-tmpfiles — Official Manual
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://wiki.archlinux.org/title/tmpfs"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Arch Wiki — tmpfs
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://wiki.archlinux.org/title/XDG_Base_Directory"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Arch Wiki — XDG Base Directory
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://man7.org/linux/man-pages/man5/tmpfs.5.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    tmpfs(5) — Linux Manual Page
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.kernel.org/doc/html/latest/filesystems/tmpfs.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Linux Kernel Docs — tmpfs
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما الفرق بين /tmp و/var/tmp؟</h3>
+        <p>
+            <code>/tmp</code> للملفات قصيرة العمر التي
+            يمكن فقدانها عند إعادة التشغيل (وقد
+            يكون tmpfs). <code>/var/tmp</code>
+            للملفات التي يجب أن تبقى بعد إعادة
+            التشغيل، ويُمسح بعد 30 يومًا
+            افتراضيًا.
+        </p>
+
+        <h3>هل يمكنني حذف كل شيء في /tmp؟</h3>
+        <p>
+            نعم، لكن ليس بينما النظام يعمل. بعض
+            البرامج تخزن ملفات قفل أو مقابس في
+            /tmp، وحذفها قد يسبب مشاكل. استخدم
+            <code>systemd-tmpfiles --clean</code>
+            بدلًا من <code>rm -rf /tmp/*</code>.
+        </p>
+
+        <h3>لماذا يختفي ملفي المؤقت بعد إعادة التشغيل؟</h3>
+        <p>
+            لأن <code>/tmp</code> غالبًا مركّب
+            كـtmpfs، ومحتواه يُمسح عند إعادة
+            التشغيل. إذا كنت تحتاج إلى الملف
+            بعد إعادة التشغيل، فاستخدم
+            <code>/var/tmp</code> أو
+            <code>$XDG_RUNTIME_DIR</code>
+            (إذا كان ذلك مناسبًا).
+        </p>
+
+        <h3>كيف أغير مدة الاحتفاظ بالملفات في /tmp؟</h3>
+        <p>
+            عدّل قواعد <code>systemd-tmpfiles</code>
+            في <code>/etc/tmpfiles.d/</code>.
+            على سبيل المثال، قاعدة
+            <code>e /tmp 1777 root root 7d</code>
+            تقلل مدة الاحتفاظ إلى 7 أيام.
+            استخدم <code>--dry-run</code>
+            لمعاينة التأثير قبل التطبيق.
+        </p>
+
+        <h3>هل هجمات الروابط الرمزية لا تزال ممكنة في 2026؟</h3>
+        <p>
+            نعم، لكنها أقل شيوعًا بفضل
+            <code>fs.protected_symlinks</code>
+            (المفعّل افتراضيًا)، واستخدام
+            <code>mktemp</code> في معظم
+            التطبيقات الحديثة. تبقى الثغرات
+            ممكنة في تطبيقات قديمة أو مكتوبة
+            بشكل غير آمن.
+        </p>
+    </PostLayout>
+</BaseLayout>
