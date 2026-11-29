@@ -1,0 +1,699 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-python-package-environment-managers-2026",
+    title: "أفضل أدوات إدارة الحزم والبيئات الافتراضية في بايثون: دليل شامل 2026",
+    metaTitle: "أفضل أدوات إدارة حزم وبيئات بايثون 2026: uv وPoetry وConda",
+    description:
+        "دليل معمق لأدوات إدارة الحزم والبيئات الافتراضية في بايثون 2026: uv، venv، Poetry، Conda، PDM، Hatch، pipx، Rye، وأدوات القفل، مع مقارنة أداء وأمان وأفضل الممارسات.",
+    keywords: [
+        "أدوات إدارة حزم بايثون",
+        "بيئات افتراضية بايثون",
+        "uv Python",
+        "Poetry Python",
+        "Conda Python",
+        "PDM Python",
+        "Hatch Python",
+        "pipx",
+        "venv",
+        "Python package manager comparison 2026",
+        "أفضل مدير حزم بايثون",
+        "بيئة افتراضية بايثون",
+    ],
+    category: "برمجة",
+    author: "طلال عمران",
+    date: "29 نوفمبر 2026",
+    pubDate: new Date("2026-11-29"),
+    tags: ["بايثون", "إدارة الحزم", "بيئات افتراضية", "uv", "Poetry", "Conda", "أدوات تطوير"],
+    thumbnail: "/images/best-python-package-environment-managers-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة أدوات بايثون في 2026" },
+    { id: "the-problem", label: "المشكلة: لماذا تحتاج إلى أدوات إدارة أصلًا؟" },
+    { id: "uv", label: "uv: الأداة الافتراضية الجديدة في 2026" },
+    { id: "venv", label: "venv وvirtualenv: الأساس الذي لا يزال صامدًا" },
+    { id: "poetry", label: "Poetry: عندما يصبح المشروع معقدًا" },
+    { id: "conda", label: "Conda وMamba: عندما تخرج عن حدود PyPI" },
+    { id: "pdm-hatch", label: "PDM وHatch: المعايير أولًا" },
+    { id: "pipx", label: "pipx: الأدوات العامة دون تلويث النظام" },
+    { id: "rye", label: "Rye: درس في الترحيل، لا في الاختيار" },
+    { id: "comparison", label: "جدول المقارنة الشامل: السرعة، القفل، والتوافق" },
+    { id: "performance-security", label: "الأداء والأمان: ماذا وراء أرقام 10-100x؟" },
+    { id: "how-to-choose", label: "كيف تختار الأداة المناسبة؟ دليل القرار" },
+    { id: "best-practices", label: "أفضل الممارسات في إدارة الحزم والبيئات" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد السؤال “كيف أثبّت حزمة بايثون؟” سؤالًا بريئًا. الإجابة
+            القديمة — <code>pip install</code> — لم تعد كافية. المشهد انقسم إلى
+            طبقات: أداة لإنشاء البيئة، وأخرى لتثبيت الحزم، وثالثة لقفل
+            الإصدارات، ورابعة لإدارة إصدارات بايثون نفسها. وبينما كانت هذه
+            الطبقات منفصلة لعقد كامل، فإن <strong>uv</strong> — الأداة المكتوبة
+            بلغة Rust من فريق Astral — تعمل منذ 2024 على دمجها جميعًا في
+            ملف تنفيذي واحد، بسرعة تفوق الأدوات التقليدية بعشرات المرات.
+        </p>
+
+        <p>
+            لكن “الأسرع” لا تعني دائمًا “الأنسب”. مشاريع علوم البيانات لا تزال
+            تحتاج إلى <strong>Conda</strong> أو <strong>Mamba</strong> للتعامل
+            مع مكتبات مثل CUDA وNumPy المبنية على مكتبات أصلية غير بايثونية.
+            المكتبات التي تُنشر على PyPI قد تفضل <strong>Poetry</strong> أو
+            <strong>PDM</strong> أو <strong>Hatch</strong> لقدراتها في البناء
+            والنشر. والأدوات العامة (مثل <code>ruff</code> أو
+            <code>black</code>) تحتاج إلى <strong>pipx</strong> أو
+            <code>uv tool</code> لعزلها عن بيئة المشروع. هذا الدليل يفكك كل
+            أداة، ويقارن بينها بالسرعة والقفل والتوافق، ويقدم دليل قرار عمليًا
+            لمشروعك القادم.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة أدوات بايثون في 2026</h2>
+
+        <p>
+            الجدول التالي يلخص الأدوات الرئيسية، والفئة التي تنتمي إليها،
+            والاستخدام الأمثل لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">الفئة</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>uv</strong></td>
+                            <td class="px-4 py-2">مدير شامل (بيئة + حزم + إصدارات بايثون)</td>
+                            <td class="px-4 py-2">المشاريع الجديدة، السرعة، البساطة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>venv</strong></td>
+                            <td class="px-4 py-2">إنشاء بيئات افتراضية (مدمج)</td>
+                            <td class="px-4 py-2">عندما لا يمكنك تثبيت أي شيء آخر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Poetry</strong></td>
+                            <td class="px-4 py-2">إدارة مشاريع + نشر</td>
+                            <td class="px-4 py-2">المكتبات، المشاريع المعقدة، النشر على PyPI</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Conda / Mamba</strong></td>
+                            <td class="px-4 py-2">بيئات + حزم غير بايثونية</td>
+                            <td class="px-4 py-2">علوم البيانات، CUDA، المكتبات الأصلية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>PDM</strong></td>
+                            <td class="px-4 py-2">مدير حزم حديث</td>
+                            <td class="px-4 py-2">الامتثال للمعايير (PEP 621)، المرونة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Hatch</strong></td>
+                            <td class="px-4 py-2">إدارة مشاريع + بناء</td>
+                            <td class="px-4 py-2">مشاريع متعددة البيئات، بناء الحزم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>pipx</strong></td>
+                            <td class="px-4 py-2">تثبيت أدوات عامة</td>
+                            <td class="px-4 py-2">أدوات سطر الأوامر (ruff، black، poetry)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Rye</strong></td>
+                            <td class="px-4 py-2">مدير مشاريع (مؤرشف)</td>
+                            <td class="px-4 py-2">الترحيل إلى uv فقط</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="the-problem">المشكلة: لماذا تحتاج إلى أدوات إدارة أصلًا؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-python-package-environment-managers-2026/01.webp"
+                alt="أدوات إدارة حزم وبيئات بايثون"
+                width="1200"
+                height="655"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            بايثون، كأي لغة ديناميكية، تعتمد على حزم خارجية. لكن الحزم ليست
+            مستقلة: كل حزمة تعتمد على أخرى، وقد تتعارض الإصدارات. إذا
+            ثبّتت <code>Django 4</code> في مشروع، و<code>Django 5</code>
+            في آخر، فإن تثبيتهما في نفس البيئة سيسبب فوضى. الحل هو
+            <strong>العزل</strong>: كل مشروع في بيئته الافتراضية
+            الخاصة.
+        </p>
+
+        <p>
+            المشكلة الثانية هي <strong>التكرار</strong>. إذا لم تقفل
+            الإصدارات الدقيقة، فقد يعمل مشروعك اليوم، ويفشل غدًا لأن
+            حزمة تابعة أصدرت تحديثًا غير متوافق. أدوات القفل
+            (<code>uv.lock</code>، <code>poetry.lock</code>،
+            <code>pdm.lock</code>) تحل هذه المشكلة بتثبيت شجرة
+            الاعتماديات كاملة.
+        </p>
+
+        <p>
+            المشكلة الثالثة هي <strong>إدارة إصدار بايثون نفسه</strong>.
+            بعض المشاريع تحتاج إلى 3.10، وأخرى إلى 3.13. الأدوات
+            الحديثة مثل uv تستطيع تنزيل وإدارة إصدارات بايثون
+            المتعددة، بدلًا من الاعتماد على إصدار النظام.
+        </p>
+
+        <h2 id="uv">uv: الأداة الافتراضية الجديدة في 2026</h2>
+
+        <p>
+            <strong>uv</strong> هي الأداة التي غيّرت قواعد اللعبة. طورتها
+            Astral (فريق <code>ruff</code>) بلغة Rust، وأصبحت منذ
+            2026 الخيار الافتراضي للمشاريع الجديدة. الفكرة المركزية:
+            <strong>أداة واحدة تحل محل pip وvenv وvirtualenv وpyenv
+            وpip-tools وpipx ومعظم Poetry</strong>.
+        </p>
+
+        <p>
+            الميزة الأبرز هي السرعة. في اختبارات 2026، تثبيت 10 حزم
+            مع uv استغرق <strong>1.4 ثانية</strong> مع ذاكرة تخزين
+            مؤقتة دافئة، مقابل <strong>37.2 ثانية</strong> مع pip.
+            حتى مع ذاكرة باردة، كان uv أسرع بنحو <strong>3.8
+            مرات</strong>. لكن الأرقام “10-100x” التي تُذكر كثيرًا
+            تعتمد على السيناريو: جزء كبير من السرعة يأتي من
+            التخزين المؤقت وإعادة استخدام الروابط الصلبة
+            (Hardlinks)، وليس من سرعة التنزيل الخام وحدها.
+        </p>
+
+        <p>
+            uv لا يقتصر على التثبيت. إنه يدير المشروع كاملًا:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# إنشاء مشروع جديد
+uv init my-project
+cd my-project
+
+# إضافة اعتماديات
+uv add fastapi pydantic
+uv add --dev pytest ruff
+
+# مزامنة البيئة من ملف القفل
+uv sync
+
+# تشغيل أمر داخل البيئة
+uv run python main.py
+uv run pytest
+
+# إدارة إصدارات بايثون
+uv python install 3.12
+uv python pin 3.12`}</code></pre>
+
+        <p>
+            uv يولد ملف <code>pyproject.toml</code> متوافقًا مع
+            PEP 621، وينشئ <code>uv.lock</code> يقفل الشجرة
+            كاملة. هذا يجعله متوافقًا مع الأدوات الحديثة،
+            وقابلًا للانتقال من Poetry أو PDM دون
+            إعادة كتابة المشروع.
+        </p>
+
+        <h2 id="venv">venv وvirtualenv: الأساس الذي لا يزال صامدًا</h2>
+
+        <p>
+            <code>venv</code> هو وحدة مدمجة في مكتبة بايثون القياسية
+            منذ الإصدار 3.3. لا يحتاج إلى تثبيت أي شيء. ينشئ
+            مجلدًا يحتوي على نسخة من بايثون و<code>pip</code>
+            المستقل. إنه أبسط حل ممكن، ويعمل في كل مكان.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# إنشاء بيئة افتراضية
+python -m venv .venv
+
+# تفعيلها (Unix)
+source .venv/bin/activate
+
+# تفعيلها (Windows)
+.venv\Scripts\activate
+
+# تثبيت الحزم
+pip install -r requirements.txt`}</code></pre>
+
+        <p>
+            <code>virtualenv</code> هي النسخة الخارجية الأقدم، وتوفر
+            بعض الميزات الإضافية (مثل إنشاء بيئات أسرع وإدارة
+            إصدارات بايثون متعددة). لكن <code>venv</code>
+            كافٍ لمعظم الحالات. القاعدة: إذا كنت لا تستطيع
+            تثبيت أي أداة أخرى، فاستخدم <code>venv</code>.
+            إنه “الحد الأدنى الذي لا يفشل”.
+        </p>
+
+        <h2 id="poetry">Poetry: عندما يصبح المشروع معقدًا</h2>
+
+        <p>
+            <strong>Poetry</strong> هي الأداة التي جعلت إدارة
+            الاعتماديات “تجربة مستخدم”، لا مجرد أوامر.
+            توفر ملف <code>pyproject.toml</code> موحدًا،
+            و<code>poetry.lock</code> قويًا، وأوامر
+            للبناء والنشر على PyPI. إذا كنت تطور
+            مكتبة أو مشروعًا معقدًا، فإن Poetry لا
+            تزال خيارًا ممتازًا.
+        </p>
+
+        <p>
+            في 2026، لا تزال Poetry نشطة، لكنها لم تعد
+            “الخيار الافتراضي”. uv أسرع، وأبسط في
+            بعض الجوانب، ويغطي معظم حالات الاستخدام.
+            القاعدة الشائعة: <strong>إذا كان لديك
+            مشروع Poetry يعمل، فلا تهاجر فقط من
+            أجل السرعة</strong>. الهجرة تستغرق
+            وقتًا، وقد تسبب مشاكل غير متوقعة.
+        </p>
+
+        <h2 id="conda">Conda وMamba: عندما تخرج عن حدود PyPI</h2>
+
+        <p>
+            <strong>Conda</strong> ليست مجرد مدير حزم بايثون. إنها
+            مدير حزم <strong>عام</strong>، يستطيع تثبيت
+            مكتبات غير بايثونية مثل CUDA وMKL وFFmpeg،
+            وإدارة إصدارات بايثون نفسها كحزمة. هذا
+            يجعلها الخيار الأول في علوم البيانات
+            والذكاء الاصطناعي، حيث الاعتماديات
+            الأصلية (Native) جزء أساسي من المشروع.
+        </p>
+
+        <p>
+            <strong>Mamba</strong> هو بديل أسرع لـConda، مكتوب
+            بـC++، ويستخدم نفس المستودعات والقواعد.
+            إذا كنت تستخدم Conda، ففكر في Mamba
+            لتسريع حل الاعتماديات. لكن Conda
+            تأتي بثمن: بيئاتها أكبر، وحلها للاعتماديات
+            قد يكون أبطأ، وملفات القفل أقل
+            توحيدًا من uv أو Poetry.
+        </p>
+
+        <h2 id="pdm-hatch">PDM وHatch: المعايير أولًا</h2>
+
+        <p>
+            <strong>PDM</strong> هي أداة حديثة تركز على الامتثال
+            الكامل لمعايير PEP (PEP 621 للبيانات الوصفية،
+            PEP 517 للبناء). تدعم ملف قفل
+            (<code>pdm.lock</code>)، ونظام إضافات،
+            وإدارة إصدارات بايثون. ميزتها: لا تفرض
+            عليك <code>build backend</code> معينًا؛
+            يمكنك استخدام <code>hatchling</code> أو
+            <code>setuptools</code> أو غيرهما.
+        </p>
+
+        <p>
+            <strong>Hatch</strong> تركز على إدارة المشاريع
+            متعددة البيئات (مثل بيئة اختبار وبيئة
+            توثيق)، وبناء الحزم. لا توفر قفلًا
+            للاعتماديات بنفس قوة Poetry أو PDM،
+            لكنها خيار جيد إذا كنت تحتاج إلى
+            بيئات متعددة داخل مشروع واحد.
+        </p>
+
+        <h2 id="pipx">pipx: الأدوات العامة دون تلويث النظام</h2>
+
+        <p>
+            <code>pipx</code> ليست أداة لإدارة مشاريعك. إنها
+            لتثبيت <strong>أدوات سطر الأوامر</strong>
+            (مثل <code>ruff</code>، <code>black</code>،
+            <code>poetry</code>، <code>yt-dlp</code>)
+            في بيئات معزولة خاصة بها. هذا يمنع
+            تعارض الاعتماديات بين الأدوات المختلفة،
+            ويبقي بيئة النظام نظيفة.
+        </p>
+
+        <p>
+            uv يقدم بديلًا مدمجًا: <code>uv tool install</code>
+            و<code>uvx</code> (لتشغيل أداة دون
+            تثبيتها). إذا كنت تستخدم uv بالفعل،
+            فقد لا تحتاج إلى pipx. لكن pipx لا
+            يزال قائمًا بذاته، ويعمل بشكل
+            مستقل.
+        </p>
+
+        <h2 id="rye">Rye: درس في الترحيل، لا في الاختيار</h2>
+
+        <p>
+            <strong>Rye</strong> كانت أداة طموحة من Astral
+            نفسها، لكنها <strong>أُرشفت رسميًا في
+            فبراير 2026</strong>. الفريق أوصى
+            بالانتقال إلى uv، الذي يغطي
+            معظم ميزات Rye. الهجرة بسيطة:
+            استبدل <code>rye sync</code> بـ
+            <code>uv sync</code>، و<code>rye
+            install</code> بـ<code>uv add</code>.
+            إذا كان لديك مشروع Rye، فلا تنتظر:
+            انتقل إلى uv.
+        </p>
+
+        <h2 id="comparison">جدول المقارنة الشامل: السرعة، القفل، والتوافق</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">السرعة</th>
+                            <th class="px-4 py-2 font-semibold">ملف القفل</th>
+                            <th class="px-4 py-2 font-semibold">PEP 621</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>uv</strong></td>
+                            <td class="px-4 py-2">الأسرع (10–100x)</td>
+                            <td class="px-4 py-2"><code>uv.lock</code></td>
+                            <td class="px-4 py-2">كامل</td>
+                            <td class="px-4 py-2">المشاريع الجديدة، السرعة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Poetry</strong></td>
+                            <td class="px-4 py-2">جيدة</td>
+                            <td class="px-4 py-2"><code>poetry.lock</code></td>
+                            <td class="px-4 py-2">جزئي</td>
+                            <td class="px-4 py-2">المكتبات، النشر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>PDM</strong></td>
+                            <td class="px-4 py-2">سريعة (يمكنها استخدام uv)</td>
+                            <td class="px-4 py-2"><code>pdm.lock</code></td>
+                            <td class="px-4 py-2">كامل</td>
+                            <td class="px-4 py-2">الامتثال للمعايير</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Hatch</strong></td>
+                            <td class="px-4 py-2">متوسطة</td>
+                            <td class="px-4 py-2">لا يوجد قفل قوي</td>
+                            <td class="px-4 py-2">كامل</td>
+                            <td class="px-4 py-2">بيئات متعددة، بناء</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Conda</strong></td>
+                            <td class="px-4 py-2">أبطأ</td>
+                            <td class="px-4 py-2"><code>environment.yml</code></td>
+                            <td class="px-4 py-2">لا ينطبق</td>
+                            <td class="px-4 py-2">علوم البيانات، CUDA</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>venv</strong></td>
+                            <td class="px-4 py-2">بطيئة (مع pip)</td>
+                            <td class="px-4 py-2">لا يوجد (يدوي)</td>
+                            <td class="px-4 py-2">لا ينطبق</td>
+                            <td class="px-4 py-2">الحد الأدنى، بدون تثبيت</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="performance-security">الأداء والأمان: ماذا وراء أرقام 10-100x؟</h2>
+
+        <p>
+            أرقام “10-100x” التي تروج لها uv ليست مبالغة مطلقة، لكنها
+            تحتاج إلى سياق. في اختبارات مستقلة، كان uv أسرع بنحو
+            <strong>26 مرة</strong> من pip في تثبيت 10 حزم مع
+            ذاكرة تخزين مؤقت دافئة، لكن الفارق ينخفض إلى
+            <strong>3.8 مرات</strong> عند تعطيل الذاكرة المؤقتة.
+            هذا يعني أن جزءًا كبيرًا من السرعة يأتي من
+            إعادة استخدام الحزم المخزنة مسبقًا، وليس من
+            سرعة التنزيل الخام.
+        </p>
+
+        <p>
+            من ناحية الأمان، كل الأدوات الحديثة تدعم التحقق من
+            التجزئة (Hashes) وتوقيعات الحزم. لكن uv وPoetry
+            يفرضان قفلًا افتراضيًا، مما يمنع “انحراف
+            الاعتماديات” (Dependency Drift). هذا مهم
+            للإنتاج: إذا لم تقفل الإصدارات، فقد يتغير
+            سلوك مشروعك دون أن تلمس سطرًا واحدًا من
+            الكود.
+        </p>
+
+        <h2 id="how-to-choose">كيف تختار الأداة المناسبة؟ دليل القرار</h2>
+
+        <ul>
+            <li>
+                <strong>مشروع جديد، عام:</strong> ابدأ بـ
+                <strong>uv</strong>. إنه الأسرع، والأبسط،
+                ويغطي معظم الاحتياجات.
+            </li>
+            <li>
+                <strong>مكتبة تنشرها على PyPI:</strong>
+                <strong>Poetry</strong> أو <strong>PDM</strong>
+                (إذا كنت تريد تحكمًا أكبر في البناء).
+            </li>
+            <li>
+                <strong>علوم بيانات، CUDA، مكتبات أصلية:</strong>
+                <strong>Conda</strong> أو <strong>Mamba</strong>.
+            </li>
+            <li>
+                <strong>بيئات متعددة داخل مشروع واحد:</strong>
+                <strong>Hatch</strong>.
+            </li>
+            <li>
+                <strong>أدوات سطر أوامر عامة:</strong>
+                <strong>pipx</strong> أو <code>uv tool</code>.
+            </li>
+            <li>
+                <strong>لا يمكنك تثبيت أي شيء:</strong>
+                <strong>venv</strong>.
+            </li>
+            <li>
+                <strong>لديك مشروع Rye:</strong> انتقل إلى
+                <strong>uv</strong> فورًا.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في إدارة الحزم والبيئات</h2>
+
+        <ul>
+            <li>
+                <strong>اقفل إصداراتك دائمًا:</strong> استخدم
+                ملف قفل (<code>uv.lock</code>،
+                <code>poetry.lock</code>، إلخ) وارتكبه
+                في Git.
+            </li>
+            <li>
+                <strong>لا تثبت الحزم عالميًا:</strong> استخدم
+                بيئة افتراضية لكل مشروع، أو <code>pipx</code>
+                للأدوات.
+            </li>
+            <li>
+                <strong>افصل اعتماديات التطوير عن
+                الإنتاج:</strong> استخدم <code>--dev</code>
+                أو مجموعة <code>[dev]</code> في
+                <code>pyproject.toml</code>.
+            </li>
+            <li>
+                <strong>اختبر التثبيت من الصفر:</strong>
+                احذف البيئة، وأعد إنشاءها من ملف القفل،
+                وتأكد من أن كل شيء يعمل.
+            </li>
+            <li>
+                <strong>راقب التحديثات الأمنية:</strong>
+                استخدم أدوات مثل <code>pip-audit</code>
+                أو <code>uv pip audit</code> للتحقق من
+                الثغرات المعروفة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف الفرق بين مدير بيئة ومدير حزم؟ ←
+                <strong>نعم: البيئة تعزل، والحزم تُثبّت</strong>
+            </li>
+            <li>
+                هل تستخدم ملف قفل؟ ← <strong>نعم،
+                ضروري للتكرار</strong>
+            </li>
+            <li>
+                هل جرّبت uv؟ ← <strong>نعم، إنه
+                الافتراضي في 2026</strong>
+            </li>
+            <li>
+                هل تعرف متى تحتاج إلى Conda؟ ←
+                <strong>عندما تخرج الاعتماديات عن
+                PyPI</strong>
+            </li>
+            <li>
+                هل تفصل أدواتك العامة عن بيئة
+                المشروع؟ ← <strong>نعم، عبر pipx
+                أو uv tool</strong>
+            </li>
+            <li>
+                هل لديك خطة للترحيل من Rye أو
+                Pipenv؟ ← <strong>نعم، إلى uv</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://docs.astral.sh/uv/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    uv — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://python-poetry.org/docs/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Poetry — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.conda.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Conda — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://pdm-project.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    PDM — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://hatch.pypa.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Hatch — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://pipx.pypa.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    pipx — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://packaging.python.org/en/latest/guides/tool-recommendations/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Python Packaging Authority — Tool Recommendations
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل uv بديل كامل عن pip؟</h3>
+        <p>
+            نعم تقريبًا. uv يدعم <code>uv pip install</code>
+            كواجهة متوافقة مع pip، لكنه يضيف سرعة
+            وقفلًا وإدارة إصدارات بايثون. في 2026،
+            هو الخيار الافتراضي للمشاريع الجديدة.
+        </p>
+
+        <h3>هل Poetry لا تزال ذات صلة؟</h3>
+        <p>
+            نعم، خاصة للمكتبات التي تنشر على PyPI.
+            Poetry توفر تجربة ناضجة للبناء
+            والنشر، ولا تزال مدعومة. لكنها
+            لم تعد الخيار الأول للمشاريع
+            الجديدة.
+        </p>
+
+        <h3>متى أستخدم Conda بدلًا من uv؟</h3>
+        <p>
+            عندما تحتاج إلى مكتبات غير بايثونية
+            (CUDA، MKL، FFmpeg) أو عندما تدير
+            بيئات علوم بيانات معقدة. Conda
+            تتعامل مع “الحزم الأصلية”، بينما
+            uv وpip مخصصان لحزم PyPI.
+        </p>
+
+        <h3>لماذا أرشف Rye؟</h3>
+        <p>
+            لأن Astral، الفريق المطور لـRye، قرر
+            دمج ميزاته في uv. Rye لم يعد يتلقى
+            تطويرًا نشطًا، والمشروع الرسمي يوصي
+            بالانتقال إلى uv.
+        </p>
+
+        <h3>هل يمكنني استخدام أكثر من أداة في نفس المشروع؟</h3>
+        <p>
+            ممكن، لكنه غير مستحسن. كل أداة تنتج
+            ملف قفل مختلفًا، وقد تتعارض. اختر
+            أداة واحدة لكل مشروع، واستخدم
+            <code>pipx</code> أو <code>uv tool</code>
+            للأدوات العامة.
+        </p>
+    </PostLayout>
+</BaseLayout>
