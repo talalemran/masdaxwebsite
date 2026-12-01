@@ -1,0 +1,753 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "android-network-privacy-control-without-root-2026",
+    title: "التحكم بالشبكة والخصوصية على أندرويد بدون روت: دليل شامل 2026",
+    metaTitle: "التحكم بالشبكة والخصوصية على أندرويد بدون روت 2026",
+    description:
+        "دليل معمق للتحكم في شبكة أندرويد وخصوصيته دون روت: NetGuard وRethinkDNS وShizuWall، Private DNS وDNS-over-TLS، إدارة الأذونات والتتبع، عزل التطبيقات، VPN، Shizuku، واستكشاف الأخطاء.",
+    keywords: [
+        "التحكم بالشبكة أندرويد بدون روت",
+        "جدار حماية أندرويد بدون روت",
+        "NetGuard",
+        "RethinkDNS",
+        "Private DNS أندرويد",
+        "DNS-over-TLS",
+        "TrackerControl",
+        "Shizuku",
+        "خصوصية أندرويد",
+        "منع التتبع أندرويد",
+        "Android firewall no root",
+        "Android privacy without root",
+    ],
+    category: "أندرويد",
+    author: "طلال عمران",
+    date: "30 نوفمبر 2026",
+    pubDate: new Date("2026-11-30"),
+    tags: ["أندرويد", "خصوصية", "شبكات", "أمان", "بدون روت", "VPN"],
+    thumbnail: "/images/android-network-privacy-control-without-root-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة التحكم بالشبكة والخصوصية" },
+    { id: "the-problem", label: "المشكلة: لماذا تحتاج إلى التحكم بشبكة أندرويد؟" },
+    { id: "local-firewalls", label: "جدران الحماية المحلية: NetGuard وRethinkDNS وShizuWall" },
+    { id: "private-dns", label: "Private DNS: تشفير استعلامات DNS" },
+    { id: "permissions", label: "الأذونات والتتبع: ما تمنحه دون أن تدري" },
+    { id: "tracker-blocking", label: "منع التتبع: TrackerControl وNextDNS" },
+    { id: "vpn-reality", label: "VPN: الحقيقة التي لا يقولها المزودون" },
+    { id: "shizuku", label: "Shizuku: صلاحيات ADB دون روت" },
+    { id: "network-isolation", label: "عزل الشبكة والتطبيقات" },
+    { id: "troubleshooting", label: "استكشاف الأخطاء: تعارضات شائعة وحلولها" },
+    { id: "best-practices", label: "أفضل الممارسات في الخصوصية دون روت" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد أندرويد مجرد نظام تشغيل للهاتف. إنه منصة تجمع
+            بياناتك من كل تطبيق، وكل خدمة، وكل شبكة تتصل بها. الإعدادات
+            الافتراضية ليست في صالحك: التطبيقات ترسل بيانات التليمترية،
+            والمعلنون يتتبعونك عبر التطبيقات، ومزودو الشبكة يرون كل
+            استعلام DNS. الحل التقليدي كان “روت الجهاز وتحكم فيه”، لكن
+            الروت في 2026 يعني كسر تطبيقات البنوك، وGoogle Wallet،
+            وحماية DRM في Netflix.
+        </p>
+
+        <p>
+            الخبر الجيد: <strong>لم تعد بحاجة إلى روت</strong> للتحكم
+            الجاد في شبكة أندرويد وخصوصيته. عبر جدران حماية محلية
+            تستخدم واجهة VPN، وDNS خاص مشفر، وأدوات إدارة أذونات
+            دقيقة، وShizuku الذي يمنحك صلاحيات ADB دون فتح
+            البوتلودر، يمكنك بناء طبقة حماية قوية على جهاز
+            غير معدل. هذا الدليل يمر عبر كل أداة، ويشرح
+            <strong>ما تفعله فعلاً</strong>، و<strong>ما لا
+            تستطيع فعله</strong>، وكيف تختار بينها دون أن
+            تخلق تعارضات.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة التحكم بالشبكة والخصوصية</h2>
+
+        <p>
+            الجدول التالي يلخص الأدوات الرئيسية، وآلية عملها، والقيود
+            التي يجب أن تعرفها قبل استخدامها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة / التقنية</th>
+                            <th class="px-4 py-2 font-semibold">آلية العمل</th>
+                            <th class="px-4 py-2 font-semibold">ما تفعله</th>
+                            <th class="px-4 py-2 font-semibold">القيد الرئيسي</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>NetGuard</strong></td>
+                            <td class="px-4 py-2">VPN محلي</td>
+                            <td class="px-4 py-2">منع/سماح لكل تطبيق، لكل شبكة (Wi-Fi/بيانات)</td>
+                            <td class="px-4 py-2">يحتل فتحة VPN الوحيدة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>RethinkDNS</strong></td>
+                            <td class="px-4 py-2">VPN محلي + DNS</td>
+                            <td class="px-4 py-2">جدار حماية + تصفية DNS + منع تتبع + سجلات</td>
+                            <td class="px-4 py-2">أكثر تعقيدًا، يحتل فتحة VPN</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>ShizuWall</strong></td>
+                            <td class="px-4 py-2">Shizuku (ADB)</td>
+                            <td class="px-4 py-2">قطع الشبكة عن التطبيقات دون VPN</td>
+                            <td class="px-4 py-2">يتطلب Shizuku نشطًا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Private DNS</strong></td>
+                            <td class="px-4 py-2">DNS-over-TLS (DoT)</td>
+                            <td class="px-4 py-2">تشفير استعلامات DNS على كل الشبكات</td>
+                            <td class="px-4 py-2">لا يمنع التطبيقات من استخدام DNS خاص بها</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>TrackerControl</strong></td>
+                            <td class="px-4 py-2">VPN محلي</td>
+                            <td class="px-4 py-2">كشف وحظر المتتبعات داخل التطبيقات</td>
+                            <td class="px-4 py-2">يحتل فتحة VPN، تركيز على التتبع</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Shizuku</strong></td>
+                            <td class="px-4 py-2">جسر ADB</td>
+                            <td class="px-4 py-2">يمنح تطبيقات أخرى صلاحيات shell دون روت</td>
+                            <td class="px-4 py-2">يحتاج إعادة تشغيل بعد إعادة تشغيل الجهاز</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="the-problem">المشكلة: لماذا تحتاج إلى التحكم بشبكة أندرويد؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/android-network-privacy-control-without-root-2026/01.webp"
+                alt="التحكم بالشبكة والخصوصية على أندرويد"
+                width="1200"
+                height="655"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            أندرويد، منذ إقلاعه، ينتج حركة شبكة لا تراها. التطبيقات المثبتة
+            مسبقًا تتصل بخوادم الشركات المصنعة، وخدمات Google، وشبكات
+            الإعلانات. لوحة المفاتيح الافتراضية ترسل بيانات الاستخدام،
+            ومشغل الهاتف يتصل بخوادم التتبع، وحتى الآلة الحاسبة قد
+            تحتوي على SDK إعلاني. هذه ليست مؤامرة؛ إنها نتيجة
+            نموذج أعمال يعتمد على البيانات.
+        </p>
+
+        <p>
+            التحكم في الشبكة يمنحك ثلاث قدرات أساسية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>منع التطبيقات من الاتصال بالإنترنت:</strong>
+                إذا كان تطبيق لا يحتاج إلى الشبكة ليعمل (مثل آلة
+                حاسبة أو قارئ PDF)، فلا يوجد سبب لسماحه
+                بالاتصال. منعه يقلل التتبع ويوفر البطارية
+                والبيانات.
+            </li>
+            <li>
+                <strong>تشفير استعلامات DNS:</strong> مزود
+                الإنترنت أو شبكة Wi-Fi العامة يمكنه رؤية كل
+                موقع تزوره إذا كانت استعلامات DNS غير
+                مشفرة. Private DNS يحل هذه المشكلة.
+            </li>
+            <li>
+                <strong>منع التتبع داخل التطبيقات:</strong>
+                حتى لو كان التطبيق يحتاج إلى الإنترنت
+                ليعمل، يمكنك حظر نطاقات المتتبعات
+                المضمنة فيه.
+            </li>
+        </ul>
+
+        <p>
+            كل هذه القدرات متاحة دون روت. القيد الأساسي هو أن
+            معظمها يعتمد على <strong>واجهة VPN المحلية</strong>،
+            وأندرويد يسمح بخدمة VPN واحدة نشطة في كل
+            وقت. هذا يعني أنك لا تستطيع تشغيل NetGuard
+            وVPN تجاري في نفس الوقت. عليك الاختيار، أو
+            استخدام أدوات لا تحتاج VPN مثل ShizuWall.
+        </p>
+
+        <h2 id="local-firewalls">جدران الحماية المحلية: NetGuard وRethinkDNS وShizuWall</h2>
+
+        <p>
+            جدار الحماية المحلي هو الأداة الأولى التي يجب أن تثبتها.
+            إنه يمنحك تحكمًا دقيقًا فيمن يتصل بالشبكة، ومتى، وعلى
+            أي نوع من الشبكات. ثلاث أدوات تغطي هذا المجال في
+            2026:
+        </p>
+
+        <h3>NetGuard: البساطة والتحكم المباشر</h3>
+
+        <p>
+            <strong>NetGuard</strong> هو الخيار الافتراضي لمن يريد
+            جدار حماية بسيطًا وفعالًا. يعمل عبر إنشاء نفق VPN
+            محلي لا يغادر الهاتف أبدًا. لا يتم إرسال أي بيانات
+            إلى خادم خارجي، ولا يتم تسجيل أي شيء خارج الجهاز.
+            يمكنك منع أو سماح كل تطبيق على حدة، ولكل نوع
+            شبكة (Wi-Fi أو بيانات خلوية) بشكل مستقل
+            [reference:0].
+        </p>
+
+        <p>
+            النسخة المجانية تغطي وظائف جدار الحماية الأساسية.
+            النسخة المدفوعة (دفعة واحدة، بسعر فنجان قهوة
+            تقريبًا) تضيف سجل حركة مباشر، وقواعد لكل
+            عنوان، وإمكانية حظر نطاقات محددة داخل
+            تطبيق بدلًا من قطع الاتصال عنه
+            بالكامل [reference:1]. المطور، Marcel
+            Bokhorst، باحث أمني هولندي، ويصدر تحديثات
+            شهرية منذ سنوات، وهو أيضًا مطور
+            FairEmail. هذا يعطي ثقة في استمرارية
+            المشروع.
+        </p>
+
+        <h3>RethinkDNS: الجمع بين الجدار والحماية من التتبع</h3>
+
+        <p>
+            <strong>RethinkDNS + Firewall</strong> هو الأداة الأكثر
+            شمولًا. لا يكتفي بمنع أو سماح التطبيقات؛ بل
+            يضيف <strong>تصفية DNS</strong> (يمكنك استخدام
+            قوائم حظر مثل NextDNS أو AdGuard DNS)،
+            و<strong>حظر المتتبعات</strong>،
+            و<strong>سجلات اتصالات</strong>، ومراقبة
+            حركة المرور. إنه مفتوح المصدر بالكامل،
+            ومجاني [reference:2].
+        </p>
+
+        <p>
+            الثمن هو التعقيد. RethinkDNS يقدم خيارات
+            أكثر، لكنه قد يكون صعبًا على المبتدئ.
+            كما أنه يحتل فتحة VPN، لذا لا يمكنك
+            استخدامه مع VPN تجاري في نفس الوقت.
+            إذا كنت تريد “كل شيء في أداة واحدة”،
+            فهو الخيار الأقوى. إذا كنت تريد
+            البساطة، فNetGuard قد يكون كافيًا.
+        </p>
+
+        <h3>ShizuWall: جدار حماية دون VPN</h3>
+
+        <p>
+            <strong>ShizuWall</strong> يحل مشكلة واحدة: كيف تمنع
+            تطبيقًا من الوصول إلى الإنترنت دون أن تحتل
+            فتحة VPN؟ الإجابة: عبر <strong>Shizuku</strong>،
+            الذي يمنح التطبيق صلاحيات ADB (مستوى
+            shell) دون روت. يستخدم ShizuWall إطار
+            الاتصال الأصلي في أندرويد لقطع الشبكة
+            عن التطبيقات المحددة، دون اعتراض حركة
+            المرور أو إعادة توجيهها .
+        </p>
+
+        <p>
+            الميزة: لا يحتل VPN، لذا يمكنك استخدام
+            VPN تجاري في نفس الوقت. العيب: يعتمد
+            على Shizuku، الذي يجب إعادة تشغيله
+            بعد كل إعادة تشغيل للجهاز. كما أنه
+            أقل شهرة من NetGuard وRethinkDNS،
+            لذا قد يكون توثيقه أقل.
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">يحتاج VPN؟</th>
+                            <th class="px-4 py-2 font-semibold">مفتوح المصدر؟</th>
+                            <th class="px-4 py-2 font-semibold">سجلات؟</th>
+                            <th class="px-4 py-2 font-semibold">أفضل لـ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>NetGuard</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">مدفوعة</td>
+                            <td class="px-4 py-2">البساطة والتحكم الأساسي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>RethinkDNS</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">كل شيء في أداة واحدة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>ShizuWall</strong></td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">محدودة</td>
+                            <td class="px-4 py-2">منع التطبيقات مع VPN تجاري</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="private-dns">Private DNS: تشفير استعلامات DNS</h2>
+
+        <p>
+            حتى لو منعت التطبيقات من الاتصال، فإن الاستعلامات التي
+            تسمح بها تمر عبر DNS. في الإعداد الافتراضي، تُرسل
+            هذه الاستعلامات عبر UDP غير مشفر، مما يسمح لمزود
+            الإنترنت أو مشغل شبكة Wi-Fi برؤية كل موقع تزوره.
+            <strong>Private DNS</strong>، المتاح منذ أندرويد 9،
+            يحل هذه المشكلة عبر <strong>DNS-over-TLS
+            (DoT)</strong>، الذي يشفر الاستعلامات على المنفذ
+            853 [reference:4].
+        </p>
+
+        <p>
+            لتفعيله، اذهب إلى <strong>الإعدادات ← الشبكة
+            والإنترنت ← DNS الخاص</strong>، وأدخل اسم
+            المضيف لمزود DNS. الخيارات الشائعة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Cloudflare:</strong>
+                <code>1dot1dot1dot1.cloudflare-dns.com</code>
+                (سريع، يحترم الخصوصية).
+            </li>
+            <li>
+                <strong>NextDNS:</strong>
+                <code>your-id.dns.nextdns.io</code>
+                (يسمح بقوائم حظر مخصصة وسجلات).
+            </li>
+            <li>
+                <strong>dns0.eu:</strong>
+                <code>dns0.eu</code> (أوروبي،
+                يركز على الخصوصية).
+            </li>
+        </ul>
+
+        <p>
+            <strong>قيد مهم:</strong> Private DNS يحمي
+            استعلامات DNS فقط. لا يمنع التطبيقات من
+            استخدام خوادم DNS خاصة بها (مثل بعض
+            تطبيقات الألعاب أو أدوات VPN). إذا
+            كنت تريد تغطية أشمل، فاستخدم
+            RethinkDNS، الذي يعترض كل حركة DNS
+            عبر VPN المحلي.
+        </p>
+
+        <h2 id="permissions">الأذونات والتتبع: ما تمنحه دون أن تدري</h2>
+
+        <p>
+            حتى مع جدار حماية، فإن الأذونات التي تمنحها للتطبيقات
+            تحدد ما يمكنها فعله. في 2026، أندرويد يمنحك تحكمًا
+            دقيقًا، لكن الإعدادات الافتراضية ليست في صالحك.
+            الخطوات الأساسية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>راجع أذونات الموقع:</strong> لا تمنح
+                “الموقع الدقيق” إلا للتطبيقات التي تحتاجه
+                فعلاً (خرائط، طقس). استخدم “الموقع
+                التقريبي” للباقي.
+            </li>
+            <li>
+                <strong>عطّل معرّف الإعلانات:</strong> في
+                إعدادات Google، يمكنك حذف معرّف
+                الإعلانات أو إعادة تعيينه. هذا
+                يقلل التتبع عبر التطبيقات.
+            </li>
+            <li>
+                <strong>استخدم “لوحة الخصوصية”:</strong>
+                أندرويد 12+ يوفر لوحة تعرض أي تطبيق
+                استخدم الكاميرا أو الميكروفون أو
+                الموقع مؤخرًا. راجعها دوريًا.
+            </li>
+            <li>
+                <strong>قيّد الوصول إلى جهات الاتصال
+                والرسائل:</strong> لا يوجد سبب
+                لوصول تطبيق آلة حاسبة إلى جهات
+                اتصالك. راجع الأذونات وألغِ
+                غير الضروري [reference:5].
+            </li>
+        </ul>
+
+        <p>
+            يمكنك أيضًا استخدام ADB (عبر Shizuku أو
+            جهاز كمبيوتر) لإلغاء أذونات معينة
+            بشكل جماعي. هذا مفيد إذا كان لديك
+            عشرات التطبيقات وتريد تدقيقًا
+            سريعًا.
+        </p>
+
+        <h2 id="tracker-blocking">منع التتبع: TrackerControl وNextDNS</h2>
+
+        <p>
+            منع التتبع هو الطبقة التالية بعد جدار الحماية وDNS.
+            حتى التطبيقات التي تحتاج إلى الإنترنت قد تحتوي
+            على متتبعات مدمجة (SDK إعلاني، تحليلات،
+            تسجيل أخطاء). أداتان رئيسيتان:
+        </p>
+
+        <p>
+            <strong>TrackerControl</strong> هو تطبيق مفتوح المصدر
+            يستخدم VPN محليًا لتحليل حركة المرور وكشف
+            المتتبعات وحظرها. يعرض لك قائمة بكل نطاق
+            يتصل به كل تطبيق، ويسمح بحظر نطاقات
+            محددة دون قطع الاتصال عن التطبيق
+            بالكامل [reference:6]. إنه ممتاز
+            لمن يريد فهم “من يتحدث خلف الكواليس”.
+        </p>
+
+        <p>
+            <strong>NextDNS</strong> هو حل سحابي (يمكن
+            استخدامه مع Private DNS) يوفر قوائم
+            حظر قابلة للتخصيص، وسجلات استعلامات،
+            وإحصاءات. ليس مفتوح المصدر بالكامل،
+            لكنه شفاف ويقدم طبقة مجانية سخية.
+            يمكنك استخدامه كـPrivate DNS، أو
+            دمجه مع RethinkDNS.
+        </p>
+
+        <h2 id="vpn-reality">VPN: الحقيقة التي لا يقولها المزودون</h2>
+
+        <p>
+            في سياق الخصوصية على أندرويد، يجب توضيح نقطة كثيرًا
+            ما تُساء فهمها: <strong>VPN التجاري ليس أداة
+            خصوصية مطلقة</strong>. إنه ينقل ثقتك من مزود
+            الإنترنت إلى مزود VPN. إذا كان مزود VPN
+            يسجل بياناتك، أو يبيعها، أو يقع في ولاية
+            قضائية سيئة، فقد تكون في وضع أسوأ.
+        </p>
+
+        <p>
+            لهذا، الأدوات المحلية (NetGuard، RethinkDNS،
+            TrackerControl) أفضل للخصوصية من VPN
+            التجاري في معظم الحالات: <strong>لا
+            تغادر بياناتك الهاتف</strong>. VPN
+            التجاري مفيد لتجاوز القيود الجغرافية
+            أو حماية حركة المرور على شبكات
+            Wi-Fi العامة، لكنه ليس بديلًا عن
+            التحكم المحلي.
+        </p>
+
+        <p>
+            إذا كنت تستخدم VPN تجاريًا، فاختر مزودًا
+            يثبت عدم التسجيل (No-Logs) عبر
+            تدقيق مستقل، ويدعم WireGuard،
+            ويقع في ولاية قضائية تحترم
+            الخصوصية.
+        </p>
+
+        <h2 id="shizuku">Shizuku: صلاحيات ADB دون روت</h2>
+
+        <p>
+            <strong>Shizuku</strong> هو جسر يمنح التطبيقات صلاحيات
+            ADB (مستوى shell) دون روت. يعمل عبر
+            تصحيح أخطاء USB/لاسلكي لبدء خدمة، ثم
+            تطلب التطبيقات الأخرى الصلاحيات عبره.
+            هذا يفتح الباب لأدوات مثل ShizuWall
+            وTinyKit وApp Manager لإدارة
+            الشبكة والأذونات بعمق أكبر
+            [reference:7].
+        </p>
+
+        <p>
+            القيد: Shizuku يحتاج إلى إعادة تشغيل بعد كل
+            إعادة تشغيل للجهاز (إلا إذا كان لديك
+            روت). هذا قد يكون مزعجًا، لكنه
+            مقبول لمن يريد تحكمًا أعمق دون
+            كسر التطبيقات البنكية.
+        </p>
+
+        <h2 id="network-isolation">عزل الشبكة والتطبيقات</h2>
+
+        <p>
+            العزل هو الطبقة الأخيرة. فكرة بسيطة: إذا لم تكن
+            تحتاج إلى تطبيق، فلا تمنحه أي وصول إلى
+            الشبكة. هذا يقلل سطح الهجوم ويحد من
+            التتبع. أدوات مثل ShizuWall وTinyKit
+            (عبر Shizuku) تسمح لك بقطع الشبكة عن
+            تطبيقات محددة بشكل دائم، دون الحاجة
+            إلى VPN. هذا مفيد بشكل خاص للتطبيقات
+            المثبتة مسبقًا التي لا تستطيع إلغاء
+            تثبيتها.
+        </p>
+
+        <h2 id="troubleshooting">استكشاف الأخطاء: تعارضات شائعة وحلولها</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المشكلة</th>
+                            <th class="px-4 py-2 font-semibold">السبب</th>
+                            <th class="px-4 py-2 font-semibold">الحل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">VPN لا يعمل بعد تثبيت جدار الحماية</td>
+                            <td class="px-4 py-2">تعارض فتحة VPN الوحيدة</td>
+                            <td class="px-4 py-2">استخدم ShizuWall بدلًا من NetGuard، أو أوقف أحدهما</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">Private DNS لا يعمل مع بعض التطبيقات</td>
+                            <td class="px-4 py-2">التطبيق يستخدم DNS خاصًا</td>
+                            <td class="px-4 py-2">استخدم RethinkDNS لاعتراض كل DNS</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">بطء في التصفح بعد تفعيل جدار الحماية</td>
+                            <td class="px-4 py-2">VPN محلي يضيف عبئًا</td>
+                            <td class="px-4 py-2">استخدم ShizuWall (بدون VPN) أو خفف القواعد</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">Shizuku يتوقف بعد إعادة التشغيل</td>
+                            <td class="px-4 py-2">الخدمة لا تبدأ تلقائيًا</td>
+                            <td class="px-4 py-2">أعد تشغيلها يدويًا، أو استخدم Wireless ADB دائمًا</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="best-practices">أفضل الممارسات في الخصوصية دون روت</h2>
+
+        <ul>
+            <li>
+                <strong>ابدأ بـPrivate DNS:</strong> إنه
+                مجاني، مدمج، ولا يحتاج إلى تثبيت
+                شيء. فعّله أولًا.
+            </li>
+            <li>
+                <strong>ثبّت جدار حماية محليًا:</strong>
+                NetGuard للبساطة، RethinkDNS للشمول.
+            </li>
+            <li>
+                <strong>راجع الأذونات دوريًا:</strong>
+                مرة كل شهر، تحقق من التطبيقات التي
+                لديها وصول إلى الموقع أو الميكروفون
+                أو جهات الاتصال.
+            </li>
+            <li>
+                <strong>لا تثق في “VPN مجاني”:</strong>
+                إذا كنت لا تدفع، فأنت غالبًا المنتج.
+            </li>
+            <li>
+                <strong>استخدم Shizuku لأدوات
+                متقدمة:</strong> ShizuWall وTinyKit
+                تفتحان تحكمًا أعمق دون كسر
+                النظام.
+            </li>
+            <li>
+                <strong>لا تحاول تشغيل جدارين
+                حماية VPN:</strong> أندرويد يسمح
+                بواحد فقط. اختر أداة واحدة
+                تخدم احتياجك الأساسي.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل فعّلت Private DNS؟ ←
+                <strong>نعم، أول خطوة</strong>
+            </li>
+            <li>
+                هل ثبّت جدار حماية محليًا؟ ←
+                <strong>NetGuard أو RethinkDNS</strong>
+            </li>
+            <li>
+                هل راجعت أذونات التطبيقات؟ ←
+                <strong>نعم، وألغيت غير
+                الضروري</strong>
+            </li>
+            <li>
+                هل تعرف أي تطبيق يستخدم VPN
+                المحلي؟ ← <strong>نعم، واحد
+                فقط</strong>
+            </li>
+            <li>
+                هل تحتاج إلى VPN تجاري؟ ←
+                <strong>فكّر في ShizuWall
+                بدلًا من الجدار المحلي</strong>
+            </li>
+            <li>
+                هل تستخدم Shizuku؟ ←
+                <strong>يتطلب إعادة تشغيل
+                بعد كل إقلاع</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://netguard.me/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    NetGuard — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://rethinkdns.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    RethinkDNS — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://shizuku.rikka.app/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Shizuku — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/OutrageousStorm/android-privacy-guide"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Android Privacy Guide — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developers.cloudflare.com/1.1.1.1/setup/android/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Cloudflare 1.1.1.1 — Android Setup
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://nextdns.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    NextDNS — Official Website
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل أحتاج إلى روت للتحكم في شبكة أندرويد؟</h3>
+        <p>
+            لا. جدران الحماية المحلية (NetGuard،
+            RethinkDNS) وPrivate DNS وShizuku
+            توفر تحكمًا قويًا دون روت. الروت
+            يفتح خيارات إضافية (مثل AFWall+)،
+            لكنه ليس ضروريًا لمعظم
+            المستخدمين.
+        </p>
+
+        <h3>لماذا لا يعمل VPN بعد تثبيت NetGuard؟</h3>
+        <p>
+            لأن أندرويد يسمح بخدمة VPN واحدة
+            نشطة. NetGuard يستخدم VPN محليًا،
+            لذا لا يمكنك تشغيل VPN تجاري في
+            نفس الوقت. الحل: استخدم ShizuWall
+            (لا يحتاج VPN) أو أوقف أحدهما.
+        </p>
+
+        <h3>هل Private DNS كافٍ لحماية الخصوصية؟</h3>
+        <p>
+            لا. إنه يحمي استعلامات DNS فقط،
+            ولا يمنع التطبيقات من الاتصال
+            بالإنترنت أو استخدام DNS خاص
+            بها. تحتاج إلى جدار حماية
+            محلي لتحكم أشمل.
+        </p>
+
+        <h3>ما أفضل أداة للخصوصية دون روت؟</h3>
+        <p>
+            <strong>RethinkDNS</strong> هو
+            الأكثر شمولًا (جدار حماية +
+            DNS + منع تتبع + سجلات).
+            <strong>NetGuard</strong> أبسط
+            وأخف. <strong>ShizuWall</strong>
+            إذا كنت تحتاج VPN تجاريًا
+            في نفس الوقت.
+        </p>
+
+        <h3>هل VPN التجاري ضروري للخصوصية؟</h3>
+        <p>
+            ليس للخصوصية المحلية. VPN
+            التجاري ينقل ثقتك إلى مزود
+            آخر. الأدوات المحلية
+            (NetGuard، RethinkDNS)
+            أفضل للخصوصية لأن
+            البيانات لا تغادر
+            الهاتف.
+        </p>
+    </PostLayout>
+</BaseLayout>
