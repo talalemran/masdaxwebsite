@@ -1,0 +1,876 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "professional-linux-system-administration-guide-2026",
+    title: "احتراف إدارة أنظمة لينكس: من الأساسيات إلى الهندسة التشغيلية",
+    metaTitle: "احتراف إدارة أنظمة لينكس 2026: دليل شامل",
+    description:
+        "دليل معمق لاحتراف إدارة أنظمة لينكس في 2026: إدارة المستخدمين والصلاحيات، systemd، التخزين، الشبكات، الأمان (SELinux/AppArmor)، الأتمتة (Ansible)، المراقبة، النسخ الاحتياطي، استكشاف الأخطاء، والاتجاهات الحديثة.",
+    keywords: [
+        "إدارة أنظمة لينكس",
+        "احتراف لينكس",
+        "Linux system administration",
+        "sysadmin 2026",
+        "systemd",
+        "SELinux",
+        "Ansible",
+        "Linux security hardening",
+        "Linux monitoring",
+        "استكشاف أخطاء لينكس",
+        "إدارة خوادم لينكس",
+        "Linux administration guide",
+    ],
+    category: "لينكس",
+    author: "طلال عمران",
+    date: "1 ديسمبر 2026",
+    pubDate: new Date("2026-12-01"),
+    tags: ["لينكس", "إدارة أنظمة", "أمان", "أتمتة", "systemd", "SysAdmin"],
+    thumbnail: "/images/professional-linux-system-administration-guide-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة احتراف إدارة لينكس" },
+    { id: "philosophy", label: "الفلسفة: ما الذي يفصل المحترف عن المستخدم؟" },
+    { id: "users-permissions", label: "المستخدمون والصلاحيات: أساس الأمان" },
+    { id: "systemd", label: "systemd: إدارة الخدمات والسجلات والمؤقتات" },
+    { id: "storage", label: "التخزين والملفات: LVM وBtrfs وfstab" },
+    { id: "networking", label: "الشبكات: nftables وfirewalld وSSH" },
+    { id: "security", label: "الأمان: SELinux وAppArmor والتحصين" },
+    { id: "automation", label: "الأتمتة: Ansible وSystem Roles" },
+    { id: "monitoring", label: "المراقبة: Netdata وPrometheus والملاحظة" },
+    { id: "troubleshooting", label: "استكشاف الأخطاء: منهجية العمل تحت الضغط" },
+    { id: "backup", label: "النسخ الاحتياطي: خطة النجاة" },
+    { id: "modern-trends", label: "اتجاهات 2026: الحاويات والذكاء الاصطناعي" },
+    { id: "best-practices", label: "أفضل الممارسات في الإدارة الاحترافية" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            إدارة أنظمة لينكس ليست “معرفة أوامر”. إنها <strong>ممارسة
+            هندسية</strong> تجمع بين فهم النواة، وإدارة الموارد،
+            وتصميم الأمان، وأتمتة العمليات، والاستجابة للحوادث.
+            المحترف لا يعرف فقط <code>systemctl restart</code>؛
+            بل يعرف <strong>لماذا</strong> تعطلت الخدمة، وكيف
+            يمنع تعطلها مرة أخرى، وكيف يثبت أن الإصلاح
+            نجح.
+        </p>
+
+        <p>
+            في 2026، تغير المشهد: <strong>systemd</strong> أصبح
+            مركز النظام، و<strong>SELinux</strong> و
+            <strong>AppArmor</strong> لم يعودا اختياريين،
+            و<strong>Ansible</strong> أصبح لغة الإدارة
+            الفعلية، وأدوات المراقبة انتقلت من “قراءة
+            السجلات” إلى “الملاحظة الكاملة (Observability)”.
+            هذا الدليل يبني لك خريطة احتراف كاملة: من
+            إدارة المستخدمين إلى تحصين SSH، ومن LVM
+            إلى Btrfs، ومن الاستكشاف اليدوي إلى
+            الأتمتة والمراقبة، مع تركيز على
+            <strong>لماذا</strong> تفعل ما تفعله.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة احتراف إدارة لينكس</h2>
+
+        <p>
+            الجدول التالي يلخص المجالات الأساسية التي يغطيها الدليل،
+            والأدوات المركزية في كل مجال:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المجال</th>
+                            <th class="px-4 py-2 font-semibold">الأدوات الأساسية</th>
+                            <th class="px-4 py-2 font-semibold">الهدف</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>المستخدمون</strong></td>
+                            <td class="px-4 py-2"><code>useradd</code>، <code>sudo</code>، <code>visudo</code></td>
+                            <td class="px-4 py-2">أقل صلاحيات، تدقيق كامل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الخدمات</strong></td>
+                            <td class="px-4 py-2"><code>systemctl</code>، <code>journalctl</code>، systemd timers</td>
+                            <td class="px-4 py-2">إدارة مركزية، سجلات موحدة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التخزين</strong></td>
+                            <td class="px-4 py-2"><code>lsblk</code>، LVM، Btrfs، <code>fstab</code></td>
+                            <td class="px-4 py-2">مرونة، لقطات، استعادة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الشبكات</strong></td>
+                            <td class="px-4 py-2"><code>nftables</code>، <code>firewalld</code>، <code>ss</code></td>
+                            <td class="px-4 py-2">رفض افتراضي، سماح صريح</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الأمان</strong></td>
+                            <td class="px-4 py-2">SELinux، AppArmor، Fail2Ban، <code>auditd</code></td>
+                            <td class="px-4 py-2">تحصين، كشف التسلل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الأتمتة</strong></td>
+                            <td class="px-4 py-2">Ansible، System Roles، CI/CD</td>
+                            <td class="px-4 py-2">تكرار، اتساق، سرعة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>المراقبة</strong></td>
+                            <td class="px-4 py-2">Netdata، Prometheus، Grafana</td>
+                            <td class="px-4 py-2">رؤية كاملة، تنبيه مبكر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الاستكشاف</strong></td>
+                            <td class="px-4 py-2"><code>strace</code>، <code>lsof</code>، <code>dmesg</code>، <code>journalctl</code></td>
+                            <td class="px-4 py-2">تشخيص منهجي، لا تخمين</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="philosophy">الفلسفة: ما الذي يفصل المحترف عن المستخدم؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/professional-linux-system-administration-guide-2026/01.webp"
+                alt="احتراف إدارة أنظمة لينكس"
+                width="1200"
+                height="655"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            الفرق ليس في عدد الأوامر التي تحفظها. إنه في
+            <strong>طريقة التفكير</strong>. المستخدم يصلح
+            المشكلة؛ المحترف يسأل: لماذا حدثت؟ كيف أمنع
+            تكرارها؟ كيف أثبت أن الإصلاح نجح؟ وكيف أوثق
+            ما فعلته؟ هذا التحول من “رد الفعل” إلى
+            “الهندسة الاستباقية” هو جوهر الاحتراف.
+        </p>
+
+        <p>
+            المبدأ الثاني هو <strong>أقل صلاحيات ممكنة</strong>.
+            لا أحد يعمل كـ<code>root</code> طوال اليوم.
+            كل أمر إداري يمر عبر <code>sudo</code>،
+            فيُسجل باسم من نفذه. هذا ليس بيروقراطية؛
+            إنه ما يسمح لك بمعرفة “من فعل ماذا” عندما
+            يحدث خطأ.
+        </p>
+
+        <p>
+            المبدأ الثالث هو <strong>الأتمتة قبل الاعتماد
+            على الذاكرة</strong>. إذا فعلت شيئًا مرتين،
+            فاكتبه في سكربت. إذا فعلته على أكثر من جهاز،
+            فاكتبه في Ansible. الإدارة اليدوية لا تتوسع،
+            والأخطاء البشرية لا مفر منها.
+        </p>
+
+        <h2 id="users-permissions">المستخدمون والصلاحيات: أساس الأمان</h2>
+
+        <p>
+            كل شخص يسجل الدخول يجب أن يكون له حساب خاص. لا
+            تشارك الحسابات. إنشاء مستخدم بسيط:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# إنشاء مستخدم مع مجلد منزلي
+sudo useradd -m -s /bin/bash -c "Ahmed Ali" ahmed
+sudo passwd ahmed
+
+# منح صلاحيات إدارية (Debian/Ubuntu)
+sudo usermod -aG sudo ahmed
+
+# منح صلاحيات إدارية (RHEL/Fedora)
+sudo usermod -aG wheel ahmed`}</code></pre>
+
+        <p>
+            لاحظ <code>-aG</code>: بدون <code>-a</code>،
+            فإن <code>usermod -G</code> سيستبدل كل
+            المجموعات الإضافية للمستخدم، لا يضيف
+            إليها. هذا خطأ شائع قد يزيل صلاحيات
+            needed.
+        </p>
+
+        <p>
+            بالنسبة لـ<code>sudo</code>، لا تعدل
+            <code>/etc/sudoers</code> مباشرة. ضع
+            القواعد في <code>/etc/sudoers.d/</code>،
+            واستخدم <code>visudo</code> للتحقق من
+            الصياغة:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`sudo visudo -f /etc/sudoers.d/backup-operators
+# أضف القاعدة، ثم تحقق:
+sudo visudo -c`}</code></pre>
+
+        <p>
+            ملاحظة: ملف <code>sudoers</code> معطوب يمكن أن
+            يقفل كل المسؤولين خارج النظام. لذلك
+            <code>visudo -c</code> ليس اختياريًا.
+        </p>
+
+        <h2 id="systemd">systemd: إدارة الخدمات والسجلات والمؤقتات</h2>
+
+        <p>
+            systemd هو مركز إدارة النظام الحديث. لا يقتصر
+            على بدء الخدمات، بل يدير السجلات
+            (<code>journalctl</code>)، والمؤقتات
+            (<code>systemd timers</code>)، ووحدات
+            التركيب (Mount Units)، و<cgroup>حدود
+            الموارد</cgroup>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# إدارة خدمة
+sudo systemctl start nginx
+sudo systemctl enable --now nginx
+sudo systemctl status nginx
+
+# السجلات
+journalctl -u nginx --since "1 hour ago"
+journalctl -p err -b          # أخطاء منذ الإقلاع
+journalctl -xe                # آخر السجلات مع التفاصيل
+
+# مؤقت بديلًا عن cron
+sudo systemctl list-timers --all`}</code></pre>
+
+        <p>
+            المؤقتات (<code>systemd timers</code>) تتفوق على
+            cron في عدة جوانب: تسجيل أفضل،
+            <code>RandomizedDelaySec</code> لتجنب
+            ذروة الأحمال، و<code>Persistent=true</code>
+            لتشغيل المهمة الفائتة بعد إعادة التشغيل.
+            إذا كنت تكتب مهمة مجدولة جديدة، ففكر
+            في timer قبل cron.
+        </p>
+
+        <h2 id="storage">التخزين والملفات: LVM وBtrfs وfstab</h2>
+
+        <p>
+            قبل أي عملية تخزين، افحص ما لديك:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`lsblk -f        # الأقراص والأقسام وأنظمة الملفات
+df -h           # المساحة المستخدمة
+findmnt         # شجرة التركيب`}</code></pre>
+
+        <p>
+            في <code>/etc/fstab</code>، استخدم
+            <code>UUID=</code> بدلًا من <code>/dev/sdb1</code>،
+            لأن أسماء الأجهزة قد تتغير بين عمليات الإقلاع.
+            للأقراص غير الحرجة، أضف <code>nofail</code>
+            حتى لا يمنع قرص معطل الإقلاع:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`UUID=0a1b2c3d-1111-2222-3333-444455556666 /srv/data ext4 defaults,nofail 0 2`}</code></pre>
+
+        <p>
+            بعد تعديل <code>fstab</code>، لا تعيد التشغيل
+            فورًا. تحقق أولًا:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`sudo findmnt --verify
+sudo systemctl daemon-reload
+sudo mount -a`}</code></pre>
+
+        <p>
+            <strong>LVM</strong> يمنحك مرونة في توسيع
+            الأقراص دون إعادة تقسيم. <strong>Btrfs</strong>
+            يوفر لقطات (Snapshots) وضغطًا شفافًا،
+            وهو ممتاز للأنظمة التي تحتاج إلى
+            استعادة سريعة. لكن Btrfs ليس مناسبًا
+            لكل حالة؛ بعض أحمال قواعد البيانات
+            تفضل ext4 أو XFS.
+        </p>
+
+        <h2 id="networking">الشبكات: nftables وfirewalld وSSH</h2>
+
+        <p>
+            الجدار الناري ليس “خيارًا”. القاعدة الذهبية:
+            <strong>ارفض كل شيء افتراضيًا، واسمح فقط
+            بما تحتاجه</strong>. على RHEL/Fedora،
+            استخدم <code>firewalld</code>؛ على
+            Debian/Ubuntu، يمكنك استخدام
+            <code>nftables</code> مباشرة أو
+            <code>ufw</code> كواجهة مبسطة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# firewalld: فتح منفذ SSH فقط
+sudo firewall-cmd --permanent --add-service=ssh
+sudo firewall-cmd --reload
+
+# التحقق من المنافذ المستمعة
+ss -tulnp
+
+# ufw (Ubuntu)
+sudo ufw default deny incoming
+sudo ufw allow 22/tcp
+sudo ufw enable`}</code></pre>
+
+        <p>
+            <strong>SSH</strong> هو الباب الأمامي لمعظم
+            الاختراقات. تحصينه ليس ترفًا:
+        </p>
+
+        <ul>
+            <li>
+                عطّل الدخول المباشر كـ<code>root</code>:
+                <code>PermitRootLogin no</code>.
+            </li>
+            <li>
+                عطّل المصادقة بكلمة المرور:
+                <code>PasswordAuthentication no</code>.
+            </li>
+            <li>
+                استخدم المفاتيح العامة فقط.
+            </li>
+            <li>
+                قيّد المستخدمين المسموح لهم:
+                <code>AllowUsers</code> أو
+                <code>AllowGroups</code>.
+            </li>
+            <li>
+                أضف <strong>Fail2Ban</strong> لحظر
+                محاولات الدخول الفاشلة المتكررة.
+            </li>
+        </ul>
+
+        <h2 id="security">الأمان: SELinux وAppArmor والتحصين</h2>
+
+        <p>
+            <strong>SELinux</strong> (على RHEL/Fedora)
+            و<strong>AppArmor</strong> (على
+            Debian/Ubuntu) يوفران <strong>تحكمًا
+            إلزاميًا في الوصول (MAC)</strong>،
+            وهو طبقة فوق صلاحيات Unix التقليدية.
+            حتى لو اختُرق تطبيق، فإن SELinux قد
+            يمنعه من قراءة ملفات حساسة أو فتح
+            منافذ شبكية غير مصرح بها.
+        </p>
+
+        <p>
+            لا تعطّل SELinux “لأن شيئًا لم يعمل”.
+            استخدم <code>ausearch</code> و
+            <code>semanage</code> لفهم المشكلة
+            وإصلاح السياسة. تعطيله يزيل طبقة
+            حماية كاملة.
+        </p>
+
+        <p>
+            التحصين لا يقتصر على الجدار الناري. يشمل
+            أيضًا:
+        </p>
+
+        <ul>
+            <li>
+                <strong>التحديثات التلقائية:</strong>
+                ثغرات النواة والحزم هي المسار
+                الأول للاختراق. فعّل التحديثات
+                الأمنية التلقائية.
+            </li>
+            <li>
+                <strong>تدقيق النظام:</strong>
+                <code>auditd</code> يسجل تغييرات
+                الملفات الحساسة، وتعديل الحسابات،
+                وأحداث المصادقة.
+            </li>
+            <li>
+                <strong>إعادة توجيه السجلات:</strong>
+                إذا اختُرق الخادم، فقد يستطيع
+                المهاجم حذف السجلات المحلية.
+                أرسل السجلات إلى خادم منفصل.
+            </li>
+            <li>
+                <strong>التحقق الدوري من
+                الانحراف:</strong> التحصين
+                “يتآكل” مع التحديثات والتغييرات
+                اليدوية. استخدم أدوات فحص
+                الامتثال (مثل CIS Benchmarks)
+                بشكل دوري.
+            </li>
+        </ul>
+
+        <h2 id="automation">الأتمتة: Ansible وSystem Roles</h2>
+
+        <p>
+            الإدارة اليدوية لا تتوسع. إذا كان لديك أكثر
+            من خادمين، فأنت بحاجة إلى أتمتة.
+            <strong>Ansible</strong> هو المعيار
+            الفعلي لأنه لا يحتاج إلى وكيل (Agentless)،
+            ويعمل عبر SSH.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# مثال: playbook بسيط لتحصين SSH
+- hosts: all
+  become: true
+  tasks:
+    - name: Disable root login
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PermitRootLogin'
+        line: 'PermitRootLogin no'
+      notify: restart sshd
+
+    - name: Disable password auth
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PasswordAuthentication'
+        line: 'PasswordAuthentication no'
+      notify: restart sshd
+
+  handlers:
+    - name: restart sshd
+      service:
+        name: sshd
+        state: restarted`}</code></pre>
+
+        <p>
+            <strong>RHEL System Roles</strong> توفر
+            playbooks جاهزة ومختبرة من Red Hat
+            لإعدادات شائعة (الشبكة، التخزين،
+            SELinux، firewalld). لا تعِد اختراع
+            العجلة؛ استخدمها كنقطة بداية.
+        </p>
+
+        <p>
+            <strong>Ansible-pull</strong> (بدلًا من
+            push) يجعل كل جهاز يسحب إعداداته
+            بنفسه، مما يزيل نقطة فشل واحدة.
+            هذا النمط مناسب للبنية التحتية
+            الكبيرة أو الموزعة.
+        </p>
+
+        <h2 id="monitoring">المراقبة: Netdata وPrometheus والملاحظة</h2>
+
+        <p>
+            المراقبة لم تعد “قراءة <code>top</code>”.
+            إنها <strong>ملاحظة (Observability)</strong>:
+            جمع المقاييس، والسجلات، والتتبعات،
+            وربطها لفهم ما يحدث. الأدوات تختلف
+            حسب الحجم:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Netdata:</strong> وكيل خفيف
+                يجمع آلاف المقاييس في الثانية،
+                مع كشف شذوذ بالتعلم الآلي ولوحات
+                معلومات فورية. يعمل على خادم
+                واحد أو آلاف الخوادم، ويمكن
+                استخدامه محليًا دون سحابة.
+            </li>
+            <li>
+                <strong>Prometheus + Grafana:</strong>
+                نموذج السحب (Pull) مع تخزين
+                سلاسل زمنية واستعلامات
+                <code>PromQL</code>. مناسب
+                للبيئات السحابية والخدمات
+                المصغرة.
+            </li>
+            <li>
+                <strong>Zabbix / Icinga:</strong>
+                مراقبة تقليدية أكثر شمولًا
+                (شبكة، خوادم، تطبيقات)، مع
+                تنبيهات قوية.
+            </li>
+        </ul>
+
+        <p>
+            القاعدة: لا تراقب فقط ما تعرفه. راقب
+            <strong>المؤشرات الذهبية</strong>:
+            زمن الوصول، ومعدل الأخطاء، والإشباع،
+            وحركة المرور. هذه المؤشرات تخبرك
+            أن المستخدمين يعانون، حتى لو كانت
+            جميع الخدمات “نشطة”.
+        </p>
+
+        <h2 id="troubleshooting">استكشاف الأخطاء: منهجية العمل تحت الضغط</h2>
+
+        <p>
+            عندما يتعطل شيء في الإنتاج، لا يوجد وقت
+            للتخمين. اتبع منهجية:
+        </p>
+
+        <ol>
+            <li>
+                <strong>التقييم الأولي:</strong>
+                <code>uptime</code>،
+                <code>dmesg | tail</code>،
+                <code>journalctl -xe</code>.
+                ما الذي تغير مؤخرًا؟
+            </li>
+            <li>
+                <strong>الموارد:</strong>
+                <code>top</code> أو <code>htop</code>
+                للـCPU والذاكرة،
+                <code>df -h</code> للقرص،
+                <code>free -h</code> للذاكرة.
+            </li>
+            <li>
+                <strong>العمليات:</strong>
+                <code>ps aux --sort=-%cpu | head</code>،
+                <code>lsof -p PID</code>،
+                <code>strace -p PID</code>
+                لمعرفة ما تفعله العملية فعليًا.
+            </li>
+            <li>
+                <strong>الشبكة:</strong>
+                <code>ss -tulnp</code>،
+                <code>ping</code>،
+                <code>traceroute</code>،
+                <code>dig</code>.
+            </li>
+            <li>
+                <strong>السجلات:</strong>
+                <code>journalctl -u service</code>،
+                <code>grep -i error /var/log/*</code>.
+            </li>
+        </ol>
+
+        <p>
+            أدوات متقدمة: <code>perf</code> لتحليل
+            أداء النواة، <code>bpftrace</code>
+            للتتبع الديناميكي، <code>sar</code>
+            للبيانات التاريخية. لكن لا تستخدمها
+            قبل أن تفهم المشكلة الأساسية.
+        </p>
+
+        <h2 id="backup">النسخ الاحتياطي: خطة النجاة</h2>
+
+        <p>
+            النسخ الاحتياطي ليس “نسخ الملفات إلى قرص
+            آخر”. إنه <strong>خطة استعادة</strong>.
+            إذا لم تختبر الاستعادة، فليس لديك نسخة
+            احتياطية — لديك أمل.
+        </p>
+
+        <p>
+            مبادئ أساسية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>3-2-1:</strong> ثلاث نسخ،
+                على وسيطين مختلفين، واحدة خارج
+                الموقع.
+            </li>
+            <li>
+                <strong>نسخة غير متصلة أو غير
+                قابلة للوصول:</strong> احمِ
+                النسخ من برامج الفدية والاختراق.
+            </li>
+            <li>
+                <strong>اختبار الاستعادة دوريًا:</strong>
+                على بيئة اختبارية، وليس على
+                الإنتاج.
+            </li>
+            <li>
+                <strong>Btrfs snapshots ليست
+                نسخًا احتياطيًا:</strong> إنها
+                للحماية من التغييرات المحلية،
+                لكنها لا تحميك من فشل القرص
+                أو الاختراق.
+            </li>
+        </ul>
+
+        <h2 id="modern-trends">اتجاهات 2026: الحاويات والذكاء الاصطناعي</h2>
+
+        <p>
+            إدارة لينكس في 2026 لم تعد تقتصر على الخوادم
+            التقليدية. اتجاهان يعيدان تشكيل المجال:
+        </p>
+
+        <p>
+            <strong>الحاويات (Podman/Docker):</strong>
+            إدارة التطبيقات في حاويات أصبحت جزءًا
+            من عمل مسؤول النظام. <strong>Podman</strong>
+            (الافتراضي في RHEL/Fedora) يعمل بدون
+            daemon وبدون root، مما يجعله أكثر
+            أمانًا. تعلم أساسيات الحاويات والشبكات
+            والحجم (Volumes) لم يعد اختياريًا.
+        </p>
+
+        <p>
+            <strong>الذكاء الاصطناعي الوكيل (Agentic
+            AI):</strong> أدوات مثل
+            <strong>mcphost</strong> بدأت تظهر
+            في توزيعات المؤسسات (SUSE SLES 16
+            كمثال)، وتسمح لوكيل ذكاء اصطناعي
+            بتنفيذ مهام إدارية ضمن صلاحيات محددة.
+            هذه الأدوات لا تلغي الحاجة إلى فهم
+            النظام، لكنها تغير طريقة تنفيذ
+            المهام المتكررة.
+        </p>
+
+        <h2 id="best-practices">أفضل الممارسات في الإدارة الاحترافية</h2>
+
+        <ul>
+            <li>
+                <strong>وثّق كل شيء:</strong> لا
+                يوجد “تغيير صغير” غير موثق.
+                سجّل ماذا فعلت، ولماذا، ومتى.
+            </li>
+            <li>
+                <strong>اختبر قبل الإنتاج:</strong>
+                استخدم بيئة اختبارية أو خادم
+                مرجعي. لا تجرب على الإنتاج.
+            </li>
+            <li>
+                <strong>لا تعمل كـroot:</strong>
+                استخدم <code>sudo</code> دائمًا،
+                وراجع صلاحياته دوريًا.
+            </li>
+            <li>
+                <strong>أتمت ما تكرره:</strong>
+                إذا فعلت شيئًا أكثر من مرتين،
+                فاكتبه في سكربت أو playbook.
+            </li>
+            <li>
+                <strong>راقب ما يهم المستخدم:</strong>
+                ليس فقط CPU، بل زمن الاستجابة
+                ومعدل الأخطاء.
+            </li>
+            <li>
+                <strong>احتفظ بخطة استعادة:</strong>
+                اختبر النسخ الاحتياطي، ووثّق
+                خطوات الاستعادة.
+            </li>
+            <li>
+                <strong>حدّث بانتظام:</strong>
+                الثغرات غير المصححة هي السبب
+                الأول للاختراق. لا تؤجل
+                التحديثات.
+            </li>
+            <li>
+                <strong>افهم قبل أن تعطّل:</strong>
+                لا تعطّل SELinux أو الجدار
+                الناري “لأن شيئًا لم يعمل”.
+                افهم السبب وأصلحه.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل لكل مستخدم حسابه الخاص، ولا أحد
+                يعمل كـroot؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل SSH محصّن (مفاتيح فقط، بلا root)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل الجدار الناري يرفض افتراضيًا
+                ويسمح فقط بالضروري؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل SELinux/AppArmor مفعّل؟ ←
+                <strong>نعم، ولا تعطّله</strong>
+            </li>
+            <li>
+                هل التحديثات الأمنية تلقائية أو
+                مجدولة؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل لديك أتمتة (Ansible أو
+                سكربتات) للمهام المتكررة؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تراقب المؤشرات الذهبية
+                (زمن الوصول، الأخطاء، الإشباع)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل لديك نسخ احتياطي مختبر
+                للاستعادة؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل تعرف منهجية استكشاف الأخطاء
+                دون تخمين؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل توثّق تغييراتك؟ ←
+                <strong>نعم</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://www.linuxdoc.org/LDP/sag/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Linux System Administrator's Guide
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.fedoraproject.org/en-US/quick-docs/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Fedora Docs — Quick Docs
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.redhat.com/sysadmin/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Red Hat — Enable Sysadmin
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://documentation.suse.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    SUSE Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.freedesktop.org/software/systemd/man/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    systemd — Official Manual Pages
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.ansible.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Ansible — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://learn.netdata.cloud/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Netdata — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.cisecurity.org/cis-benchmarks"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    CIS Benchmarks — Security Configuration Guides
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما أهم مهارة لمسؤول نظام لينكس محترف؟</h3>
+        <p>
+            ليست حفظ الأوامر، بل <strong>فهم النظام</strong>:
+            كيف تتواصل المكونات، أين تُسجل الأحداث،
+            وكيف تتخذ قرارًا مبنيًا على بيانات. الأوامر
+            يمكن البحث عنها؛ الفهم لا.
+        </p>
+
+        <h3>هل أحتاج إلى تعلم البرمجة لأصبح محترفًا؟</h3>
+        <p>
+            نعم، على الأقل <strong>Bash scripting</strong>
+            للأتمتة اليومية، و<strong>Python</strong>
+            للمهام المعقدة. لست بحاجة إلى أن تكون
+            مطورًا، لكنك تحتاج إلى قراءة وكتابة
+            سكربتات لفهم ما يحدث وأتمتة
+            المتكرر.
+        </p>
+
+        <h3>ما الفرق بين SELinux وAppArmor؟</h3>
+        <p>
+            كلاهما <strong>تحكم إلزامي في الوصول
+            (MAC)</strong>. SELinux أكثر تعقيدًا
+            وقوة، ويعتمد على تصنيفات أمنية (Labels).
+            AppArmor أبسط ويعتمد على مسارات الملفات.
+            SELinux افتراضي في RHEL/Fedora،
+            وAppArmor في Debian/Ubuntu. كلاهما
+            يضيف طبقة حماية فوق صلاحيات Unix.
+        </p>
+
+        <h3>هل cron لا يزال مستخدمًا في 2026؟</h3>
+        <p>
+            نعم، لكن <strong>systemd timers</strong>
+            أصبحت الخيار المفضل في معظم التوزيعات
+            الحديثة، لأنها توفر تسجيلًا أفضل،
+            وتحكمًا أدق في التوقيت، وتكاملًا مع
+            <code>journalctl</code>.
+        </p>
+
+        <h3>كيف أبدأ في الأتمتة إذا لم أستخدم Ansible من قبل؟</h3>
+        <p>
+            ابدأ بسكربت Bash بسيط لأتمتة مهمة
+            متكررة. ثم انتقل إلى <strong>Ansible</strong>
+            عندما تحتاج إلى إدارة أكثر من جهاز.
+            ابدأ بـ<code>ansible.builtin</code>
+            (الوحدات المدمجة)، ثم استكشف
+            <strong>System Roles</strong> لتكوينات
+            جاهزة.
+        </p>
+    </PostLayout>
+</BaseLayout>
