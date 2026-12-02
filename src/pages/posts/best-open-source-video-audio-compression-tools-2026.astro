@@ -1,0 +1,903 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-open-source-video-audio-compression-tools-2026",
+    title: "أفضل أدوات ضغط وتحويل الفيديو والصوت مفتوحة المصدر في 2026",
+    metaTitle: "أفضل أدوات ضغط وتحويل الفيديو والصوت مفتوحة المصدر 2026",
+    description:
+        "دليل معمق لأفضل أدوات ضغط وتحويل الفيديو والصوت مفتوحة المصدر في 2026: FFmpeg وHandBrake وShutter Encoder وLosslessCut وAvidemux، وأدوات الصوت Audacity وfre:ac وSoX، مع مقارنة وأوامر جاهزة.",
+    keywords: [
+        "أدوات ضغط الفيديو مفتوحة المصدر",
+        "تحويل الفيديو مفتوح المصدر",
+        "FFmpeg 2026",
+        "HandBrake",
+        "Shutter Encoder",
+        "LosslessCut",
+        "Avidemux",
+        "Audacity",
+        "fre:ac",
+        "SoX",
+        "ضغط الصوت مفتوح المصدر",
+        "تحويل الصوت مفتوح المصدر",
+        "open source video compressor",
+        "open source audio converter",
+    ],
+    category: "برامج",
+    author: "طلال عمران",
+    date: "2 ديسمبر 2026",
+    pubDate: new Date("2026-12-02"),
+    tags: ["فيديو", "صوت", "ضغط", "تحويل", "مفتوح المصدر", "FFmpeg", "HandBrake"],
+    thumbnail: "/images/best-open-source-video-audio-compression-tools-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة أدوات الفيديو والصوت" },
+    { id: "ffmpeg", label: "FFmpeg: المحرك الذي يقف خلف كل شيء" },
+    { id: "handbrake", label: "HandBrake: أبسط طريق لملف أصغر" },
+    { id: "shutter-encoder", label: "Shutter Encoder: واجهة احترافية فوق FFmpeg" },
+    { id: "losslesscut", label: "LosslessCut: القص دون إعادة ترميز" },
+    { id: "avidemux", label: "Avidemux: القص والضغط في أداة واحدة" },
+    { id: "vlc", label: "VLC: عندما لا يكون لديك شيء آخر" },
+    { id: "codecs", label: "الترميزات: H.264 وHEVC وAV1 وOpus" },
+    { id: "audio-tools", label: "أدوات الصوت: Audacity وfre:ac وSoX" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "how-to-choose", label: "كيف تختار الأداة المناسبة؟" },
+    { id: "best-practices", label: "أفضل الممارسات في الضغط والتحويل" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            كل ملف فيديو أو صوت تحمله أو تشاركه أو تحتفظ به يمر عبر سلسلة من
+            القرارات: أي صيغة؟ أي ترميز؟ أي معدل بت؟ وهل يمكن تقليل الحجم
+            دون خسارة واضحة في الجودة؟ الأدوات مفتوحة المصدر تجيب على هذه
+            الأسئلة دون اشتراكات أو علامات مائية أو حدود يومية. في 2026،
+            أصبحت هذه الأدوات أنضج من أي وقت مضى، وأصبح بعضها يعمل
+            بمحرك واحد: <strong>FFmpeg</strong>.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بقائمة أسماء. إنه يفكك الفرق بين أداة
+            تُعيد ترميز الملف بالكامل وأخرى تقتطع المقاطع دون لمس
+            الجودة الأصلية، ويشرح متى يكون الضغط مكسبًا ومتى يكون
+            خسارة، ويقدم أوامر جاهزة لـFFmpeg، وإعدادات عملية
+            لـHandBrake وShutter Encoder، ويقارن أدوات الصوت من
+            Audacity إلى SoX. الهدف أن تخرج بقرار واضح: أي أداة
+            لمهمتك، وكيف تستخدمها دون أن تدمر جودة ملفاتك.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة أدوات الفيديو والصوت</h2>
+
+        <p>
+            الجدول التالي يلخص الأدوات الرئيسية التي يغطيها الدليل،
+            مع الفئة التي تنتمي إليها والاستخدام الأمثل لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">الفئة</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>FFmpeg</strong></td>
+                            <td class="px-4 py-2">محرك سطر أوامر</td>
+                            <td class="px-4 py-2">التحكم الكامل، الأتمتة، الصيغ النادرة</td>
+                            <td class="px-4 py-2">LGPL / GPL</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>HandBrake</strong></td>
+                            <td class="px-4 py-2">واجهة رسومية (Transcoder)</td>
+                            <td class="px-4 py-2">ضغط بسيط بإعدادات جاهزة</td>
+                            <td class="px-4 py-2">GPL-2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Shutter Encoder</strong></td>
+                            <td class="px-4 py-2">واجهة رسومية (FFmpeg GUI)</td>
+                            <td class="px-4 py-2">تحكم دقيق مع واجهة، دفعات</td>
+                            <td class="px-4 py-2">GPL-3.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>LosslessCut</strong></td>
+                            <td class="px-4 py-2">قاطع بدون إعادة ترميز</td>
+                            <td class="px-4 py-2">قص سريع دون خسارة جودة</td>
+                            <td class="px-4 py-2">GPL-2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Avidemux</strong></td>
+                            <td class="px-4 py-2">محرر بسيط + ترميز</td>
+                            <td class="px-4 py-2">قص مع إعادة ترميز اختيارية</td>
+                            <td class="px-4 py-2">GPL-2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>VLC</strong></td>
+                            <td class="px-4 py-2">مشغل + محول</td>
+                            <td class="px-4 py-2">تحويل سريع عند الحاجة</td>
+                            <td class="px-4 py-2">GPL-2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Audacity</strong></td>
+                            <td class="px-4 py-2">محرر صوت</td>
+                            <td class="px-4 py-2">تحرير ثم تصدير</td>
+                            <td class="px-4 py-2">GPL-2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>fre:ac</strong></td>
+                            <td class="px-4 py-2">محول صوت رسومي</td>
+                            <td class="px-4 py-2">تحويل دفعات مع الحفاظ على الوسوم</td>
+                            <td class="px-4 py-2">GPL-2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>SoX</strong></td>
+                            <td class="px-4 py-2">أداة صوت سطر أوامر</td>
+                            <td class="px-4 py-2">تحويل ومعالجة دقيقة</td>
+                            <td class="px-4 py-2">GPL-2.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="ffmpeg">FFmpeg: المحرك الذي يقف خلف كل شيء</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-open-source-video-audio-compression-tools-2026/01.webp"
+                alt="FFmpeg وأدوات ضغط الفيديو"
+                width="1200"
+                height="655"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            FFmpeg ليس “أداة” بالمعنى التقليدي. إنه <strong>مجموعة مكتبات
+            وأدوات سطر أوامر</strong> تشكل العمود الفقري لمعظم برامج
+            الفيديو مفتوحة المصدر. HandBrake وShutter Encoder
+            وLosslessCut وVLC كلها تستدعي FFmpeg في الخلفية.
+            تعلم قليلًا من أوامره يجعلك أسرع من أي واجهة رسومية
+            في المهام المتكررة، ويفتح صيغًا لا تعرضها الواجهات
+            أصلًا.
+        </p>
+
+        <h3>تثبيت FFmpeg</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# macOS
+brew install ffmpeg
+
+# Ubuntu / Debian
+sudo apt install ffmpeg
+
+# Fedora
+sudo dnf install ffmpeg
+
+# Windows (winget)
+winget install Gyan.FFmpeg`}</code></pre>
+
+        <h3>أوامر أساسية للضغط والتحويل</h3>
+
+        <p>
+            أبسط تحويل هو تمرير الملف من صيغة إلى أخرى، وFFmpeg
+            يختار الترميز الافتراضي المناسب:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`ffmpeg -i input.mov output.mp4`}</code></pre>
+
+        <p>
+            لكن الضغط الحقيقي يحتاج إلى تحديد الترميز ومعدل البت أو
+            جودة ثابتة. لضغط فيديو بـH.264 مع جودة جيدة وحجم
+            معقول:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`ffmpeg -i input.mp4 -c:v libx264 -crf 23 -preset medium -c:a aac -b:a 128k output.mp4`}</code></pre>
+
+        <p>
+            <code>-crf</code> هو “العامل الثابت للجودة” (Constant Rate
+            Factor). القيمة الأقل تعني جودة أعلى وحجمًا أكبر.
+            القيم الشائعة: 18 (شبه بلا خسارة)، 23 (افتراضي)،
+            28 (ضغط قوي). <code>-preset</code> يتحكم في
+            سرعة الترميز مقابل الكفاءة؛ <code>medium</code>
+            توازن جيد.
+        </p>
+
+        <p>
+            لـHEVC (H.265)، الذي يعطي حجمًا أصغر بنحو 50% عند نفس
+            الجودة:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`ffmpeg -i input.mp4 -c:v libx265 -crf 28 -preset medium -c:a aac -b:a 128k output_hevc.mp4`}</code></pre>
+
+        <p>
+            لـAV1، الأحدث والأصغر، لكنه أبطأ في الترميز:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`ffmpeg -i input.mp4 -c:v libsvtav1 -crf 35 -preset 8 -c:a libopus -b:a 128k output_av1.mkv`}</code></pre>
+
+        <p>
+            استخراج الصوت دون فيديو:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`ffmpeg -i video.mp4 -vn -c:a libopus -b:a 128k audio.opus
+ffmpeg -i video.mp4 -vn -c:a libmp3lame -b:a 192k audio.mp3`}</code></pre>
+
+        <h2 id="handbrake">HandBrake: أبسط طريق لملف أصغر</h2>
+
+        <p>
+            HandBrake هو الخيار الأول لمن يريد <strong>تقليل حجم
+            الفيديو دون تعقيد</strong>. يستخدم نفس مكتبات
+            x264 وx265 التي يستخدمها FFmpeg، لذا الجودة
+            متطابقة تقريبًا، لكنه يقدم إعدادات جاهزة
+            (Presets) لأجهزة محددة: الهواتف، التلفزيونات،
+            الويب.
+        </p>
+
+        <p>
+            في 2026، أضاف HandBrake 20.1 دعم <strong>ترميز AV1
+            عبر NVENC على لينكس</strong>، مما أغلق فجوة
+            طويلة كانت الترميز العتادي لـAV1 محصورًا
+            في ويندوز وmacOS. كما يدعم تسريع Intel QSV
+            وAMD VCN وApple VideoToolbox.
+        </p>
+
+        <p>
+            طريقة العمل بسيطة: اسحب الملف، اختر إعدادًا
+            جاهزًا مثل “Fast 1080p30” أو “H.265 MKV 1080p30″،
+            ثم اضغط Start. لا تحتاج إلى معرفة أي ترميز.
+            إذا أردت تحكمًا أدق، يمكنك تعديل الـCRF
+            والـpreset يدويًا.
+        </p>
+
+        <p>
+            القيد: HandBrake يعيد ترميز الملف بالكامل، فهو
+            ليس أداة قص. إذا كنت تريد فقط اقتطاع جزء من
+            الفيديو دون فقدان جودة، فاستخدم LosslessCut.
+        </p>
+
+        <h2 id="shutter-encoder">Shutter Encoder: واجهة احترافية فوق FFmpeg</h2>
+
+        <p>
+            Shutter Encoder هو ما يحدث عندما يُمنح FFmpeg واجهة
+            رسومية ذكية. إنه مكتوب بـJava، ويعمل على
+            ويندوز وماك ولينكس، ويعرض خيارات الترميز
+            المتقدمة (NVENC، QSV، x264، x265، VP9، AV1)
+            في نافذة منظمة. الفرق بينه وبين HandBrake
+            أنه <strong>ليس مقيدًا بإعدادات جاهزة</strong>؛
+            يمكنك الوصول إلى خيارات FFmpeg مباشرة.
+        </p>
+
+        <p>
+            مزاياه:
+        </p>
+
+        <ul>
+            <li>
+                <strong>تحكم دقيق:</strong> معدل البت،
+                CRF، الدقة، معدل الإطارات، الصوت،
+                والمرشحات — كلها متاحة.
+            </li>
+            <li>
+                <strong>دفعات (Batch):</strong> يمكنك
+                تحويل مجلد كامل بإعداد واحد.
+            </li>
+            <li>
+                <strong>دعم الترميز العتادي:</strong>
+                عبر واجهة، دون كتابة أوامر.
+            </li>
+            <li>
+                <strong>مفتوح المصدر (GPL-3.0):</strong>
+                ومبني على FFmpeg.
+            </li>
+        </ul>
+
+        <p>
+            إذا كنت تريد “قوة FFmpeg دون سطر الأوامر”،
+            أو تحتاج إلى تحويل دفعة كبيرة من الملفات
+            بإعدادات متسقة، فShutter Encoder هو
+            الخيار.
+        </p>
+
+        <h2 id="losslesscut">LosslessCut: القص دون إعادة ترميز</h2>
+
+        <p>
+            LosslessCut يحل مشكلة مختلفة تمامًا: <strong>كيف
+            تقتطع جزءًا من فيديو دون إعادة ترميزه
+            بالكامل؟</strong> عندما تقص فيديو في محرر
+            تقليدي، فإن البرنامج يفكك كل إطار ويعيد
+            ترميزه، مما يستهلك وقتًا ويضيف جيلًا جديدًا
+            من الضغط. LosslessCut، كما يوحي اسمه،
+            <strong>ينسخ البيانات المشفرة كما هي</strong>
+            ويقتطع فقط عند نقاط المفاتيح (Keyframes).
+        </p>
+
+        <p>
+            النتيجة: القص يكتمل في ثوانٍ، والجودة لا تتغير
+            أبدًا. العيب: القطع يتم عند أقرب Keyframe،
+            وليس بالضرورة عند الإطار الدقيق الذي
+            اخترته. إذا كنت تحتاج إلى دقة إطار بإطار،
+            فستحتاج إلى إعادة ترميز (Avidemux أو
+            محرر كامل).
+        </p>
+
+        <p>
+            LosslessCut مثالي لـ:
+        </p>
+
+        <ul>
+            <li>
+                اقتطاع مقاطع من تسجيلات كاميرا أو
+                GoPro أو درون دون خسارة جودة.
+            </li>
+            <li>
+                إزالة الإعلانات أو المقدمات من
+                ملفات مسجلة.
+            </li>
+            <li>
+                دمج مقاطع متعددة بنفس الترميز
+                دون إعادة ترميز.
+            </li>
+        </ul>
+
+        <h2 id="avidemux">Avidemux: القص والضغط في أداة واحدة</h2>
+
+        <p>
+            Avidemux يجمع بين القص والترميز. يمكنك فتح ملف،
+            تحديد نقاط البداية والنهاية، ثم اختيار:
+            <strong>نسخ (Copy)</strong> إذا أردت
+            قصًا بدون إعادة ترميز، أو <strong>ترميز
+            (Encode)</strong> إذا أردت تطبيق مرشح
+            أو تغيير الصيغة. هذا يجعله أكثر مرونة
+            من LosslessCut في الحالات التي تحتاج
+            فيها إلى قص <em>و</em> ضغط في نفس
+            الوقت.
+        </p>
+
+        <p>
+            واجهته قديمة وبسيطة، لكنها تؤدي الغرض. إنه
+            خيار جيد لـ:
+        </p>
+
+        <ul>
+            <li>
+                قص سريع مع إعادة ترميز خفيفة.
+            </li>
+            <li>
+                تحويل صيغة مع قص في خطوة واحدة.
+            </li>
+            <li>
+                تطبيق مرشح بسيط (تغيير الدقة،
+                إزالة التشابك) أثناء التصدير.
+            </li>
+        </ul>
+
+        <h2 id="vlc">VLC: عندما لا يكون لديك شيء آخر</h2>
+
+        <p>
+            VLC مشغل أولًا، لكنه يحتوي على محول (Converter)
+            مدمج يمكنه حفظ ملف بصيغة مختلفة أو بجودة
+            أقل. ليس الأداة الأنسب للضغط المتقدم،
+            لكنه <strong>يعمل على كل نظام تقريبًا</strong>،
+            وغالبًا ما يكون مثبتًا بالفعل. إذا كنت
+            على جهاز لا تملك فيه صلاحية تثبيت
+            برامج، أو تحتاج إلى تحويل سريع لملف
+            واحد، فVLC يكفي.
+        </p>
+
+        <p>
+            القيود: خيارات التحكم محدودة، والضغط ليس
+            دقيقًا مثل FFmpeg أو HandBrake. استخدمه
+            كحل أخير، لا كأداة أساسية.
+        </p>
+
+        <h2 id="codecs">الترميزات: H.264 وHEVC وAV1 وOpus</h2>
+
+        <p>
+            اختيار الترميز لا يقل أهمية عن اختيار الأداة.
+            الجدول التالي يلخص الترميزات الرئيسية في
+            2026:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الترميز</th>
+                            <th class="px-4 py-2 font-semibold">الحجم النسبي</th>
+                            <th class="px-4 py-2 font-semibold">التوافق</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>H.264 (AVC)</strong></td>
+                            <td class="px-4 py-2">مرجعي</td>
+                            <td class="px-4 py-2">كل شيء</td>
+                            <td class="px-4 py-2">توافق عالمي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>H.265 (HEVC)</strong></td>
+                            <td class="px-4 py-2">~50% أصغر</td>
+                            <td class="px-4 py-2">جيد (حديث)</td>
+                            <td class="px-4 py-2">4K، أجهزة حديثة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>AV1</strong></td>
+                            <td class="px-4 py-2">~30% أصغر من HEVC</td>
+                            <td class="px-4 py-2">متزايد</td>
+                            <td class="px-4 py-2">ويب، أرشفة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>AAC</strong></td>
+                            <td class="px-4 py-2">قياسي</td>
+                            <td class="px-4 py-2">كل شيء</td>
+                            <td class="px-4 py-2">صوت متوافق</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Opus</strong></td>
+                            <td class="px-4 py-2">أفضل من MP3</td>
+                            <td class="px-4 py-2">جيد</td>
+                            <td class="px-4 py-2">بث، بودكاست</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>FLAC</strong></td>
+                            <td class="px-4 py-2">~50% من WAV</td>
+                            <td class="px-4 py-2">جيد</td>
+                            <td class="px-4 py-2">أرشفة بلا خسارة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p>
+            القاعدة: استخدم H.264 إذا كنت تريد أقصى توافق.
+            استخدم HEVC إذا كانت الأجهزة حديثة وتريد
+            توفير مساحة. استخدم AV1 إذا كنت ترفع إلى
+            الويب وتقبل ترميزًا أبطأ. للصوت، Opus أفضل
+            من MP3 في كل شيء تقريبًا، لكن MP3 يظل
+            الأكثر توافقًا.
+        </p>
+
+        <h2 id="audio-tools">أدوات الصوت: Audacity وfre:ac وSoX</h2>
+
+        <p>
+            أدوات الصوت مفتوحة المصدر تنقسم إلى فئتين:
+            محررات (تحرير ثم تصدير) ومحولات (تحويل
+            دفعي دون تحرير).
+        </p>
+
+        <h3>Audacity: المحرر الأشهر</h3>
+
+        <p>
+            Audacity ليس محولًا بالمعنى الدقيق، لكنه أفضل
+            أداة مفتوحة المصدر لـ<strong>تحرير الصوت ثم
+            تصديره</strong>. يمكنك فتح ملف، إزالة
+            الضوضاء، تعديل المستويات، ثم تصديره
+            بصيغة أخرى (MP3، FLAC، OGG، Opus).
+            يدعم استخراج الصوت من الفيديو عبر
+            FFmpeg.
+        </p>
+
+        <p>
+            قيوده: ليس أداة تحويل دفعي. لتحويل عشرات
+            الملفات، تحتاج إلى fre:ac أو FFmpeg.
+        </p>
+
+        <h3>fre:ac: المحول الرسومي الشامل</h3>
+
+        <p>
+            fre:ac هو أفضل محول صوت مفتوح المصدر بواجهة
+            رسومية. يدعم MP3 وFLAC وAAC وOpus وVorbis
+            وWAV وغيرها، ويحافظ على الوسوم (Tags)
+            وأسماء الملفات. يعمل على ويندوز
+            وماك ولينكس، ويدعم التحويل الدفعي
+            بكفاءة.
+        </p>
+
+        <p>
+            إذا كنت تريد تحويل مكتبة موسيقية كاملة من
+            FLAC إلى MP3 أو العكس دون كتابة أوامر،
+            فهو الخيار الأول.
+        </p>
+
+        <h3>SoX: أداة سطر الأوامر الدقيقة</h3>
+
+        <p>
+            SoX (Sound eXchange) هو “FFmpeg للصوت”،
+            لكنه أخف وأبسط. يمكنه تحويل الصيغ،
+            وتغيير معدل العينات، وتطبيق مرشحات
+            (تطبيع، إزالة ضوضاء، تغيير السرعة).
+            أمر بسيط:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`sox input.wav output.flac
+sox input.mp3 output.opus
+sox input.wav output.mp3 norm`}</code></pre>
+
+        <p>
+            <code>norm</code> يطبق التطبيع (Normalization)،
+            وهو مفيد إذا كانت مستويات الصوت غير
+            متسقة.
+        </p>
+
+        <h3>FFmpeg للصوت أيضًا</h3>
+
+        <p>
+            FFmpeg ليس للفيديو فقط. يمكنه تحويل الصوت
+            بدقة مماثلة لـSoX، مع دعم ترميزات
+            أوسع:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`ffmpeg -i input.flac output.mp3
+ffmpeg -i input.wav -c:a libmp3lame -b:a 320k output.mp3
+ffmpeg -i input.wav -c:a libopus -b:a 160k output.opus`}</code></pre>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">يعيد الترميز؟</th>
+                            <th class="px-4 py-2 font-semibold">واجهة رسومية؟</th>
+                            <th class="px-4 py-2 font-semibold">دفعات؟</th>
+                            <th class="px-4 py-2 font-semibold">أفضل لـ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>FFmpeg</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم (سكربتات)</td>
+                            <td class="px-4 py-2">التحكم الكامل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>HandBrake</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">ضغط بسيط</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Shutter Encoder</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">تحكم دقيق + دفعات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>LosslessCut</strong></td>
+                            <td class="px-4 py-2">لا (نسخ)</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">قص بلا خسارة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Avidemux</strong></td>
+                            <td class="px-4 py-2">اختياري</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">قص + ضغط</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>VLC</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">حل سريع</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>fre:ac</strong></td>
+                            <td class="px-4 py-2">نعم (صوت)</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">تحويل صوت دفعي</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="how-to-choose">كيف تختار الأداة المناسبة؟</h2>
+
+        <ul>
+            <li>
+                <strong>تريد تقليل حجم فيديو بسرعة
+                دون تعقيد:</strong> HandBrake.
+            </li>
+            <li>
+                <strong>تريد تحكمًا كاملًا أو
+                أتمتة:</strong> FFmpeg.
+            </li>
+            <li>
+                <strong>تريد تحكمًا دقيقًا مع واجهة
+                رسومية ودفعات:</strong> Shutter
+                Encoder.
+            </li>
+            <li>
+                <strong>تريد قصًا سريعًا دون خسارة
+                جودة:</strong> LosslessCut.
+            </li>
+            <li>
+                <strong>تريد قصًا مع إعادة ترميز
+                اختيارية:</strong> Avidemux.
+            </li>
+            <li>
+                <strong>تريد تحويل صوت دفعة
+                كبيرة:</strong> fre:ac.
+            </li>
+            <li>
+                <strong>تريد معالجة صوت دقيقة
+                بسطر أوامر:</strong> SoX أو
+                FFmpeg.
+            </li>
+            <li>
+                <strong>لا تملك أي أداة أخرى:</strong>
+                VLC.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في الضغط والتحويل</h2>
+
+        <ul>
+            <li>
+                <strong>اختبر على مقطع صغير أولًا:</strong>
+                لا تضغط مجلدًا كاملًا قبل أن ترى
+                النتيجة على دقيقة واحدة.
+            </li>
+            <li>
+                <strong>لا تعِد الترميز أكثر من
+                مرة:</strong> كل جيل جديد يفقد
+                جودة. إذا كنت تحتاج إلى قص،
+                فاستخدم LosslessCut بدلًا من
+                إعادة الترميز.
+            </li>
+            <li>
+                <strong>احتفظ بالملف الأصلي:</strong>
+                لا تحذف المصدر بعد الضغط.
+            </li>
+            <li>
+                <strong>استخدم CRF بدلًا من معدل
+                بت ثابت:</strong> CRF يعطي جودة
+                أفضل بحجم أصغر في معظم الحالات.
+            </li>
+            <li>
+                <strong>راقب الحجم المتوقع:</strong>
+                استخدم <code>ffmpeg -i input.mp4
+                -c:v libx265 -crf 28 -preset
+                medium -t 10 test.mp4</code>
+                لاختبار 10 ثوانٍ قبل المعالجة
+                الكاملة.
+            </li>
+            <li>
+                <strong>لا تضغط ملفًا مضغوطًا
+                مسبقًا بنفس الترميز:</strong>
+                تحويل MP4 (H.264) إلى MP4
+                (H.264) سيضيف خسارة دون
+                مكسب. إذا كان الهدف تقليل
+                الحجم، فاستخدم ترميزًا أحدث
+                أو CRF أعلى.
+            </li>
+            <li>
+                <strong>للأرشفة، استخدم FLAC أو
+                ProRes:</strong> لا تعِد ضغط
+                ما تريد الاحتفاظ به بجودة
+                عالية.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف الفرق بين إعادة الترميز
+                والنسخ (Copy)؟ ← <strong>نعم،
+                Copy أسرع وبلا خسارة</strong>
+            </li>
+            <li>
+                هل اخترت الترميز المناسب
+                لهدفك؟ ← <strong>H.264 للتوافق،
+                HEVC/AV1 للحجم</strong>
+            </li>
+            <li>
+                هل جرّبت الضغط على مقطع صغير
+                أولًا؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل تحتفظ بالملف الأصلي؟ ←
+                <strong>دائمًا</strong>
+            </li>
+            <li>
+                هل تستخدم CRF بدلًا من معدل
+                بت ثابت؟ ← <strong>نعم،
+                للجودة</strong>
+            </li>
+            <li>
+                هل تعرف متى تستخدم LosslessCut
+                بدلًا من HandBrake؟ ←
+                <strong>نعم: القص مقابل
+                الضغط</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://ffmpeg.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    FFmpeg — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://handbrake.fr/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    HandBrake — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.shutterencoder.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Shutter Encoder — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://losslesscut.app/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    LosslessCut — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://avidemux.sourceforge.net/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Avidemux — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.audacityteam.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Audacity — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.freac.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    fre:ac — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="http://sox.sourceforge.net/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    SoX — Official Website
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما أفضل أداة لضغط الفيديو دون فقدان جودة ملحوظ؟</h3>
+        <p>
+            <strong>HandBrake</strong> أو <strong>FFmpeg</strong>
+            مع CRF مناسب (مثل 23 لـH.264 أو 28 لـHEVC).
+            لا يوجد ضغط “بلا خسارة” حقيقي في الفيديو
+            إلا إذا كنت تقص فقط (LosslessCut). أي إعادة
+            ترميز تفقد بعض التفاصيل، لكن CRF الجيد
+            يجعل الخسارة غير مرئية تقريبًا.
+        </p>
+
+        <h3>هل LosslessCut يضغط الفيديو؟</h3>
+        <p>
+            لا. LosslessCut <strong>يقتطع</strong> الفيديو
+            دون إعادة ترميز. إنه ينسخ البيانات المشفرة
+            كما هي، لذا لا يغير الحجم إلا بقدر ما
+            يقتطع من المدة. إذا كنت تريد تقليل
+            الحجم، فاستخدم HandBrake أو FFmpeg.
+        </p>
+
+        <h3>ما الفرق بين H.264 وHEVC وAV1؟</h3>
+        <p>
+            <strong>H.264</strong> الأكثر توافقًا.
+            <strong>HEVC</strong> يعطي حجمًا أصغر بنحو
+            50% عند نفس الجودة. <strong>AV1</strong>
+            أصغر بنحو 30% إضافية لكنه أبطأ في الترميز
+            وأقل توافقًا. للاستخدام اليومي، H.264 أو
+            HEVC كافيان.
+        </p>
+
+        <h3>هل يمكنني تحويل الصوت دون فقدان جودة؟</h3>
+        <p>
+            إذا كنت تحول من صيغة مضغوطة (MP3) إلى
+            أخرى مضغوطة (AAC)، فستفقد جودة. إذا
+            كنت تحول من WAV إلى FLAC (كلاهما بلا
+            خسارة)، فلن تفقد شيئًا. القاعدة:
+            التحويل من مضغوط إلى مضغوط يفقد جودة،
+            ومن غير مضغوط إلى غير مضغوط لا يفقد.
+        </p>
+
+        <h3>ما أفضل أداة لتحويل مكتبة صوتية كاملة؟</h3>
+        <p>
+            <strong>fre:ac</strong> هو الخيار الأفضل
+            لواجهة رسومية ودفعات. إذا كنت تفضل
+            سطر الأوامر، فFFmpeg أو SoX مع سكربت
+            بسيط. Audacity ليس محولًا دفعيًا.
+        </p>
+    </PostLayout>
+</BaseLayout>
