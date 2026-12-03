@@ -142,7 +142,7 @@ const tocItems = [
                         </tr>
                         <tr>
                             <td class="px-4 py-2"><strong>Block Scope</strong></td>
-                            <td class="px-4 py-2">نطاق داخل <code>{`{}`}</code></td>
+                            <td class="px-4 py-2">نطاق داخل <code>&#123;&#125;</code></td>
                             <td class="px-4 py-2"><code>let</code> و<code>const</code> في <code>if</code>/<code>for</code></td>
                         </tr>
                         <tr>
@@ -201,7 +201,7 @@ const tocItems = [
             <strong>أساس الأمان والسلوك</strong>. إذا عرّفت
             متغيرًا في النطاق العام، يمكن لأي كود أن يغيّره.
             إذا عرّفته داخل دالة، فهو محمي. إذا عرّفته
-            داخل بلوك <code>{`{}`}</code> بـ<code>let</code>، فهو
+            داخل بلوك <code>&#123;&#125;</code> بـ<code>let</code>، فهو
             مرئي فقط داخل ذلك البلوك. هذا التمييز يبدو
             بسيطًا، لكنه يترتب عليه كل ما سيأتي في هذا
             الدليل.
@@ -278,7 +278,7 @@ console.log(calculate()); // 42
 
         <p>
             منذ ES6، أصبح لـ<code>let</code> و<code>const</code>
-            نطاق البلوك. أي بلوك <code>{`{}`}</code> — سواء
+            نطاق البلوك. أي بلوك <code>&#123;&#125;</code> — سواء
             في <code>if</code>، <code>for</code>،
             <code>while</code>، أو حتى بلوك عارٍ —
             يُنشئ نطاقًا جديدًا.
