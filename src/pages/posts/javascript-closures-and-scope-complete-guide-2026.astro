@@ -1,0 +1,1062 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "javascript-closures-and-scope-complete-guide-2026",
+    title: "الإغلاقات (Closures) والنطاق (Scope) في جافاسكربت: الدليل الشامل",
+    metaTitle: "الإغلاقات والنطاق في جافاسكربت 2026: دليل شامل",
+    description:
+        "دليل معمق للإغلاقات والنطاق في جافاسكربت: الأنواع (Global وFunction وBlock)، سلسلة النطاق، الرفع (Hoisting)، المنطقة الميتة الزمنية (TDZ)، كيفية عمل الإغلاقات، استخداماتها العملية، الأخطاء الشائعة، وإدارة الذاكرة، مع أمثلة كود وعلاقتها بـReact.",
+    keywords: [
+        "الإغلاقات في جافاسكربت",
+        "النطاق في جافاسكربت",
+        "JavaScript closures",
+        "JavaScript scope",
+        "lexical scope",
+        "scope chain",
+        "hoisting",
+        "temporal dead zone",
+        "TDZ JavaScript",
+        "closures in loops",
+        "React hooks closures",
+        "memory leaks closures",
+        "جافاسكربت",
+        "برمجة وظيفية",
+    ],
+    category: "برمجة",
+    author: "طلال عمران",
+    date: "3 ديسمبر 2026",
+    pubDate: new Date("2026-12-03"),
+    tags: ["جافاسكربت", "إغلاقات", "نطاق", "برمجة", "React", "ذاكرة"],
+    thumbnail: "/images/javascript-closures-and-scope-complete-guide-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة النطاق والإغلاقات" },
+    { id: "what-is-scope", label: "ما هو النطاق؟ ولماذا يحدد كل شيء؟" },
+    { id: "scope-types", label: "أنواع النطاق: Global وFunction وBlock" },
+    { id: "lexical-scope", label: "النطاق المعجمي (Lexical Scope): لماذا يهم؟" },
+    { id: "scope-chain", label: "سلسلة النطاق (Scope Chain): كيف تبحث المحركات عن المتغيرات" },
+    { id: "hoisting", label: "الرفع (Hoisting): وهم أم حقيقة؟" },
+    { id: "tdz", label: "المنطقة الميتة الزمنية (TDZ): لماذا let وconst مختلفان" },
+    { id: "what-are-closures", label: "ما هي الإغلاقات (Closures)؟" },
+    { id: "how-closures-work", label: "كيف تعمل الإغلاقات داخليًا؟" },
+    { id: "closure-uses", label: "الاستخدامات العملية: 10 حالات حقيقية" },
+    { id: "closures-in-loops", label: "الإغلاقات في الحلقات: المشكلة الكلاسيكية" },
+    { id: "iife-module", label: "IIFE ونمط الوحدة (Module Pattern)" },
+    { id: "react-closures", label: "الإغلاقات في React: لماذا State قديم؟" },
+    { id: "memory", label: "إدارة الذاكرة: متى تصبح الإغلاقات تسريبًا؟" },
+    { id: "best-practices", label: "أفضل الممارسات" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            إذا كان هناك مفهوم واحد يفصل بين من “يكتب” جافاسكربت ومن
+            “يفهمها”، فهو <strong>الإغلاقات والنطاق</strong>. الإغلاقات
+            ليست ميزة غريبة تُضاف إلى اللغة؛ إنها نتيجة مباشرة لطريقة
+            تصميم النطاق في جافاسكربت. فهمها يفسر كل شيء: لماذا
+            يعمل React Hooks بهذه الطريقة، ولماذا تظهر أخطاء
+            “stale state”، ولماذا بعض الدوال “تتذكر” متغيرات
+            لم تعد موجودة، ولماذا تسريب الذاكرة يحدث حتى
+            في كود يبدو بريئًا.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بتعريف “الدالة التي تتذكر بيئتها”. إنه
+            يفكك النظام من الداخل: كيف تُنشأ النطاقات، وكيف تُحل
+            المتغيرات، وكيف يتعامل المحرك مع الرفع (Hoisting) و
+            المنطقة الميتة الزمنية (TDZ)، وكيف تصبح الإغلاقات
+            أداة قوية أو سببًا لكوارث صامتة. سنمر على حالات
+            عملية، وعلى علاقة الإغلاقات بـReact، وعلى متى
+            تتحول من ميزة إلى تسريب ذاكرة، مع أوامر كود
+            قابلة للتشغيل.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة النطاق والإغلاقات</h2>
+
+        <p>
+            الجدول التالي يلخص المفاهيم الأساسية التي يغطيها الدليل،
+            مع مثال سريع لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المفهوم</th>
+                            <th class="px-4 py-2 font-semibold">الوظيفة</th>
+                            <th class="px-4 py-2 font-semibold">مثال</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Global Scope</strong></td>
+                            <td class="px-4 py-2">نطاق خارج كل الدوال</td>
+                            <td class="px-4 py-2"><code>var x = 1;</code> في جذر الملف</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Function Scope</strong></td>
+                            <td class="px-4 py-2">نطاق داخل دالة</td>
+                            <td class="px-4 py-2">كل ما يُعرَّف داخل <code>function</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Block Scope</strong></td>
+                            <td class="px-4 py-2">نطاق داخل <code>{`{}`}</code></td>
+                            <td class="px-4 py-2"><code>let</code> و<code>const</code> في <code>if</code>/<code>for</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Lexical Scope</strong></td>
+                            <td class="px-4 py-2">النطاق يُحدَّد وقت الكتابة، لا التنفيذ</td>
+                            <td class="px-4 py-2">الدالة ترى متغيرات مكان تعريفها</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Scope Chain</strong></td>
+                            <td class="px-4 py-2">البحث عن المتغير صعودًا</td>
+                            <td class="px-4 py-2"><code>x</code> في دالة، ثم في الأب، ثم Global</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Hoisting</strong></td>
+                            <td class="px-4 py-2">رفع التصريحات لأعلى النطاق</td>
+                            <td class="px-4 py-2"><code>function</code> و<code>var</code> تُرفع، <code>let</code> لا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>TDZ</strong></td>
+                            <td class="px-4 py-2">فترة بين التعريف والتهيئة</td>
+                            <td class="px-4 py-2">الوصول إلى <code>let</code> قبل تعريفه يرمي خطأ</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Closure</strong></td>
+                            <td class="px-4 py-2">دالة تتذكر بيئتها الأصلية</td>
+                            <td class="px-4 py-2"><code>counter()</code> تحتفظ بالعدّاد بين الاستدعاءات</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="what-is-scope">ما هو النطاق؟ ولماذا يحدد كل شيء؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/javascript-closures-and-scope-complete-guide-2026/01.webp"
+                alt="الإغلاقات والنطاق في جافاسكربت"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            النطاق (Scope) هو <strong>السياق الذي يحدد أين يكون
+            المتغير مرئيًا وأين لا يكون</strong>. فكر فيه كغرفة:
+            كل ما داخل الغرفة مرئي لمن فيها، لكن من خارجها
+            لا يرى ما بداخلها. هذا يمنع تعارض الأسماء
+            ويحمي البيانات من التعديل غير المقصود.
+        </p>
+
+        <p>
+            في جافاسكربت، النطاق ليس مجرد أداة تنظيم؛ إنه
+            <strong>أساس الأمان والسلوك</strong>. إذا عرّفت
+            متغيرًا في النطاق العام، يمكن لأي كود أن يغيّره.
+            إذا عرّفته داخل دالة، فهو محمي. إذا عرّفته
+            داخل بلوك <code>{`{}`}</code> بـ<code>let</code>، فهو
+            مرئي فقط داخل ذلك البلوك. هذا التمييز يبدو
+            بسيطًا، لكنه يترتب عليه كل ما سيأتي في هذا
+            الدليل.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// النطاق العام
+const globalVar = "I'm everywhere";
+
+function foo() {
+    // نطاق الدالة
+    const functionVar = "I'm inside foo";
+
+    if (true) {
+        // نطاق البلوك
+        let blockVar = "I'm only visible here";
+        console.log(globalVar, functionVar, blockVar); // يعمل
+    }
+
+    // console.log(blockVar); // ReferenceError
+}
+
+// console.log(functionVar); // ReferenceError`}</code></pre>
+
+        <h2 id="scope-types">أنواع النطاق: Global وFunction وBlock</h2>
+
+        <p>
+            جافاسكربت تعرف ثلاثة أنواع رئيسية من النطاق:
+        </p>
+
+        <h3>1. النطاق العام (Global Scope)</h3>
+
+        <p>
+            كل متغير يُعرَّف خارج أي دالة أو بلوك يقع في النطاق
+            العام. في المتصفح، يُصبح خصائص على <code>window</code>
+            (إذا استُخدم <code>var</code>)، أو يُعزل في حيز
+            الوحدة (Module Scope) إذا كنت تستخدم
+            <code>type="module"</code>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`var globalA = 1;
+let globalB = 2;
+const globalC = 3;
+
+console.log(window.globalA); // 1 (متاح لأنه var)
+console.log(window.globalB); // undefined (ليس على window)
+console.log(window.globalC); // undefined`}</code></pre>
+
+        <p>
+            نقطة مهمة: <code>let</code> و<code>const</code> في النطاق
+            العام لا تصبح خصائص على <code>window</code>. هذا
+            يقلل التلوث ويجعل التصحيح أسهل. ومع ذلك،
+            أفضل ممارسة هي <strong>تقليل استخدام النطاق
+            العام</strong>، لأن أي كود يمكنه التعديل عليه.
+        </p>
+
+        <h3>2. نطاق الدالة (Function Scope)</h3>
+
+        <p>
+            كل متغير يُعرَّف داخل دالة (بـ<code>var</code>،
+            <code>let</code>، أو <code>const</code>)
+            يكون مرئيًا داخل تلك الدالة فقط. هذا
+            هو النطاق الذي تعتمد عليه الإغلاقات.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function calculate() {
+    const result = 42;
+    return result;
+}
+
+console.log(calculate()); // 42
+// console.log(result); // ReferenceError`}</code></pre>
+
+        <h3>3. نطاق البلوك (Block Scope)</h3>
+
+        <p>
+            منذ ES6، أصبح لـ<code>let</code> و<code>const</code>
+            نطاق البلوك. أي بلوك <code>{`{}`}</code> — سواء
+            في <code>if</code>، <code>for</code>،
+            <code>while</code>، أو حتى بلوك عارٍ —
+            يُنشئ نطاقًا جديدًا.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`if (true) {
+    let blockScoped = "inside";
+    var functionScoped = "also inside";
+}
+
+// console.log(blockScoped); // ReferenceError
+console.log(functionScoped);  // "also inside"`}</code></pre>
+
+        <p>
+            لاحظ الفرق: <code>var</code> لا يحترم نطاق البلوك؛
+            إنه “يتسرب” إلى أقرب نطاق دالة. هذا هو
+            أحد أهم أسباب تجنب <code>var</code>
+            في الكود الحديث.
+        </p>
+
+        <h2 id="lexical-scope">النطاق المعجمي (Lexical Scope): لماذا يهم؟</h2>
+
+        <p>
+            النطاق المعجمي يعني أن <strong>النطاق يُحدَّد
+            وقت كتابة الكود، لا وقت تنفيذه</strong>.
+            عندما تُعرّف دالة، فإنها “ترى” المتغيرات
+            في المكان الذي كُتبت فيه، بغض النظر عن
+            المكان الذي استُدعيت منه.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const name = "Global";
+
+function outer() {
+    const name = "Outer";
+
+    function inner() {
+        console.log(name); // ماذا سيُطبع؟
+    }
+
+    return inner;
+}
+
+const fn = outer();
+fn(); // "Outer" — وليس "Global"`}</code></pre>
+
+        <p>
+            حتى بعد أن تنتهي <code>outer</code>، تظل
+            <code>inner</code> تتذكر <code>name</code>
+            الخاص بها. هذا هو النطاق المعجمي. المحرك
+            لا يبحث في مكان الاستدعاء (<code>fn()</code>)،
+            بل في مكان التعريف (داخل <code>outer</code>).
+            هذه هي البذرة التي تنمو منها الإغلاقات.
+        </p>
+
+        <h2 id="scope-chain">سلسلة النطاق (Scope Chain): كيف تبحث المحركات عن المتغيرات</h2>
+
+        <p>
+            عندما تستخدم متغيرًا، يبحث المحرك عنه في
+            <strong>سلسلة من النطاقات</strong>:
+        </p>
+
+        <ol>
+            <li>
+                نطاق الدالة الحالية.
+            </li>
+            <li>
+                نطاق الدالة الأب (حيث كُتبت الدالة).
+            </li>
+            <li>
+                النطاق الأعلى، حتى النطاق العام.
+            </li>
+        </ol>
+
+        <p>
+            إذا لم يجد المتغير في أي منها، يرمي
+            <code>ReferenceError</code>. هذه السلسلة
+            تُبنى وقت التعريف، لا وقت التنفيذ.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const a = 1;
+
+function level1() {
+    const b = 2;
+
+    function level2() {
+        const c = 3;
+
+        function level3() {
+            console.log(a, b, c); // 1 2 3
+            // المحرك: level3 → level2 → level1 → Global
+        }
+
+        level3();
+    }
+
+    level2();
+}
+
+level1();`}</code></pre>
+
+        <h2 id="hoisting">الرفع (Hoisting): وهم أم حقيقة؟</h2>
+
+        <p>
+            الرفع ليس “نقل الكود” حرفيًا. إنه مرحلة
+            <strong>تجميع (Compilation)</strong> يمر بها
+            الكود قبل تنفيذه. في هذه المرحلة، يجمع المحرك
+            كل التصريحات، ويخصص مساحة لها في الذاكرة.
+            الفرق بين <code>var</code> و<code>let</code>
+            و<code>function</code> هو ما يحدث في هذه
+            المرحلة.
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">التصريح</th>
+                            <th class="px-4 py-2 font-semibold">يُرفع؟</th>
+                            <th class="px-4 py-2 font-semibold">القيمة قبل التعريف</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><code>var</code></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2"><code>undefined</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>let</code></td>
+                            <td class="px-4 py-2">نعم (تقنيًا)</td>
+                            <td class="px-4 py-2">TDZ (خطأ عند الوصول)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>const</code></td>
+                            <td class="px-4 py-2">نعم (تقنيًا)</td>
+                            <td class="px-4 py-2">TDZ (خطأ عند الوصول)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>function</code></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">الدالة كاملة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>class</code></td>
+                            <td class="px-4 py-2">نعم (تقنيًا)</td>
+                            <td class="px-4 py-2">TDZ</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`console.log(hoistedVar);   // undefined
+console.log(hoistedFunc()); // "works!"
+// console.log(hoistedLet); // ReferenceError (TDZ)
+
+var hoistedVar = "value";
+let hoistedLet = "value";
+
+function hoistedFunc() {
+    return "works!";
+}`}</code></pre>
+
+        <h2 id="tdz">المنطقة الميتة الزمنية (TDZ): لماذا let وconst مختلفان</h2>
+
+        <p>
+            TDZ هي الفترة بين بداية النطاق وتعريف المتغير.
+            خلال هذه الفترة، يكون المتغير “موجودًا” لكن
+            “غير مهيأ”، وأي محاولة للوصول إليه ترمي
+            <code>ReferenceError</code>. هذا ليس عيبًا؛
+            إنه حماية مقصودة تمنع استخدام متغير قبل
+            أن يكون جاهزًا.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// TDZ لمتغير let
+{
+    // هنا، name في TDZ
+    // console.log(name); // ReferenceError
+    let name = "Ali";
+    console.log(name); // "Ali" — خارج TDZ
+}
+
+// TDZ في بارامترات الدالة الافتراضية
+function greet(name = otherName, otherName = "Ali") {
+    return name;
+}
+// greet(); // ReferenceError`}</code></pre>
+
+        <p>
+            الفائدة العملية: TDZ يمنع أخطاء “الاستخدام قبل
+            التعريف” التي كانت شائعة مع <code>var</code>.
+            في الكود الحديث، هذا يعني أنك تستطيع
+            الاعتماد على أن المتغيرات <code>let</code>
+            و<code>const</code> لن تُستخدم قبل أن تكون
+            جاهزة.
+        </p>
+
+        <h2 id="what-are-closures">ما هي الإغلاقات (Closures)؟</h2>
+
+        <p>
+            الإغلاق هو <strong>دالة تتذكر بيئتها المعجمية
+            حتى بعد انتهاء تنفيذ الدالة الخارجية</strong>.
+            بمعنى آخر: الدالة الداخلية تحمل معها المتغيرات
+            التي كانت مرئية لها وقت تعريفها، بغض النظر
+            عن مكان استدعائها.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function makeCounter() {
+    let count = 0;
+
+    return function() {
+        count++;
+        return count;
+    };
+}
+
+const counter = makeCounter();
+console.log(counter()); // 1
+console.log(counter()); // 2
+console.log(counter()); // 3`}</code></pre>
+
+        <p>
+            رغم أن <code>makeCounter</code> انتهت، فإن
+            <code>count</code> لم يمت. <code>counter</code>
+            تحمل مرجعًا إليه. هذا هو الإغلاق: <strong>دالة
+            + بيئتها</strong>. كل استدعاء لـ<code>makeCounter</code>
+            يُنشئ إغلاقًا جديدًا ببيئة جديدة، لذا لا تتداخل
+            العدادات.
+        </p>
+
+        <h2 id="how-closures-work">كيف تعمل الإغلاقات داخليًا؟</h2>
+
+        <p>
+            المحركات الحديثة لا تحتفظ “بكل شيء” في النطاق.
+            إنها تستخدم تحليلًا يسمى <strong>تحليل النطاق
+            (Scope Analysis)</strong> لتحديد المتغيرات التي
+            تحتاجها الدالة الداخلية، وتحتفظ بها فقط. هذا
+            يعني أن الإغلاقات ليست “تسريبًا” بحد ذاتها؛
+            إنها تحتفظ بما تحتاجه فقط.
+        </p>
+
+        <p>
+            في محرك V8 (Chrome وNode.js)، كل إغلاق يُخزن
+            مرجعًا إلى <strong>كائن البيئة (Context Object)</strong>
+            الذي يحتوي على المتغيرات المحتجزة. عندما
+            تنتهي الدالة الخارجية، يبقى هذا الكائن
+            حيًا طالما أن الدالة الداخلية تشير إليه.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function outer() {
+    const used = "I'm needed";
+    const unused = "I'm not needed";
+
+    return function inner() {
+        return used;
+    };
+}
+
+const fn = outer();
+// المحرك لا يحتفظ بـ unused، فقط used`}</code></pre>
+
+        <h2 id="closure-uses">الاستخدامات العملية: 10 حالات حقيقية</h2>
+
+        <p>
+            الإغلاقات ليست مفهومًا نظريًا. إنها في قلب كود
+            جافاسكربت اليومي:
+        </p>
+
+        <h3>1. البيانات الخاصة (Private Data)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function createBankAccount(initial) {
+    let balance = initial;
+
+    return {
+        deposit: (amount) => { balance += amount; },
+        withdraw: (amount) => { balance -= amount; },
+        getBalance: () => balance,
+    };
+}
+
+const account = createBankAccount(1000);
+account.deposit(500);
+console.log(account.getBalance()); // 1500
+console.log(account.balance);      // undefined (خاص)`}</code></pre>
+
+        <h3>2. الدوال المصنعية (Factory Functions)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function createLogger(prefix) {
+            return (message) => console.log(\`[\${prefix}] \${message}\`);
+}
+
+const errorLog = createLogger("ERROR");
+const infoLog = createLogger("INFO");
+
+errorLog("Something failed"); // [ERROR] Something failed
+infoLog("All good");          // [INFO] All good`}</code></pre>
+
+        <h3>3. الأحداث (Event Handlers)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function attachHandler() {
+    let clickCount = 0;
+
+    document.querySelector("button").addEventListener("click", () => {
+        clickCount++;
+        console.log(\`Clicked \${clickCount} times\`);
+    });
+}
+
+attachHandler();
+// clickCount محفوظ بين النقرات`}</code></pre>
+
+        <h3>4. التذكر (Memoization)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function memoize(fn) {
+    const cache = new Map();
+
+    return function(n) {
+        if (cache.has(n)) return cache.get(n);
+        const result = fn(n);
+        cache.set(n, result);
+        return result;
+    };
+}
+
+const slowSquare = (n) => {
+    for (let i = 0; i < 1e7; i++) {}
+    return n * n;
+};
+
+const fastSquare = memoize(slowSquare);
+fastSquare(5); // بطيء (أول مرة)
+fastSquare(5); // سريع (من الكاش)`}</code></pre>
+
+        <h3>5. التطبيق الجزئي (Currying) وPartial Application</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function multiply(a) {
+    return function(b) {
+        return a * b;
+    };
+}
+
+const double = multiply(2);
+const triple = multiply(3);
+
+console.log(double(5));  // 10
+console.log(triple(5));  // 15`}</code></pre>
+
+        <h3>6. التهيئة مرة واحدة (Once)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function once(fn) {
+    let called = false;
+    let result;
+
+    return function(...args) {
+        if (!called) {
+            called = true;
+            result = fn(...args);
+        }
+        return result;
+    };
+}
+
+const initialize = once(() => {
+    console.log("Initializing...");
+    return "ready";
+});
+
+initialize(); // "Initializing..."
+initialize(); // لا يطبع شيئًا
+initialize(); // لا يطبع شيئًا`}</code></pre>
+
+        <h3>7. المؤقتات (Debounce وThrottle)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function debounce(fn, delay) {
+    let timer;
+
+    return function(...args) {
+        clearTimeout(timer);
+                timer = setTimeout(() => fn(...args), delay);
+    };
+}
+
+const search = debounce((query) => {
+    console.log(\`Searching for: \${query}\`);
+}, 500);`}</code></pre>
+
+        <h3>8. تثبيت القيمة (Value Capture)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function createGreeting(name) {
+            return () => \`Hello, \${name}!\`;
+}
+
+const greetAli = createGreeting("Ali");
+const greetSara = createGreeting("Sara");
+
+console.log(greetAli());  // "Hello, Ali!"
+console.log(greetSara()); // "Hello, Sara!"`}</code></pre>
+
+        <h3>9. إدارة الحالة (State Management)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function createStore(initialState) {
+    let state = initialState;
+    const listeners = [];
+
+    return {
+        getState: () => state,
+        setState: (newState) => {
+            state = { ...state, ...newState };
+            listeners.forEach((l) => l(state));
+        },
+        subscribe: (listener) => {
+            listeners.push(listener);
+            return () => {
+                const i = listeners.indexOf(listener);
+                if (i >= 0) listeners.splice(i, 1);
+            };
+        },
+    };
+}`}</code></pre>
+
+        <h3>10. الأدوات المساعدة (Utilities)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function createIdGenerator(prefix) {
+    let id = 0;
+            return () => \`\${prefix}-\${++id}\`;
+}
+
+const nextUserId = createIdGenerator("user");
+console.log(nextUserId()); // "user-1"
+console.log(nextUserId()); // "user-2"`}</code></pre>
+
+        <h2 id="closures-in-loops">الإغلاقات في الحلقات: المشكلة الكلاسيكية</h2>
+
+        <p>
+            هذا مثال شائع في المقابلات وأخطاء الكود الحقيقي.
+            مع <code>var</code>، كل الإغلاقات في الحلقة
+            تشير إلى <strong>نفس المتغير</strong>، لا إلى
+            قيمة مختلفة لكل تكرار.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// المشكلة: كل الدوال تطبع 3
+for (var i = 0; i < 3; i++) {
+    setTimeout(() => console.log(i), 0);
+}
+
+// الحل 1: let (نطاق بلوك)
+for (let i = 0; i < 3; i++) {
+    setTimeout(() => console.log(i), 0); // 0، 1، 2
+}
+
+// الحل 2: IIFE (لدعم var)
+for (var j = 0; j < 3; j++) {
+    (function(k) {
+        setTimeout(() => console.log(k), 0);
+    })(j);
+}`}</code></pre>
+
+        <p>
+            الحل بـ<code>let</code> أنظف لأنه يستخدم
+            نطاق البلوك الذي تقدمه ES6. كل تكرار
+            من الحلقة يُنشئ متغيرًا جديدًا، والإغلاق
+            يحتجز هذا المتغير الجديد.
+        </p>
+
+        <h2 id="iife-module">IIFE ونمط الوحدة (Module Pattern)</h2>
+
+        <p>
+            IIFE (Immediately Invoked Function Expression)
+            هي دالة تُنفَّذ فور تعريفها. قبل ES6، كانت
+            الطريقة الوحيدة لإنشاء نطاق معزول، وكانت
+            أساس “نمط الوحدة”:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const Counter = (function() {
+    let count = 0;
+
+    return {
+        increment: () => ++count,
+        reset: () => { count = 0; },
+        getCount: () => count,
+    };
+})();
+
+Counter.increment();
+Counter.increment();
+console.log(Counter.getCount()); // 2
+// console.log(Counter.count); // undefined`}</code></pre>
+
+        <p>
+            في 2026، الوحدات (ES Modules) حلت محل هذا
+            النمط في معظم الحالات، لكن IIFE لا تزال
+            مفيدة عندما تحتاج إلى نطاق فوري دون
+            إنشاء ملف منفصل.
+        </p>
+
+        <h2 id="react-closures">الإغلاقات في React: لماذا State قديم؟</h2>
+
+        <p>
+            هذا واحد من أهم تطبيقات الإغلاقات في 2026. كل
+            دالة في React — بما فيها المكونات وخطافات
+            <code>useEffect</code> و<code>useCallback</code>
+            — هي إغلاق يلتقط الحالة في لحظة معينة. إذا
+            لم تفهم هذا، فستقع في مشاكل “stale state”
+            التي تبدو غامضة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function Counter() {
+    const [count, setCount] = useState(0);
+
+    useEffect(() => {
+        const timer = setInterval(() => {
+            // هذا الإغلاق يلتقط count = 0
+            // ولا يتحدث أبدًا
+            console.log(count);
+        }, 1000);
+        return () => clearInterval(timer);
+    }, []); // مصفوفة فارغة: يلتقط الإغلاق القيمة الأولى فقط
+
+    return <button onClick={() => setCount(count + 1)}>{count}</button>;
+}`}</code></pre>
+
+        <p>
+            الإغلاق الذي أنشأه <code>useEffect</code> يلتقط
+            <code>count</code> في أول render فقط. عندما
+            يتغير <code>count</code>، لا يتغير الإغلاق.
+            الحل: أضف <code>count</code> إلى مصفوفة
+            الاعتماديات، أو استخدم الدالة المحدثة
+            <code>setCount(prev => prev + 1)</code>.
+        </p>
+
+        <p>
+            نفس المبدأ ينطبق على <code>useCallback</code> و
+            <code>useMemo</code>: كل دالة “تتذكر” ما
+            كان في نطاقها عندما أُنشئت. فهم الإغلاقات
+            هو ما يفسر لماذا تتصرف Hooks بهذه الطريقة.
+        </p>
+
+        <h2 id="memory">إدارة الذاكرة: متى تصبح الإغلاقات تسريبًا؟</h2>
+
+        <p>
+            الإغلاقات تحتفظ بالمتغيرات “المستخدمة” فقط.
+            لكن إذا كان المتغير المحتجز كبيرًا (مثل
+            عنصر DOM أو كائن ضخم)، فقد يبقى في الذاكرة
+            طالما أن الإغلاق حي.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function attachListener() {
+    const hugeData = new Array(1_000_000).fill("data");
+
+    document.querySelector("button").addEventListener("click", () => {
+        // حتى لو لم نستخدم hugeData،
+        // بعض المحركات قد تحتفظ به
+        console.log("clicked");
+    });
+}
+
+// الحل: افصل البيانات عن الإغلاق أو أزل المستمع`}</code></pre>
+
+        <p>
+            القواعد العملية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>أزل مستمعات الأحداث</strong> عند
+                تفكيك المكون.
+            </li>
+            <li>
+                <strong>تجنب الاحتفاظ بمراجع DOM</strong>
+                بعد الحاجة إليها.
+            </li>
+            <li>
+                <strong>استخدم <code>WeakMap</code></strong>
+                للبيانات المرتبطة بكائنات قد تُحذف.
+            </li>
+            <li>
+                <strong>راقب الأداء</strong> بأدوات مثل
+                Chrome DevTools Memory Profiler.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات</h2>
+
+        <ul>
+            <li>
+                <strong>استخدم <code>const</code>
+                افتراضيًا:</strong> يقلل الأخطاء ويوضح
+                النية.
+            </li>
+            <li>
+                <strong>تجنب <code>var</code>:</strong>
+                استخدم <code>let</code> و<code>const</code>
+                لأن نطاق البلوك أكثر أمانًا.
+            </li>
+            <li>
+                <strong>قلل النطاق العام:</strong>
+                استخدم الوحدات، والدوال، والـIIFE عند
+                الحاجة.
+            </li>
+            <li>
+                <strong>افهم متى يحتجز الإغلاق
+                بيانات كبيرة:</strong> أزل المستمعات
+                والمراجع عندما لا تحتاجها.
+            </li>
+            <li>
+                <strong>استخدم <code>let</code> في
+                الحلقات:</strong> يحل مشكلة الإغلاق
+                الكلاسيكية تلقائيًا.
+            </li>
+            <li>
+                <strong>في React، افهم اعتماديات
+                Hooks:</strong> كل دالة هي إغلاق،
+                ومصفوفة الاعتماديات هي “متى نعيد
+                إنشاء الإغلاق”.
+            </li>
+            <li>
+                <strong>استخدم <code>WeakMap</code>
+                عند الحاجة:</strong> لبيانات مؤقتة
+                مرتبطة بكائنات قابلة للحذف.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف الفرق بين <code>var</code>
+                و<code>let</code> و<code>const</code>
+                من حيث النطاق؟ ← <strong>نعم،
+                <code>var</code> دالة،
+                <code>let/const</code> بلوك</strong>
+            </li>
+            <li>
+                هل تفهم النطاق المعجمي؟ ←
+                <strong>نعم: مكان التعريف يحدد
+                ما تراه الدالة</strong>
+            </li>
+            <li>
+                هل تعرف ما هو TDZ؟ ←
+                <strong>نعم: فترة قبل تهيئة
+                <code>let/const</code></strong>
+            </li>
+            <li>
+                هل تعرف كيف يعمل الرفع؟ ←
+                <strong>نعم: تجميع، لا نقل</strong>
+            </li>
+            <li>
+                هل تفهم الإغلاقات؟ ←
+                <strong>نعم: دالة + بيئتها
+                المحتجزة</strong>
+            </li>
+            <li>
+                هل تعرف مشكلة الإغلاق في
+                الحلقات؟ ← <strong>نعم، والحل
+                بـ<code>let</code></strong>
+            </li>
+            <li>
+                هل تفهم إغلاقات React؟ ←
+                <strong>نعم: سبب “stale state”</strong>
+            </li>
+            <li>
+                هل تعرف كيف تتجنب تسريب
+                الذاكرة؟ ← <strong>نعم: أزل
+                المستمعات والمراجع</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Closures"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — Closures
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Glossary/Scope"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — Scope
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Glossary/Hoisting"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — Hoisting
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://262.ecma-international.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    ECMAScript Language Specification
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://javascript.info/closure"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    JavaScript.info — Closure
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://react.dev/reference/react/useEffect"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    React Docs — useEffect and Closures
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما هو الفرق بين الإغلاق والنطاق؟</h3>
+        <p>
+            النطاق هو <strong>السياق</strong> الذي يحدد
+            أين يكون المتغير مرئيًا. الإغلاق هو
+            <strong>دالة تتذكر بيئتها</strong> (متغيرات
+            النطاق الذي كُتبت فيه) حتى بعد أن ينتهي
+            ذلك النطاق. النطاق شرط، والإغلاق نتيجة.
+        </p>
+
+        <h3>لماذا كل دالة في جافاسكربت إغلاق؟</h3>
+        <p>
+            لأن كل دالة تُنشأ في بيئة معينة، وتحمل
+            مرجعًا إلى النطاق الذي كُتبت فيه. حتى
+            لو لم تستخدم الإغلاق بشكل صريح، فالمحرك
+            يبني البنية. الفرق هو “هل تستفيد منها”
+            أم لا.
+        </p>
+
+        <h3>هل الإغلاقات تسريب ذاكرة؟</h3>
+        <p>
+            لا بشكل تلقائي. الإغلاقات تحتفظ بالمتغيرات
+            التي تحتاجها فقط، وتحررها عندما لا تبقى
+            دالة تشير إليها. التسريب يحدث عندما
+            تحتفظ بمتغير كبير دون حاجة، مثل مستمع
+            حدث لم يُزل أو مرجع DOM لا تزال الدالة
+            متمسكة به.
+        </p>
+
+        <h3>كيف أتجنب مشكلة الإغلاق في الحلقات؟</h3>
+        <p>
+            استخدم <code>let</code> بدلًا من
+            <code>var</code> في تعريف متغير الحلقة.
+            كل تكرار سيُنشئ نطاق بلوك جديدًا، فيلتقط
+            كل إغلاق قيمته الخاصة.
+        </p>
+
+        <h3>لماذا useState في React يعيد قيمة “قديمة”؟</h3>
+        <p>
+            لأن الدالة التي تستخدم <code>useState</code>
+            هي إغلاق يلتقط الحالة في لحظة معينة. إذا
+            لم تضع المتغير في مصفوفة اعتماديات
+            <code>useEffect</code>، أو لم تستخدم
+            الدالة المحدثة <code>setState(prev =>
+            ...)</code>، فستظل ترى القيمة القديمة.
+            هذا ليس عيبًا، بل نتيجة طبيعية للإغلاقات.
+        </p>
+    </PostLayout>
+</BaseLayout>
