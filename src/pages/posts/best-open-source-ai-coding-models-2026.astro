@@ -1,0 +1,788 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-open-source-ai-coding-models-2026",
+    title: "أفضل نماذج الذكاء الاصطناعي مفتوحة المصدر للبرمجة في 2026",
+    metaTitle: "أفضل نماذج AI مفتوحة المصدر للبرمجة 2026: DeepSeek وQwen وErgo",
+    description:
+        "دليل معمق لأفضل نماذج الذكاء الاصطناعي مفتوحة المصدر للبرمجة في 2026: DeepSeek V4 وQwen3.5-Coder وAmazon Ergo وKimi K3.1 وGLM-5.3 وMistral Large 4، مع معايير SWE-bench وLiveCodeBench، والتراخيص، والاستضافة الذاتية.",
+    keywords: [
+        "نماذج ذكاء اصطناعي مفتوحة المصدر للبرمجة",
+        "أفضل نموذج برمجة مفتوح المصدر 2026",
+        "DeepSeek V4",
+        "Qwen3.5-Coder",
+        "Amazon Ergo",
+        "Kimi K3.1 Pro",
+        "GLM-5.3",
+        "Mistral Large 4",
+        "open source coding LLM 2026",
+        "self-hosted coding model",
+        "SWE-bench open weights",
+        "نماذج برمجة محلية",
+    ],
+    category: "ذكاء اصطناعي",
+    author: "طلال عمران",
+    date: "4 ديسمبر 2026",
+    pubDate: new Date("2026-12-04"),
+    tags: ["ذكاء اصطناعي", "برمجة", "مفتوح المصدر", "DeepSeek", "Qwen", "نماذج لغوية"],
+    thumbnail: "/images/best-open-source-ai-coding-models-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة النماذج مفتوحة المصدر" },
+    { id: "landscape", label: "المشهد في 2026: لماذا تغير كل شيء؟" },
+    { id: "benchmarks", label: "المعايير: ماذا تقيس فعلاً؟" },
+    { id: "deepseek", label: "DeepSeek V4: عملاق الاستدلال الخوارزمي" },
+    { id: "qwen", label: "Qwen3.5-Coder: سيد المهام الوكيلية" },
+    { id: "ergo", label: "Amazon Ergo: العملاق الأمريكي الجديد" },
+    { id: "kimi", label: "Kimi K3.1 Pro: المنافس الصامت" },
+    { id: "glm-mistral", label: "GLM-5.3 وMistral Large 4: التخصص والترخيص" },
+    { id: "smaller-models", label: "النماذج الأصغر: Qwen2.5-Coder وGemma وStarCoder" },
+    { id: "local-tools", label: "الاستضافة الذاتية: Ollama وllama.cpp وvLLM" },
+    { id: "licenses", label: "التراخيص: Apache وMIT والمخصصة" },
+    { id: "how-to-choose", label: "كيف تختار النموذج المناسب؟" },
+    { id: "best-practices", label: "أفضل الممارسات في استخدام النماذج المحلية" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2024، كان أفضل نموذج برمجة مفتوح المصدر متأخرًا بنحو 30 نقطة عن
+            النماذج المغلقة على معايير مثل SWE-bench. في 2026، تقلصت الفجوة
+            إلى <strong>أقل من 10 نقاط</strong> على المهام البرمجية
+            الواقعية. هذا ليس تحسنًا تدريجيًا؛ إنه <strong>تحول في
+            المعادلة الاقتصادية</strong>. النماذج مفتوحة المصدر لم تعد
+            “بديلًا رخيصًا”، بل أصبحت خيارًا هندسيًا جادًا للفرق التي
+            تريد التحكم في بياناتها، أو تقليل التكلفة، أو تجاوز قيود
+            API.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بقائمة أسماء. إنه يفكك المشهد كما هو في نهاية
+            2026: <strong>DeepSeek V4</strong> و<strong>Qwen3.5-Coder</strong>
+            و<strong>Amazon Ergo</strong> و<strong>Kimi K3.1 Pro</strong>
+            و<strong>GLM-5.3</strong> و<strong>Mistral Large 4</strong>،
+            مع النماذج الأصغر مثل <strong>Qwen2.5-Coder</strong>
+            و<strong>Gemma</strong> و<strong>StarCoder</strong>.
+            سنمر على المعايير، والتراخيص، وأدوات الاستضافة الذاتية،
+            ومتى يكون النموذج المفتوح أفضل من Claude أو GPT — ومتى
+            لا يكون.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة النماذج مفتوحة المصدر</h2>
+
+        <p>
+            الجدول التالي يلخص أبرز النماذج مفتوحة المصدر للبرمجة في 2026،
+            مع أحجامها وتراخيصها واستخدامها الأمثل:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">النموذج</th>
+                            <th class="px-4 py-2 font-semibold">الحجم</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>DeepSeek V4</strong></td>
+                            <td class="px-4 py-2">MoE (نشط ~35B)</td>
+                            <td class="px-4 py-2">MIT (معظم الإصدارات)</td>
+                            <td class="px-4 py-2">الاستدلال الخوارزمي، المهام الدقيقة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Qwen3.5-Coder-480B</strong></td>
+                            <td class="px-4 py-2">480B (نشط 35B)</td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                            <td class="px-4 py-2">المهام الوكيلية، تحرير متعدد الملفات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Amazon Ergo</strong></td>
+                            <td class="px-4 py-2">1.1T (نشط 55B)</td>
+                            <td class="px-4 py-2">مخصص (مجاني مع قيود)</td>
+                            <td class="px-4 py-2">الخوادم، التكلفة المنخفضة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Kimi K3.1 Pro</strong></td>
+                            <td class="px-4 py-2">MoE كبير</td>
+                            <td class="px-4 py-2">مخصص</td>
+                            <td class="px-4 py-2">DeepSWE، Terminal-Bench</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>GLM-5.3</strong></td>
+                            <td class="px-4 py-2">MoE</td>
+                            <td class="px-4 py-2">مخصص</td>
+                            <td class="px-4 py-2">البرمجة العامة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Mistral Large 4</strong></td>
+                            <td class="px-4 py-2">كبير</td>
+                            <td class="px-4 py-2">مخصص (بحثي/تجاري)</td>
+                            <td class="px-4 py-2">التوافق الأوروبي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Qwen2.5-Coder-32B</strong></td>
+                            <td class="px-4 py-2">32B</td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                            <td class="px-4 py-2">الاستضافة المحلية (GPU واحد)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Gemma 4-12B</strong></td>
+                            <td class="px-4 py-2">12B</td>
+                            <td class="px-4 py-2">Gemma (مفتوح)</td>
+                            <td class="px-4 py-2">الأجهزة المحدودة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="landscape">المشهد في 2026: لماذا تغير كل شيء؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-open-source-ai-coding-models-2026/01.webp"
+                alt="نماذج الذكاء الاصطناعي مفتوحة المصدر للبرمجة"
+                width="1200"
+                height="682"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            ثلاثة تحولات صنعت 2026:
+        </p>
+
+        <p>
+            <strong>أولًا، هندسة النماذج النحيلة (Sparse MoE).</strong>
+            النماذج العملاقة لم تعد تحتاج إلى تنشيط كل أوزانها لكل
+            رمز (Token). Qwen3.5-Coder-480B ينشط 35 مليار معامل
+            فقط من أصل 480 مليار، مما يمنحه قدرة نموذج ضخم بتكلفة
+            استدلال قريبة من نموذج 35B. هذا ما جعل الاستضافة
+            الذاتية مجدية اقتصاديًا.
+        </p>
+
+        <p>
+            <strong>ثانيًا، نضج التعلم المعزز للكود.</strong>
+            DeepSeek وQwen استخدما تدريبًا مكثفًا على مكافآت
+            قابلة للتحقق (Verifiable Rewards) — أي أن النموذج
+            يتعلم من نجاح الكود في اجتياز الاختبارات، لا من
+            مجرد تشابه نصي. هذا رفع جودة المهام البرمجية
+            الحقيقية بشكل كبير.
+        </p>
+
+        <p>
+            <strong>ثالثًا، ضغط السوق.</strong> مع إطلاق
+            Amazon Ergo (نموذج أمريكي مفتوح الأوزان بحجم
+            1.1 تريليون معامل)، أصبح لدى الشركات بديل
+            محلي لا يخضع لقيود تصدير أو ولايات قضائية
+            غير مستقرة. المنافسة بين النماذج الصينية
+            والأمريكية خفضت الأسعار ورفعت الجودة.
+        </p>
+
+        <h2 id="benchmarks">المعايير: ماذا تقيس فعلاً؟</h2>
+
+        <p>
+            لا يمكن مقارنة النماذج دون فهم ما تقيسه المعايير:
+        </p>
+
+        <ul>
+            <li>
+                <strong>SWE-bench Verified:</strong> 500 مشكلة
+                حقيقية من GitHub. يقيس قدرة النموذج على إصلاح
+                مشكلات في مستودعات واقعية. النماذج المغلقة
+                تتجاوز 80%، والنماذج المفتوحة تقترب.
+            </li>
+            <li>
+                <strong>SWE-bench Pro:</strong> نسخة أصعب
+                (1,865 مهمة) مصممة لمقاومة الحفظ (Memorization).
+                النماذج التي تنجح فيها تُظهر قدرة حقيقية على
+                التفكير متعدد الملفات.
+            </li>
+            <li>
+                <strong>LiveCodeBench:</strong> مشكلات
+                خوارزمية جديدة لم تُرَ في التدريب. يقيس
+                الاستدلال الخوارزمي البحت.
+            </li>
+            <li>
+                <strong>Terminal-Bench:</strong> يقيس قدرة
+                النموذج على تشغيل الأوامر، والتعافي من
+                الفشل، وإكمال المهام دون تدخل بشري.
+                هذا هو المعيار الأقرب لعمل الوكيل
+                الحقيقي.
+            </li>
+            <li>
+                <strong>LiveBench 2.0 Coding:</strong> معيار
+                محدث يركز على جودة الكود في سيناريوهات
+                واقعية.
+            </li>
+        </ul>
+
+        <p>
+            القاعدة: لا تنظر إلى رقم واحد. النموذج الذي يتصدر
+            SWE-bench Verified قد يكون متأخرًا في Terminal-Bench.
+            اقرأ عدة معايير، واختبر على قاعدة كودك.
+        </p>
+
+        <h2 id="deepseek">DeepSeek V4: عملاق الاستدلال الخوارزمي</h2>
+
+        <p>
+            DeepSeek هو النموذج الذي أثبت أن النماذج الصينية
+            مفتوحة الأوزان يمكنها منافسة الأفضل. الإصدار
+            V4 يواصل الفلسفة نفسها: <strong>تباعد MoE
+            عدواني، وتدريب مكثف على المكافآت القابلة
+            للتحقق</strong>.
+        </p>
+
+        <p>
+            على LiveBench 2.0 Coding، سجل
+            <strong>DeepSeek V4.1 Flash-1017 80.4</strong>،
+            وهو أعلى من Mistral Large 4 (79.4) وQwen3.8-27B
+            (69.3). على المهام الخوارزمية البحتة، يُوصف
+            بأنه “أقوى في الاستدلال الدقيق والمخرجات
+            المكثفة”. إذا كنت تحتاج إلى حل مشكلات
+            رياضية أو خوارزمية معقدة، فهو خيار
+            ممتاز.
+        </p>
+
+        <p>
+            الترخيص: معظم إصدارات DeepSeek V4 تحت
+            <strong>MIT</strong>، مما يمنحك حرية
+            كاملة في الاستخدام التجاري والتعديل
+            وإعادة التوزيع. هذا واحد من أكثر
+            التراخيص تساهلًا في السوق.
+        </p>
+
+        <h2 id="qwen">Qwen3.5-Coder: سيد المهام الوكيلية</h2>
+
+        <p>
+            Qwen3.5-Coder-480B-A35B هو النموذج الذي غيّر
+            المحادثة حول الاستضافة الذاتية. إنه
+            <strong>MoE بـ480 مليار معامل، ينشط 35
+            مليارًا فقط لكل رمز</strong>، مما يعني أنك
+            تحصل على معرفة نموذج ضخم بتكلفة استدلال
+            قريبة من نموذج 35B.
+        </p>
+
+        <p>
+            على SWE-bench Pro وTerminal-Bench، يسجل
+            أرقامًا قريبة من النماذج المغلقة. يُوصف
+            بأنه <strong>“أقوى في الاستخدام طويل المدى
+            للأدوات والتحرير متعدد الملفات”</strong>،
+            بينما DeepSeek أقوى في الاستدلال الخوارزمي.
+            هذا الاختلاف مفيد: يمكنك التوجيه بين
+            النموذجين حسب نوع المهمة.
+        </p>
+
+        <p>
+            الترخيص: <strong>Apache 2.0</strong>، وهو
+            ترخيص متساهل يسمح بالاستخدام التجاري
+            والتعديل وإعادة التوزيع دون قيود
+            تقريبًا. هذا يجعله الخيار المفضل
+            للشركات التي تريد تجنب التعقيد
+            القانوني.
+        </p>
+
+        <h2 id="ergo">Amazon Ergo: العملاق الأمريكي الجديد</h2>
+
+        <p>
+            أطلقت Amazon نموذج <strong>Ergo</strong> في
+            ديسمبر 2026 كأول نموذج مفتوح الأوزان
+            تطوره داخليًا. إنه <strong>1.1 تريليون
+            معامل MoE</strong>، مع 55 مليار معامل
+            نشط لكل رمز، ونافذة سياق تصل إلى
+            <strong>مليون رمز</strong>.
+        </p>
+
+        <p>
+            على معايير Amazon الداخلية، يتصدر Ergo
+            النماذج الأمريكية المفتوحة في سبعة
+            معايير برمجية، ويأتي أولًا أو ثانيًا
+            بين جميع النماذج المفتوحة التي
+            قارنها. لكنه يتأخر عن Kimi K3.1 Pro
+            في DeepSWE (74.2 مقابل 77.9) و
+            Terminal-Bench (46.2 مقابل 63.3)،
+            وعن Claude Opus 5.5 في المهام
+            الداخلية (65.4 مقابل 85.3).
+        </p>
+
+        <p>
+            قوته الحقيقية في <strong>السعر والسرعة
+            والتحكم</strong>: 1 دولار لكل مليون
+            رمز إدخال، و3 دولارات لكل مليون
+            رمز إخراج على Bedrock، مع أكثر من
+            400 رمز إخراج في الثانية على شرائح
+            Trainium3. الترخيص مجاني مع قيود،
+            ويسمح بالاستخدام التجاري.
+        </p>
+
+        <p>
+            إذا كنت تدير خوادم كبيرة وتريد نموذجًا
+            أمريكيًا مفتوح الأوزان بتكلفة منخفضة،
+            فErgo خيار جاد. لكنه ليس الأفضل
+            في الجودة المطلقة.
+        </p>
+
+        <h2 id="kimi">Kimi K3.1 Pro: المنافس الصامت</h2>
+
+        <p>
+            Kimi K3.1 Pro من Moonshot AI هو النموذج
+            الذي يتصدر العديد من المعايير المفتوحة
+            دون ضجيج. على DeepSWE، يسجل
+            <strong>77.9</strong> (مقابل 74.2
+            لـErgo)، وعلى Terminal-Bench 4.0
+            يسجل <strong>63.3</strong> (مقابل
+            46.2). على LiveBench 2.0 Long-Horizon
+            Agentic، يسجل 38.7، قريبًا من
+            DeepSeek V4.1 (38.8).
+        </p>
+
+        <p>
+            ترخيصه مخصص، وليس Apache أو MIT، مما
+            يعني أنك بحاجة إلى مراجعة الشروط قبل
+            الاستخدام التجاري. لكن أداءه يجعله
+            خيارًا يستحق النظر للمهام الوكيلية
+            الطويلة.
+        </p>
+
+        <h2 id="glm-mistral">GLM-5.3 وMistral Large 4: التخصص والترخيص</h2>
+
+        <p>
+            <strong>GLM-5.3</strong> من Z.ai يسجل
+            70.9 على LiveBench 2.0 Coding، وهو
+            أقل من DeepSeek وMistral لكنه
+            خيار معقول للبرمجة العامة. ترخيصه
+            مخصص مع شروط تجارية.
+        </p>
+
+        <p>
+            <strong>Mistral Large 4</strong> يسجل
+            79.4 على LiveBench 2.0 Coding، قريبًا
+            من DeepSeek. ميزته أنه <strong>أوروبي</strong>،
+            مما يجعله جذابًا للمؤسسات التي تريد
+            الامتثال للوائح الأوروبية (GDPR).
+            ترخيصه مخصص (بحثي/تجاري).
+        </p>
+
+        <h2 id="smaller-models">النماذج الأصغر: Qwen2.5-Coder وGemma وStarCoder</h2>
+
+        <p>
+            ليس كل مستخدم يحتاج إلى نموذج 480B. النماذج
+            الأصغر ضرورية للأجهزة المحدودة أو
+            للاستخدام المحلي:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Qwen2.5-Coder-32B:</strong>
+                النموذج الأكثر نضجًا للاستضافة
+                المحلية. يعمل على GPU واحد (24GB
+                VRAM)، ويقدم أداءً ممتازًا في
+                الإكمال التلقائي (FIM) والمحادثة.
+            </li>
+            <li>
+                <strong>Qwen2.5-Coder-7B/14B:</strong>
+                للأجهزة الأصغر. 14B يحقق ~85%
+                على HumanEval، وهو كافٍ لمعظم
+                المهام اليومية.
+            </li>
+            <li>
+                <strong>Gemma 4-12B:</strong> من
+                Google، يعمل على 12-20GB، ويدعم
+                استدعاء الأدوات والتفكير خطوة
+                بخطوة. جيد للتعديلات الصغيرة.
+            </li>
+            <li>
+                <strong>StarCoder 2:</strong> نموذج
+                علمي مفتوح، مدرّب على كود مرخص
+                بأذونات متساهلة. أداؤه أقل من
+                Qwen، لكنه شفاف في بيانات
+                التدريب.
+            </li>
+            <li>
+                <strong>WizardCoder:</strong> نسخة
+                محسّنة من StarCoder وCodeLlama
+                عبر Evol-Instruct. تاريخيًا
+                قوي، لكنه لم يواكب أحدث
+                النماذج.
+            </li>
+        </ul>
+
+        <h2 id="local-tools">الاستضافة الذاتية: Ollama وllama.cpp وvLLM</h2>
+
+        <p>
+            اختيار النموذج نصف المهمة. النصف الآخر هو
+            أداة التشغيل:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Ollama:</strong> الأسهل
+                للبدء. أمر واحد لتنزيل وتشغيل
+                نموذج. يدعم Qwen2.5-Coder
+                وGemma وغيرها.
+            </li>
+            <li>
+                <strong>llama.cpp:</strong> الأكثر
+                كفاءة على CPU وApple Silicon.
+                يستخدم تنسيق GGUF، ويعمل
+                على أجهزة محدودة.
+            </li>
+            <li>
+                <strong>vLLM:</strong> للإنتاج
+                على GPU. يدعم التمرير المستمر
+                (Continuous Batching) والتوازي،
+                مما يجعله مناسبًا للخوادم.
+            </li>
+            <li>
+                <strong>Kodiqa وhexiel وgptme:</strong>
+                وكلاء برمجة مفتوحو المصدر
+                يعملون محليًا مع Ollama،
+                ويوفرون تجربة شبيهة بـClaude
+                Code دون إرسال كودك إلى
+                السحابة.
+            </li>
+        </ul>
+
+        <h2 id="licenses">التراخيص: Apache وMIT والمخصصة</h2>
+
+        <p>
+            الترخيص ليس تفصيلًا. أربعة من النماذج التسعة
+            في قائمة DeepInfra تستخدم تراخيص مخصصة
+            بشروط تجارية: Mistral Large 4، GLM-5.3،
+            Kimi K3.1 Pro، وMiniMax M3.1 Flash. إذا
+            كنت تريد حرية كاملة، فابحث عن Apache 2.0
+            أو MIT:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">النموذج</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                            <th class="px-4 py-2 font-semibold">الاستخدام التجاري</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">Qwen3.5-Coder</td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                            <td class="px-4 py-2">حر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">DeepSeek V4</td>
+                            <td class="px-4 py-2">MIT (معظم الإصدارات)</td>
+                            <td class="px-4 py-2">حر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">Amazon Ergo</td>
+                            <td class="px-4 py-2">مخصص (مجاني)</td>
+                            <td class="px-4 py-2">مع قيود</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">Kimi K3.1 Pro</td>
+                            <td class="px-4 py-2">مخصص</td>
+                            <td class="px-4 py-2">بشروط</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">GLM-5.3</td>
+                            <td class="px-4 py-2">مخصص</td>
+                            <td class="px-4 py-2">بشروط</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">Mistral Large 4</td>
+                            <td class="px-4 py-2">مخصص</td>
+                            <td class="px-4 py-2">بشروط</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="how-to-choose">كيف تختار النموذج المناسب؟</h2>
+
+        <ul>
+            <li>
+                <strong>تريد أقصى حرية قانونية واستخدام
+                تجاري دون قيود:</strong> Qwen3.5-Coder
+                (Apache 2.0) أو DeepSeek V4 (MIT).
+            </li>
+            <li>
+                <strong>تريد أفضل أداء وكيلي (تحرير
+                متعدد الملفات، استخدام أدوات):</strong>
+                Qwen3.5-Coder-480B.
+            </li>
+            <li>
+                <strong>تريد استدلالًا خوارزميًا
+                قويًا:</strong> DeepSeek V4.
+            </li>
+            <li>
+                <strong>تريد نموذجًا أمريكيًا مفتوح
+                الأوزان بتكلفة منخفضة:</strong>
+                Amazon Ergo.
+            </li>
+            <li>
+                <strong>تريد أداءً عاليًا على
+                Terminal-Bench وDeepSWE:</strong>
+                Kimi K3.1 Pro.
+            </li>
+            <li>
+                <strong>تريد الامتثال الأوروبي:</strong>
+                Mistral Large 4.
+            </li>
+            <li>
+                <strong>تريد التشغيل المحلي على GPU
+                واحد:</strong> Qwen2.5-Coder-32B.
+            </li>
+            <li>
+                <strong>تريد جهازًا محدودًا
+                (12GB):</strong> Gemma 4-12B أو
+                Qwen2.5-Coder-7B.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في استخدام النماذج المحلية</h2>
+
+        <ul>
+            <li>
+                <strong>لا تفترض أن “المفتوح” يعني
+                “مجاني”:</strong> الاستضافة تحتاج
+                GPUs وذاكرة وتشغيلًا. احسب التكلفة
+                الإجمالية.
+            </li>
+            <li>
+                <strong>اختبر على مهامك الفعلية:</strong>
+                المعايير العامة لا تعكس أداء النموذج
+                على قاعدة كودك.
+            </li>
+            <li>
+                <strong>وجّه بين النماذج:</strong>
+                DeepSeek للمنطق الخوارزمي، Qwen
+                للمهام الوكيلية. لا تعتمد على
+                نموذج واحد لكل شيء.
+            </li>
+            <li>
+                <strong>راقب الترخيص قبل النشر:</strong>
+                النماذج المخصصة قد تمنع استخدامًا
+                معينًا أو تتطلب ذكرًا.
+            </li>
+            <li>
+                <strong>استخدم تكميمًا مناسبًا:</strong>
+                Q4_K_M عادةً توازن جيد بين الحجم
+                والجودة. Q8_0 أعلى جودة لكنه
+                أثقل.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف الفرق بين SWE-bench Verified
+                وPro؟ ← <strong>نعم، Pro أصعب
+                وأقل تلوثًا</strong>
+            </li>
+            <li>
+                هل تريد ترخيصًا متساهلًا؟ ←
+                <strong>Qwen (Apache 2.0) أو
+                DeepSeek (MIT)</strong>
+            </li>
+            <li>
+                هل تحتاج إلى أفضل أداء وكيلي؟ ←
+                <strong>Qwen3.5-Coder-480B</strong>
+            </li>
+            <li>
+                هل تحتاج إلى استدلال خوارزمي؟ ←
+                <strong>DeepSeek V4</strong>
+            </li>
+            <li>
+                هل تحتاج إلى نموذج أمريكي؟ ←
+                <strong>Amazon Ergo</strong>
+            </li>
+            <li>
+                هل جهازك محدود؟ ← <strong>Qwen2.5-Coder-32B
+                أو Gemma</strong>
+            </li>
+            <li>
+                هل راجعت شروط الترخيص؟ ←
+                <strong>نعم، قبل الاستخدام
+                التجاري</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://www.swebench.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    SWE-bench — Official Leaderboard
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://huggingface.co/deepseek-ai"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    DeepSeek — Hugging Face
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://huggingface.co/Qwen"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Qwen — Hugging Face
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://huggingface.co/Amazon-FMR/Ergo"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Amazon Ergo — Hugging Face Model Card
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://ollama.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Ollama — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/ggerganov/llama.cpp"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    llama.cpp — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.vllm.ai/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    vLLM — Official Documentation
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل النماذج مفتوحة المصدر تضاهي Claude وGPT في البرمجة؟</h3>
+        <p>
+            على المهام البرمجية الواقعية (SWE-bench)،
+            الفجوة تقلصت إلى أقل من 10 نقاط. على
+            المهام الوكيلية الطويلة (ساعات دون
+            تدخل)، الفجوة لا تزال أكبر (أكثر من
+            40 نقطة). النماذج المفتوحة جاهزة
+            لمعظم أعمال البرمجة اليومية، لكن
+            المهام المستقلة الطويلة لا تزال
+            تفضل النماذج المغلقة.
+        </p>
+
+        <h3>ما أفضل نموذج مفتوح المصدر للبرمجة في 2026؟</h3>
+        <p>
+            لا يوجد “أفضل” مطلق. <strong>Qwen3.5-Coder</strong>
+            الأفضل للمهام الوكيلية والتحرير
+            متعدد الملفات. <strong>DeepSeek V4</strong>
+            الأفضل للاستدلال الخوارزمي. <strong>Amazon
+            Ergo</strong> الأفضل للسعر والتكلفة
+            على الخوادم. <strong>Kimi K3.1 Pro</strong>
+            يتصدر بعض معايير Terminal-Bench.
+        </p>
+
+        <h3>هل يمكنني استخدام هذه النماذج تجاريًا؟</h3>
+        <p>
+            يعتمد على الترخيص. <strong>Qwen3.5-Coder</strong>
+            (Apache 2.0) و<strong>DeepSeek V4</strong>
+            (MIT) يسمحان بالاستخدام التجاري
+            دون قيود تقريبًا. <strong>Amazon
+            Ergo</strong> مجاني مع قيود.
+            <strong>Kimi</strong> و<strong>GLM</strong>
+            و<strong>Mistral</strong> لديهم
+            تراخيص مخصصة تتطلب مراجعة.
+        </p>
+
+        <h3>ما الحد الأدنى من العتاد لتشغيل نموذج محلي؟</h3>
+        <p>
+            <strong>Qwen2.5-Coder-32B</strong> يحتاج
+            إلى 24GB VRAM (GPU واحد). <strong>Gemma
+            4-12B</strong> يعمل على 12-20GB.
+            <strong>Qwen2.5-Coder-7B</strong> يعمل
+            على 8-12GB. للنماذج الكبيرة (480B+)
+            تحتاج إلى خوادم متعددة GPUs.
+        </p>
+
+        <h3>هل Ollama كافٍ للإنتاج؟</h3>
+        <p>
+            Ollama ممتاز للتطوير والاستخدام الشخصي.
+            للإنتاج على نطاق واسع، <strong>vLLM</strong>
+            أو <strong>TGI</strong> أفضل لأنهما
+            يدعمان التمرير المستمر والتوازي
+            وكفاءة أعلى في استخدام GPU.
+        </p>
+    </PostLayout>
+</BaseLayout>
