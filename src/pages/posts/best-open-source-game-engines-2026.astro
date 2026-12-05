@@ -1,0 +1,844 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-open-source-game-engines-2026",
+    title: "أفضل محركات تطوير الألعاب مفتوحة المصدر في 2026: دليل شامل",
+    metaTitle: "أفضل محركات تطوير الألعاب مفتوحة المصدر 2026",
+    description:
+        "دليل معمق لأفضل محركات تطوير الألعاب مفتوحة المصدر في 2026: Godot 4.7، Bevy 0.18/0.19، Defold، Flax، Stride، GDevelop، O3DE، Panda3D، Cocos2d-x، LÖVE، وFyrox، مع مقارنة في التراخيص والأداء والاستخدام.",
+    keywords: [
+        "محركات تطوير الألعاب مفتوحة المصدر",
+        "Godot 2026",
+        "Bevy engine",
+        "Defold engine",
+        "Flax Engine",
+        "Stride engine",
+        "GDevelop",
+        "O3DE",
+        "Panda3D",
+        "Cocos2d-x",
+        "LÖVE Love2D",
+        "Fyrox",
+        "أفضل محرك ألعاب مفتوح المصدر",
+        "open source game engine 2026",
+        "GDScript",
+        "Rust game engine",
+    ],
+    category: "ألعاب وترفيه",
+    author: "طلال عمران",
+    date: "5 ديسمبر 2026",
+    pubDate: new Date("2026-12-05"),
+    tags: ["محركات ألعاب", "مفتوح المصدر", "Godot", "Bevy", "Defold", "برمجة"],
+    thumbnail: "/images/best-open-source-game-engines-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة محركات الألعاب مفتوحة المصدر" },
+    { id: "godot", label: "Godot: الخيار الافتراضي في 2026" },
+    { id: "bevy", label: "Bevy: حين ينضج Rust للألعاب" },
+    { id: "defold", label: "Defold: ملك الألعاب المحمولة" },
+    { id: "stride-flax", label: "Stride وFlax: بدائل C# الجادة" },
+    { id: "gdevelop", label: "GDevelop: تطوير الألعاب بدون كود" },
+    { id: "o3de", label: "O3DE: محرك AAA مفتوح المصدر" },
+    { id: "specialized", label: "المتخصصون: Panda3D وCocos2d-x وLÖVE وFyrox" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "how-to-choose", label: "كيف تختار المحرك المناسب؟" },
+    { id: "best-practices", label: "أفضل الممارسات في اختيار المحرك" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            لسنوات، كان اختيار محرك ألعاب يعني الاختيار بين Unity وUnreal. أي
+            بديل مفتوح المصدر كان يُنظر إليه كخيار “للهواة” أو “للتجربة فقط”.
+            في 2026، تغيّر هذا. <strong>Godot</strong> تجاوز 118 ألف نجمة
+            على GitHub، وأصبح الخيار الأول لكثير من مطوري الإندي. <strong>Bevy</strong>
+            نضج بما يكفي ليكون خيارًا جادًا لمشاريع Rust. <strong>Defold</strong>
+            يشغل ألعابًا محمولة تحقق إيرادات. وحتى <strong>O3DE</strong>،
+            المحرك “AAA” مفتوح المصدر، أصبح خيارًا واقعيًا.
+        </p>
+
+        <p>
+            لكن “مفتوح المصدر” ليس صفة واحدة. Godot وBevy وO3DE مرخصون
+            بـMIT أو Apache 2.0، مما يمنحك حرية كاملة. Flax وDefold
+            يستخدمان تراخيص مخصصة “متاحة المصدر” مع قيود على بيع
+            المحرك نفسه. GDevelop يجمع بين محرك مفتوح وخدمات
+            نشر مدفوعة. هذا الدليل يفكك الفروق: أي محرك يناسب
+            نوع لعبتك، وأي لغة برمجة تفضل، وما هي التراخيص
+            الحقيقية، ومتى يكون المحرك المفتوح خيارًا أفضل
+            من التجاري.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة محركات الألعاب مفتوحة المصدر</h2>
+
+        <p>
+            الجدول التالي يلخص أبرز المحركات التي يغطيها الدليل، مع
+            ترخيصها ولغتها الأساسية واستخدامها الأمثل:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المحرك</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                            <th class="px-4 py-2 font-semibold">اللغة</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Godot</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">GDScript، C#، C++</td>
+                            <td class="px-4 py-2">2D و3D عام، الإندي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Bevy</strong></td>
+                            <td class="px-4 py-2">MIT / Apache 2.0</td>
+                            <td class="px-4 py-2">Rust</td>
+                            <td class="px-4 py-2">مشاريع Rust، ECS، WebGPU</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Defold</strong></td>
+                            <td class="px-4 py-2">Defold License (Apache 2.0)</td>
+                            <td class="px-4 py-2">Lua، C++</td>
+                            <td class="px-4 py-2">2D محمول، ويب، كونسول</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Stride</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">C# (.NET 10)</td>
+                            <td class="px-4 py-2">3D واقعي، VR، C#</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Flax</strong></td>
+                            <td class="px-4 py-2">Flax EULA (4% فوق $250K)</td>
+                            <td class="px-4 py-2">C#، C++</td>
+                            <td class="px-4 py-2">3D عالي الجودة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>GDevelop</strong></td>
+                            <td class="px-4 py-2">MIT (المحرك)</td>
+                            <td class="px-4 py-2">بدون كود (أحداث)</td>
+                            <td class="px-4 py-2">مبتدئون، 2D/3D، ويب</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>O3DE</strong></td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                            <td class="px-4 py-2">C++، Lua، Python</td>
+                            <td class="px-4 py-2">3D AAA، محاكاة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Panda3D</strong></td>
+                            <td class="px-4 py-2">BSD</td>
+                            <td class="px-4 py-2">Python، C++</td>
+                            <td class="px-4 py-2">Python، محاكاة، تعليم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Cocos2d-x</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">C++، Lua، JS</td>
+                            <td class="px-4 py-2">2D محمول خفيف</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>LÖVE</strong></td>
+                            <td class="px-4 py-2">zlib</td>
+                            <td class="px-4 py-2">Lua</td>
+                            <td class="px-4 py-2">2D بسيط، تعلم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Fyrox</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">Rust</td>
+                            <td class="px-4 py-2">2D/3D مع محرر مشهد</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="godot">Godot: الخيار الافتراضي في 2026</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-open-source-game-engines-2026/01.webp"
+                alt="محركات تطوير الألعاب مفتوحة المصدر"
+                width="1200"
+                height="682"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            Godot هو المحرك الوحيد مفتوح المصدر الذي يمكن وصفه بـ“الخيار
+            الافتراضي” في 2026. إنه <strong>محرك كامل 2D و3D</strong>،
+            بواجهة محرر خفيفة تعمل على أي جهاز تقريبًا، وبنظام
+            عقد ومشاهد (Nodes and Scenes) يسهل فهمه للمبتدئين.
+            أحدث إصدار مستقر هو <strong>4.7.2</strong> (أغسطس
+            2026)، مع توقعات بإصدار 4.8 قريبًا.
+        </p>
+
+        <p>
+            الإصدار 4.6 (يناير 2026) كان نقطة تحول في نضج المحرك.
+            جعل <strong>Jolt Physics</strong> المحرك الفيزيائي
+            الافتراضي للمشاريع ثلاثية الأبعاد الجديدة، مما
+            حسّن الاستقرار والأداء. أضاف <strong>LibGodot</strong>،
+            الذي يسمح بتضمين المحرك كمكتبة داخل تطبيقات
+            أخرى. وأعاد <strong>الحركية العكسية (IK)</strong>
+            بعد إزالتها في 4.0. كما تحسنت الانعكاسات
+            (SSR)، وأصبح <strong>OpenXR 1.1</strong>
+            مدعومًا أصليًا.
+        </p>
+
+        <p>
+            على Steam، تجاوز عدد ألعاب Godot الجديدة
+            <strong>1,200 لعبة</strong> في 2025، مما يدل
+            على تبنٍ تجاري حقيقي. ألعاب مثل Buckshot
+            Roulette وBrotato أثبتت أن المحرك قادر
+            على إنتاج ألعاب ناجحة تجاريًا. GDScript،
+            لغة البرمجة الخاصة بالمحرك، بسيطة
+            وتشبه Python، مما يقلل حاجز الدخول.
+            لكن Godot يدعم أيضًا C# وC++ عبر
+            GDExtension لمن يحتاج إلى أداء أعلى.
+        </p>
+
+        <h2 id="bevy">Bevy: حين ينضج Rust للألعاب</h2>
+
+        <p>
+            Bevy هو المحرك الذي يكتب بلغة <strong>Rust</strong> ويبني
+            على نمط <strong>Entity Component System (ECS)</strong>.
+            لسنوات، كان يُوصف بأنه “على وشك أن يكون جاهزًا”.
+            الإصدار <strong>0.18</strong> (مارس 2026) غيّر هذه
+            الصورة. ظهر <strong>معاينة محرر (Editor Preview)</strong>
+            لأول مرة، واستقرت <strong>إدارة الأصول (Asset
+            Pipeline)</strong>، وأصبح نظام ECS أسرع.
+        </p>
+
+        <p>
+            الميزة الكبرى لـBevy هي <strong>المرونة المعمارية</strong>.
+            يمكنك استخدام ECS فقط، أو استبدال نظام العرض
+            بالكامل. إنه مبني على <strong>wgpu</strong>، مما
+            يعني أنه يستهدف Vulkan وMetal وD3D12 وWebGPU
+            من نفس قاعدة الكود. إذا كنت تريد لعبة تعمل
+            في المتصفح، فBevy من أفضل الخيارات المتاحة.
+        </p>
+
+        <p>
+            القيود لا تزال حقيقية: <strong>المحرر لا يزال
+            تجريبيًا</strong>، و<strong>التغييرات الجذرية
+            في API</strong> تحدث كل بضعة أشهر، مما يعني
+            أن الترقيات قد تتطلب جهدًا. لكن إذا كنت
+            مبرمج Rust، أو تريد التحكم الكامل في
+            كل تفصيل، أو تبني لعبة تعتمد على
+            المحاكاة، فBevy يوفر أساسًا قويًا.
+            الترخيص مزدوج <strong>MIT/Apache 2.0</strong>،
+            وهو من أكثر التراخيص حرية.
+        </p>
+
+        <h2 id="defold">Defold: ملك الألعاب المحمولة</h2>
+
+        <p>
+            Defold هو محرك <strong>2D</strong> خفيف وموجه
+            للأجهزة المحمولة والويب. طورته King (صانعة
+            Candy Crush) ثم انتقل إلى مؤسسة Defold
+            المستقلة. ترخيصه “Defold License” مشتق
+            من Apache 2.0، ويسمح بالاستخدام التجاري
+            دون رسوم أو عوائد، بشرط عدم بيع المحرك
+            نفسه.
+        </p>
+
+        <p>
+            ميزته الأساسية هي <strong>الحجم الصغير
+            والأداء العالي</strong> على الأجهزة
+            المحدودة. يستخدم <strong>Lua</strong>
+            كلغة برمجة، مع إمكانية كتابة إضافات
+            أصلية بـC++. يدعم التصدير إلى
+            <strong>iOS وAndroid والويب
+            والكونسول</strong> (Xbox وPlayStation
+            وNintendo Switch)، مما يجعله خيارًا
+            نادرًا بين المحركات مفتوحة المصدر
+            في دعم الكونسول الرسمي.
+        </p>
+
+        <p>
+            إذا كنت تبني لعبة محمولة 2D، أو تريد
+            نشرًا على الويب بأقل حجم ممكن، أو
+            تحتاج إلى دعم كونسول دون التعقيد
+            الذي تفرضه المحركات الكبيرة،
+            فDefold خيار ممتاز. الإصدار
+            الحالي هو <strong>1.14.x</strong>
+            (أكتوبر 2026).
+        </p>
+
+        <h2 id="stride-flax">Stride وFlax: بدائل C# الجادة</h2>
+
+        <p>
+            إذا كنت قادمًا من Unity وتريد البقاء في
+            عالم <strong>C#</strong>، فهناك خياران
+            رئيسيان:
+        </p>
+
+        <h3>Stride (المعروف سابقًا بـXenko)</h3>
+
+        <p>
+            Stride هو محرك <strong>مفتوح المصدر بالكامل
+            (MIT)</strong>، يدعم 2D و3D وVR. الإصدار
+            <strong>4.4.0</strong> (أكتوبر 2026)
+            يستخدم <strong>C# 14 و.NET 10</strong>،
+            مع محرر Game Studio بصري. يوفر
+            عرضًا واقعيًا، ونظام أصول كامل،
+            ودعمًا لـVulkan وBepu Physics.
+            إنه خيار جيد لمن يريد محركًا
+            مفتوحًا بلغة C# دون قيود ترخيص.
+        </p>
+
+        <h3>Flax Engine</h3>
+
+        <p>
+            Flax هو محرك 3D عالي الجودة مكتوب بـC++
+            وC#. <strong>الكود المصدري متاح</strong>،
+            لكن الترخيص ليس مفتوحًا بالمعنى
+            التقليدي: الاستخدام غير التجاري
+            مجاني، والاستخدام التجاري يتطلب
+            دفع <strong>4% من الإيرادات</strong>
+            فوق <strong>250,000 دولار</strong>
+            لكل ربع سنة. هذا يعني أن معظم
+            مطوري الإندي لن يدفعوا شيئًا.
+            إذا كنت تريد جودة عرض قريبة
+            من المحركات التجارية مع كود
+            مصدري متاح، فFlax خيار
+            يستحق النظر.
+        </p>
+
+        <h2 id="gdevelop">GDevelop: تطوير الألعاب بدون كود</h2>
+
+        <p>
+            GDevelop هو محرك <strong>مفتوح المصدر (MIT)</strong>
+            موجه لغير المبرمجين. يعتمد على
+            <strong>نظام أحداث (Events) وسلوكيات
+            جاهزة (Behaviors)</strong> بدلًا من كتابة
+            الكود. يمكنك بناء ألعاب 2D و3D
+            ومتعددة اللاعبين، وتصديرها إلى
+            الويب والهواتف وسطح المكتب.
+        </p>
+
+        <p>
+            مثالي للمعلمين، والطلاب، والفنانين،
+            وأي شخص يريد تحويل فكرة إلى
+            لعبة قابلة للعب بسرعة. القيود:
+            أقل مرونة من المحركات التي
+            تعتمد على الكود، وقد لا يناسب
+            المشاريع المعقدة. لكن كأداة
+            تعليمية أو لبناء نماذج أولية،
+            فهو من أفضل الخيارات المتاحة.
+        </p>
+
+        <h2 id="o3de">O3DE: محرك AAA مفتوح المصدر</h2>
+
+        <p>
+            O3DE (Open 3D Engine) بدأ كـLumberyard من
+            Amazon، ثم تحول إلى مشروع مفتوح المصدر
+            تحت مظلة Linux Foundation، بترخيص
+            <strong>Apache 2.0</strong>. إنه محرك
+            <strong>3D “AAA-capable”</strong>،
+            مع نظام عرض قوي، وفيزياء، وأدوات
+            محاكاة. الإصدار <strong>26.05</strong>
+            (مايو 2026) أضاف نظام جزيئات
+            جديدًا وتحسينات في الأداء.
+        </p>
+
+        <p>
+            O3DE ليس للمبتدئين. إنه معقد، ويتطلب
+            فهمًا عميقًا لـC++ والمحاكاة. لكنه
+            يقدم شيئًا لا يقدمه أي محرك مفتوح
+            آخر: <strong>قاعدة أكواد AAA</strong>
+            مع ترخيص متساهل. إذا كنت تبني
+            محاكاة صناعية، أو لعبة 3D كبيرة،
+            أو تريد التحكم الكامل دون قيود
+            ترخيص، فهو خيار جاد.
+        </p>
+
+        <h2 id="specialized">المتخصصون: Panda3D وCocos2d-x وLÖVE وFyrox</h2>
+
+        <p>
+            بعيدًا عن المحركات العامة، هناك محركات
+            متخصصة تؤدي مهامًا محددة بكفاءة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Panda3D:</strong> محرك 3D
+                مفتوح المصدر طورته Disney وCMU،
+                مع واجهة Python قوية. مثالي
+                للمحاكاة، والتطبيقات التعليمية،
+                والمشاريع التي تحتاج إلى
+                تكامل مع Python. الترخيص BSD.
+            </li>
+            <li>
+                <strong>Cocos2d-x:</strong> إطار
+                عمل 2D خفيف مكتوب بـC++،
+                مع دعم Lua وJavaScript.
+                يستخدم في آلاف الألعاب
+                المحمولة. الترخيص MIT.
+                مناسبة للألعاب البسيطة
+                والأجهزة المحدودة.
+            </li>
+            <li>
+                <strong>LÖVE (Love2D):</strong>
+                إطار عمل 2D بسيط يعتمد على
+                Lua. ليس محركًا كاملًا،
+                لكنه خفيف وممتع للتعلم
+                وبناء الألعاب الصغيرة.
+                الترخيص zlib.
+            </li>
+            <li>
+                <strong>Fyrox:</strong> محرك
+                Rust آخر، لكنه يأتي مع
+                <strong>محرر مشهد (Scene
+                Editor)</strong> كامل. الإصدار
+                1.0 (مارس 2026) جعله خيارًا
+                ناضجًا لمن يريد ECS مع
+                محرر بصري. الترخيص MIT.
+            </li>
+        </ul>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المحرك</th>
+                            <th class="px-4 py-2 font-semibold">2D/3D</th>
+                            <th class="px-4 py-2 font-semibold">محرر بصري</th>
+                            <th class="px-4 py-2 font-semibold">كونسول</th>
+                            <th class="px-4 py-2 font-semibold">ويب</th>
+                            <th class="px-4 py-2 font-semibold">سهولة التعلم</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Godot</strong></td>
+                            <td class="px-4 py-2">2D/3D</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">عبر شركاء</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">عالية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Bevy</strong></td>
+                            <td class="px-4 py-2">2D/3D</td>
+                            <td class="px-4 py-2">معاينة</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم (WebGPU)</td>
+                            <td class="px-4 py-2">منخفضة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Defold</strong></td>
+                            <td class="px-4 py-2">2D</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">متوسطة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Stride</strong></td>
+                            <td class="px-4 py-2">2D/3D</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">متوسطة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Flax</strong></td>
+                            <td class="px-4 py-2">3D</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">مسجل</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">متوسطة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>GDevelop</strong></td>
+                            <td class="px-4 py-2">2D/3D</td>
+                            <td class="px-4 py-2">نعم (بدون كود)</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">عالية جدًا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>O3DE</strong></td>
+                            <td class="px-4 py-2">3D</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">منخفضة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Panda3D</strong></td>
+                            <td class="px-4 py-2">3D</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">متوسطة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Cocos2d-x</strong></td>
+                            <td class="px-4 py-2">2D</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">متوسطة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>LÖVE</strong></td>
+                            <td class="px-4 py-2">2D</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">عالية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Fyrox</strong></td>
+                            <td class="px-4 py-2">2D/3D</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">متوسطة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="how-to-choose">كيف تختار المحرك المناسب؟</h2>
+
+        <ul>
+            <li>
+                <strong>مبتدئ يريد تعلم تطوير الألعاب:</strong>
+                Godot أو GDevelop (إذا كنت
+                تفضل عدم البرمجة).
+            </li>
+            <li>
+                <strong>تريد لعبة 2D محمولة:</strong>
+                Defold أو Cocos2d-x.
+            </li>
+            <li>
+                <strong>تريد لعبة 3D عامة بترخيص
+                حر:</strong> Godot.
+            </li>
+            <li>
+                <strong>مبرمج Rust:</strong> Bevy
+                (إذا كنت تقبل API متغيرًا)
+                أو Fyrox (إذا أردت محررًا
+                بصريًا).
+            </li>
+            <li>
+                <strong>مبرمج C# من خلفية Unity:</strong>
+                Stride (مفتوح بالكامل) أو
+                Flax (جودة عرض أعلى).
+            </li>
+            <li>
+                <strong>تريد دعم كونسول رسمي:</strong>
+                Defold (Xbox وPlayStation
+                وSwitch).
+            </li>
+            <li>
+                <strong>تبني محاكاة صناعية أو
+                AAA:</strong> O3DE.
+            </li>
+            <li>
+                <strong>تريد Python:</strong>
+                Panda3D.
+            </li>
+            <li>
+                <strong>تريد إطار 2D بسيطًا
+                للتعلم:</strong> LÖVE.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في اختيار المحرك</h2>
+
+        <ul>
+            <li>
+                <strong>جرّب قبل أن تلتزم:</strong>
+                كل محرك له منحنى تعلم. أنشئ
+                نموذجًا أوليًا صغيرًا قبل
+                الالتزام.
+            </li>
+            <li>
+                <strong>افحص الترخيص بعناية:</strong>
+                “مفتوح المصدر” ليس دائمًا
+                “حر”. Defold وFlax لهما
+                قيود.
+            </li>
+            <li>
+                <strong>فكّر في المنصات المستهدفة:</strong>
+                إذا كنت تريد الكونسول،
+                فتأكد من الدعم قبل البدء.
+            </li>
+            <li>
+                <strong>قِس الأداء على هدفك:</strong>
+                محرك ممتاز على سطح المكتب
+                قد يكون بطيئًا على الهاتف.
+            </li>
+            <li>
+                <strong>انظر إلى المجتمع:</strong>
+                محرك بمجتمع نشط يعني
+                مساعدة أسرع، وإضافات
+                أكثر، واستمرارية أفضل.
+            </li>
+            <li>
+                <strong>لا تخف من التبديل مبكرًا:</strong>
+                إذا لم يناسبك محرك بعد
+                أسبوعين، فجرّب غيره. الأفضل
+                أن تكتشف ذلك قبل بناء
+                لعبة كاملة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف الفرق بين MIT وApache وDefold
+                License؟ ← <strong>نعم، الأولان
+                أكثر حرية</strong>
+            </li>
+            <li>
+                هل المحرك يدعم المنصة التي
+                تريدها؟ ← <strong>تحقق قبل
+                البدء</strong>
+            </li>
+            <li>
+                هل جرّبت المحرك في مشروع
+                صغير؟ ← <strong>نعم، أفضل
+                طريقة للاختيار</strong>
+            </li>
+            <li>
+                هل اللغة تناسبك؟ ← <strong>GDScript
+                وC# وRust وLua وPython
+                لكل منها جمهوره</strong>
+            </li>
+            <li>
+                هل تحتاج إلى محرر بصري؟ ←
+                <strong>Godot وStride
+                وFlax وFyrox وGDevelop
+                يوفرونه</strong>
+            </li>
+            <li>
+                هل تحتاج إلى كونسول؟ ←
+                <strong>Defold هو الأقوى
+                هنا</strong>
+            </li>
+            <li>
+                هل الميزانية صفر؟ ← <strong>كل
+                هذه المحركات مجانية
+                للاستخدام الأساسي</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://godotengine.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Godot Engine — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://bevy.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Bevy — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://defold.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Defold — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.stride3d.net/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Stride — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://flaxengine.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Flax Engine — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://gdevelop.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    GDevelop — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://o3de.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    O3DE — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.panda3d.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Panda3D — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.cocos.com/en/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Cocos2d-x — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://love2d.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    LÖVE — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://fyrox.rs/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Fyrox — Official Website
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما أفضل محرك ألعاب مفتوح المصدر في 2026؟</h3>
+        <p>
+            <strong>Godot</strong> هو الخيار الأفضل
+            للغالبية العظمى: مجاني بالكامل
+            (MIT)، يدعم 2D و3D، ومجتمعه
+            الأكبر. لكن “الأفضل” يعتمد
+            على احتياجك: Defold للمحمول،
+            Bevy لمبرمجي Rust، GDevelop
+            لغير المبرمجين.
+        </p>
+
+        <h3>هل Godot جاهز للألعاب التجارية؟</h3>
+        <p>
+            نعم. هناك أكثر من 1,200 لعبة Godot
+            على Steam، وبعضها ناجح تجاريًا
+            مثل Buckshot Roulette. المحرك
+            ناضج بما يكفي للإنتاج، خاصة
+            بعد 4.6 و4.7.
+        </p>
+
+        <h3>هل Bevy مناسب للمبتدئين؟</h3>
+        <p>
+            ليس للمبتدئين في البرمجة عمومًا.
+            Bevy يتطلب معرفة بـRust وفهم
+            ECS، وAPI يتغير بسرعة. لكن
+            إذا كنت مبرمجًا متمرسًا، فهو
+            خيار قوي ومرن.
+        </p>
+
+        <h3>ما الفرق بين Flax وGodot؟</h3>
+        <p>
+            Flax يركز على جودة العرض
+            ثلاثي الأبعاد وC#، لكن ترخيصه
+            ليس مفتوحًا بالكامل (4%
+            فوق 250 ألف دولار). Godot
+            مفتوح بالكامل (MIT) وأخف،
+            لكن جودة عرضه ثلاثي
+            الأبعاد أقل قليلًا.
+        </p>
+
+        <h3>هل يمكنني استخدام هذه المحركات لصنع ألعاب كونسول؟</h3>
+        <p>
+            <strong>Defold</strong> هو الأكثر
+            دعmًا للكونسول (Xbox وPlayStation
+            وSwitch). Godot يدعم الكونسول
+            عبر شركاء مثل W4 Games.
+            المحركات الأخرى غالبًا
+            لا تدعم الكونسول رسميًا.
+        </p>
+    </PostLayout>
+</BaseLayout>
