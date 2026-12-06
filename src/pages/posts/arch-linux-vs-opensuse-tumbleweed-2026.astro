@@ -1,0 +1,669 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "arch-linux-vs-opensuse-tumbleweed-2026",
+    title: "Arch Linux مقابل openSUSE Tumbleweed: أيهما تختار في 2026؟",
+    metaTitle: "Arch Linux أم openSUSE Tumbleweed؟ مقارنة شاملة 2026",
+    description:
+        "مقارنة معمقة بين Arch Linux وopenSUSE Tumbleweed في 2026: فلسفة التطوير، الاستقرار، إدارة الحزم، التثبيت، التخصيص، المجتمع، والأداء، مع دليل قرار واضح.",
+    keywords: [
+        "Arch Linux vs openSUSE Tumbleweed",
+        "مقارنة Arch وTumbleweed",
+        "Arch Linux 2026",
+        "openSUSE Tumbleweed 2026",
+        "أفضل توزيعة متداولة",
+        "rolling release comparison",
+        "pacman vs zypper",
+        "Btrfs Snapper",
+        "Arch Wiki",
+        "توزيعات لينكس متداولة",
+    ],
+    category: "لينكس",
+    author: "طلال عمران",
+    date: "6 ديسمبر 2026",
+    pubDate: new Date("2026-12-06"),
+    tags: ["لينكس", "Arch Linux", "openSUSE", "توزيعات", "مقارنات", "rolling release"],
+    thumbnail: "/images/arch-linux-vs-opensuse-tumbleweed-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: أيهما يفوز في ماذا؟" },
+    { id: "philosophy", label: "الفلسفة: البساطة مقابل الهندسة" },
+    { id: "installation", label: "التثبيت: من الصفر مقابل المُثبّت الرسومي" },
+    { id: "package-management", label: "إدارة الحزم: pacman وAUR مقابل zypper وOBS" },
+    { id: "stability", label: "الاستقرار: المخاطرة المحسوبة مقابل شبكة الأمان" },
+    { id: "performance", label: "الأداء: التحكم الكامل مقابل التحسينات الجاهزة" },
+    { id: "customization", label: "التخصيص: أنت تبني مقابل أنت تختار" },
+    { id: "community", label: "المجتمع والوثائق: Arch Wiki مقابل openSUSE Docs" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "who-should-use", label: "من يستخدم ماذا؟ دليل القرار" },
+    { id: "best-practices", label: "أفضل الممارسات في كلا العالمين" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في عالم التوزيعات المتداولة (Rolling Release)، هناك اسمان
+            يترددان أكثر من غيرهما: <strong>Arch Linux</strong>،
+            الذي يرمز إلى التحكم المطلق والبناء من الصفر، و
+            <strong>openSUSE Tumbleweed</strong>، الذي يرمز إلى
+            الجدة مع شبكة أمان. كلاهما يقدم أحدث الحزم، لكن
+            فلسفتهما مختلفة جذريًا: Arch يمنحك الأدوات ويتركك
+            تبني نظامك، بينما Tumbleweed يمنحك نظامًا متكاملًا
+            يختبر كل تحديث قبل أن يصل إليك.
+        </p>
+
+        <p>
+            هذا الدليل لا يختار طرفًا مسبقًا. إنه يفكك الفروق
+            الجوهرية: <strong>كيف تُدار الحزم؟</strong>،
+            <strong>ما مدى الاستقرار الحقيقي؟</strong>،
+            <strong>من يخدم من؟</strong>، و<strong>أي نوع
+            من المستخدمين يناسبه كل نظام؟</strong>. سنمر
+            على pacman وAUR، وعلى zypper وOBS، وعلى
+            Btrfs وSnapper، وعلى التثبيت اليدوي مقابل
+            المُثبّت الرسومي، وعلى مجتمع Arch Wiki
+            الذي يُعتبر مرجعًا للينكس كله.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: أيهما يفوز في ماذا؟</h2>
+
+        <p>
+            الجدول التالي يلخص الفروق الجوهرية كما تظهر في نهاية
+            2026:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Arch Linux</th>
+                            <th class="px-4 py-2 font-semibold">openSUSE Tumbleweed</th>
+                            <th class="px-4 py-2 font-semibold">الفائز</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">التحكم الكامل</td>
+                            <td class="px-4 py-2">مطلق (تبني من الصفر)</td>
+                            <td class="px-4 py-2">محدود (نظام متكامل)</td>
+                            <td class="px-4 py-2">Arch</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الاستقرار</td>
+                            <td class="px-4 py-2">مخاطرة محسوبة</td>
+                            <td class="px-4 py-2">شبكة أمان (openQA + Snapper)</td>
+                            <td class="px-4 py-2">Tumbleweed</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">عدد الحزم</td>
+                            <td class="px-4 py-2">~15,000 + AUR (~100,000)</td>
+                            <td class="px-4 py-2">~15,000 + OBS (آلاف)</td>
+                            <td class="px-4 py-2">Arch (AUR أوسع)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">سرعة إدارة الحزم</td>
+                            <td class="px-4 py-2">سريع جدًا (pacman)</td>
+                            <td class="px-4 py-2">جيد (zypper مع تحسينات)</td>
+                            <td class="px-4 py-2">Arch</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">التثبيت</td>
+                            <td class="px-4 py-2">يدوي (archinstall اختياري)</td>
+                            <td class="px-4 py-2">رسومي (Agama/YaST)</td>
+                            <td class="px-4 py-2">Tumbleweed</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الوثائق</td>
+                            <td class="px-4 py-2">Arch Wiki (مرجع عالمي)</td>
+                            <td class="px-4 py-2">openSUSE Docs (جيدة)</td>
+                            <td class="px-4 py-2">Arch</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">التخصيص</td>
+                            <td class="px-4 py-2">كل شيء (حتى النواة)</td>
+                            <td class="px-4 py-2">مرن لكن ضمن إطار</td>
+                            <td class="px-4 py-2">Arch</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">المجتمع</td>
+                            <td class="px-4 py-2">كبير، لكن “RTFM”</td>
+                            <td class="px-4 py-2">ودود، مؤسسي</td>
+                            <td class="px-4 py-2">Tumbleweed</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="philosophy">الفلسفة: البساطة مقابل الهندسة</h2>
+
+        <p>
+            <img
+                src="/images/articles/arch-linux-vs-opensuse-tumbleweed-2026/01.webp"
+                alt="Arch Linux مقابل openSUSE Tumbleweed"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            Arch Linux يتبع مبدأ <strong>KISS (Keep It Simple,
+            Stupid)</strong>، لكن “البساطة” عنده لا تعني
+            “السهولة”، بل تعني <strong>غياب التجريد
+            الإضافي</strong>. لا يوجد مُثبّت رسومي
+            افتراضي، ولا إعدادات تلقائية، ولا أدوات
+            “سحرية”. أنت تبني النظام من الصفر:
+            تختار كل حزمة، وتكتب كل سطر في ملفات
+            الإعداد. هذا ليس تعقيدًا مقصودًا؛
+            إنه يضمن أنك <strong>تفهم كل ما
+            يعمل على جهازك</strong>.
+        </p>
+
+        <p>
+            openSUSE Tumbleweed يتبع فلسفة مختلفة:
+            <strong>الجدة مع الاستقرار</strong>.
+            النظام مبني على openSUSE (التي تدعمها
+            SUSE)، ويستخدم <strong>openQA</strong> —
+            نظام اختبار آلي يختبر كل لقطة (Snapshot)
+            قبل نشرها. هذا يعني أنك تحصل على أحدث
+            الحزم، لكن بعد أن تمر عبر اختبارات
+            صارمة. Tumbleweed ليس “Arch بأخرى”؛
+            إنه نظام متكامل يمنحك الجدة دون أن
+            تدفع ثمنها بالاستقرار.
+        </p>
+
+        <p>
+            الفرق العملي: Arch يفترض أنك <strong>تريد
+            أن تتعلم وتتحكم</strong>. Tumbleweed
+            يفترض أنك <strong>تريد نظامًا حديثًا
+            يعمل</strong>. كلاهما صالح، لكن
+            الجمهور مختلف.
+        </p>
+
+        <h2 id="installation">التثبيت: من الصفر مقابل المُثبّت الرسومي</h2>
+
+        <p>
+            التثبيت هو أول اختبار للفلسفة. Arch Linux
+            يقدم تثبيتًا يدويًا بالكامل: تقسم
+            القرص بنفسك، تثبت الحزم الأساسية،
+            تكتب <code>fstab</code>، تثبيت
+            محمّل الإقلاع، وتنشئ المستخدمين.
+            هذه العملية تستغرق ساعة أو أكثر
+            للمبتدئ، لكنها تعلمك كل شيء عن
+            نظامك. يمكنك استخدام
+            <code>archinstall</code> (سكربت
+            تثبيت شبه رسومي) لتسريع العملية،
+            لكنه لا يزال يتطلب فهمًا أساسيًا.
+        </p>
+
+        <p>
+            Tumbleweed، في المقابل، يقدم مُثبّتًا
+            رسوميًا كاملًا (Agama أو YaST).
+            تختار اللغة، والقرص، وسطح المكتب،
+            وكلمة المرور، ثم تنتظر. التثبيت
+            يكتمل في 15-30 دقيقة، والنظام
+            جاهز للاستخدام. لا تحتاج إلى
+            كتابة أي إعداد يدويًا. هذا لا
+            يعني أن Tumbleweed “أفضل”؛ إنه
+            ببساطة يخدم جمهورًا مختلفًا.
+        </p>
+
+        <h2 id="package-management">إدارة الحزم: pacman وAUR مقابل zypper وOBS</h2>
+
+        <p>
+            هذا هو الفرق الأكثر تأثيرًا على التجربة اليومية.
+            <strong>Arch</strong> يستخدم <strong>pacman</strong>،
+            وهو واحد من أسرع مديري الحزم في العالم. أوامره
+            بسيطة ومباشرة:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تحديث النظام بالكامل
+sudo pacman -Syu
+
+# تثبيت حزمة
+sudo pacman -S firefox
+
+# إزالة حزمة
+sudo pacman -Rns firefox
+
+# البحث
+pacman -Ss keyword`}</code></pre>
+
+        <p>
+            لكن القوة الحقيقية لـArch هي <strong>AUR
+            (Arch User Repository)</strong> — مستودع
+            مجتمعي يضم أكثر من 100,000 حزمة، من
+            المتصفحات إلى أدوات نادرة. يمكنك تثبيت
+            أي شيء تقريبًا عبر مساعد مثل
+            <code>yay</code> أو <code>paru</code>.
+            هذا يجعله أوسع نظام من حيث توفر
+            الحزم.
+        </p>
+
+        <p>
+            <strong>Tumbleweed</strong> يستخدم
+            <strong>zypper</strong>، وهو مدير حزم
+            قوي لكنه أبطأ من pacman في العمليات
+            الكبيرة. ميزته أنه يستخدم <strong>libzypp</strong>
+            مع محلل SAT، مما يجعله دقيقًا في حل
+            الاعتماديات. في 2026، أضاف zypper
+            دعم التنزيلات المتوازية، مما حسّن
+            السرعة. للحزم غير الرسمية، يعتمد
+            Tumbleweed على <strong>OBS (Open Build
+            Service)</strong>، الذي يبني حزمًا
+            لعشرات التوزيعات.
+        </p>
+
+        <p>
+            الفرق في التجربة: pacman + AUR يمنحك
+            <strong>أوسع مكتبة وأسرع أداء</strong>،
+            لكنك تتحمل مسؤولية التحقق من جودة
+            حزم AUR. zypper + OBS يمنحك
+            <strong>بيئة أكثر تحكمًا</strong>،
+            لكن الحزم أقل عددًا.
+        </p>
+
+        <h2 id="stability">الاستقرار: المخاطرة المحسوبة مقابل شبكة الأمان</h2>
+
+        <p>
+            كلاهما توزيعات متداولة، لكن مفهوم “الاستقرار”
+            مختلف. Arch يفترض أنك <strong>تريد أحدث
+            الحزم، وتقبل المخاطرة</strong>. لا يوجد
+            اختبار آلي شامل قبل النشر. إذا كان
+            التحديث يحتوي على خطأ، فقد تكتشفه
+            بعد التثبيت. لهذا ينصح دائمًا بقراءة
+            أخبار Arch قبل التحديث الكبير،
+            والاحتفاظ بنسخة احتياطية.
+        </p>
+
+        <p>
+            Tumbleweed، في المقابل، يمرر كل لقطة عبر
+            <strong>openQA</strong>، الذي يختبر
+            التثبيت والإقلاع وسطح المكتب
+            والتطبيقات الأساسية. إذا فشلت
+            اللقطة، لا تصل إليك. هذا لا يعني
+            أنه خالٍ من المشاكل، لكنه يقلل
+            احتمال “الانهيار الكارثي” بشكل
+            كبير. بالإضافة إلى ذلك، يستخدم
+            Tumbleweed <strong>Btrfs + Snapper</strong>
+            لإنشاء لقطة تلقائية قبل كل تحديث،
+            مما يسمح بالتراجع في ثوانٍ إذا
+            حدث خطأ.
+        </p>
+
+        <p>
+            الخلاصة: Arch يمنحك حرية أكبر، لكنك
+            المسؤول عن الاستقرار. Tumbleweed
+            يمنحك استقرارًا أعلى، لكنه يفرض
+            إيقاعًا أبطأ قليلًا في تبني بعض
+            الحزم.
+        </p>
+
+        <h2 id="performance">الأداء: التحكم الكامل مقابل التحسينات الجاهزة</h2>
+
+        <p>
+            Arch يسمح لك ببناء نظام خفيف جدًا: يمكنك
+            تثبيت فقط ما تحتاجه، دون أي حزم
+            إضافية. هذا يجعله أسرع في الإقلاع
+            وأخف في استهلاك الموارد، خاصة على
+            الأجهزة القديمة. يمكنك أيضًا تجميع
+            النواة بنفسك، أو استخدام نواة
+            مخصصة (مثل linux-zen)، لتحسين
+            الأداء لحالتك.
+        </p>
+
+        <p>
+            Tumbleweed يأتي مع تحسينات جاهزة (مثل
+            ضغط zstd، وتحسينات النظام)، لكنه
+            ليس بنفس خفة Arch الافتراضية.
+            يمكنك تقليله، لكنه يتطلب جهدًا.
+            الفارق في الأداء ليس هائلًا في
+            الأجهزة الحديثة، لكنه ملحوظ في
+            الأجهزة القديمة.
+        </p>
+
+        <h2 id="customization">التخصيص: أنت تبني مقابل أنت تختار</h2>
+
+        <p>
+            Arch يمنحك تحكمًا كاملًا في كل شيء: سطح
+            المكتب، مدير الإقلاع، النواة،
+            الخدمات. يمكنك بناء نظام لا يشبه
+            أي توزيعة أخرى. هذا يجعله مثاليًا
+            لمن يريد نظامًا “على مقاسه”.
+        </p>
+
+        <p>
+            Tumbleweed يمنحك مرونة كبيرة، لكن ضمن
+            إطار نظام متكامل. يمكنك اختيار
+            سطح المكتب (KDE Plasma، GNOME،
+            XFCE)، وتخصيص الإعدادات، لكنك
+            لا تبني النظام من الصفر. هذا
+            يجعله أسرع في الوصول إلى نظام
+            جاهز للعمل.
+        </p>
+
+        <h2 id="community">المجتمع والوثائق: Arch Wiki مقابل openSUSE Docs</h2>
+
+        <p>
+            <strong>Arch Wiki</strong> هو أحد أعظم
+            إنجازات مجتمع لينكس. إنه مرجع شامل
+            يغطي كل شيء: من تثبيت Arch إلى
+            إعداد خوادم معقدة. حتى مستخدمو
+            التوزيعات الأخرى يعودون إليه.
+            المشكلة الوحيدة: المجتمع قد يكون
+            غير مرحب بالمبتدئين، وتظهر عبارات
+            “RTFM” (اقرأ الدليل) بشكل متكرر.
+        </p>
+
+        <p>
+            <strong>openSUSE Docs</strong> جيدة
+            ومنظمة، لكنها ليست بنفس شمول
+            Arch Wiki. المجتمع أكثر ودًا
+            وترحيبًا، خاصة في المنتديات
+            الرسمية. إذا كنت تفضل بيئة
+            داعمة، فTumbleweed قد يكون
+            أفضل.
+        </p>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Arch Linux</th>
+                            <th class="px-4 py-2 font-semibold">openSUSE Tumbleweed</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">الفلسفة</td>
+                            <td class="px-4 py-2">KISS (تحكم كامل)</td>
+                            <td class="px-4 py-2">الجدة مع الاستقرار</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">التثبيت</td>
+                            <td class="px-4 py-2">يدوي (أو archinstall)</td>
+                            <td class="px-4 py-2">رسومي (Agama/YaST)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">مدير الحزم</td>
+                            <td class="px-4 py-2">pacman</td>
+                            <td class="px-4 py-2">zypper</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">مستودع إضافي</td>
+                            <td class="px-4 py-2">AUR (~100,000)</td>
+                            <td class="px-4 py-2">OBS (آلاف)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الاختبار الآلي</td>
+                            <td class="px-4 py-2">لا (محدود)</td>
+                            <td class="px-4 py-2">openQA (شامل)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">التراجع عن التحديث</td>
+                            <td class="px-4 py-2">يدوي (نسخ احتياطي)</td>
+                            <td class="px-4 py-2">Snapper + Btrfs</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">سطح المكتب الافتراضي</td>
+                            <td class="px-4 py-2">لا يوجد (تختار)</td>
+                            <td class="px-4 py-2">KDE Plasma أو GNOME</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الوثائق</td>
+                            <td class="px-4 py-2">Arch Wiki (مرجع عالمي)</td>
+                            <td class="px-4 py-2">openSUSE Docs</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">المجتمع</td>
+                            <td class="px-4 py-2">كبير، صارم</td>
+                            <td class="px-4 py-2">ودود، مؤسسي</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="who-should-use">من يستخدم ماذا؟ دليل القرار</h2>
+
+        <ul>
+            <li>
+                <strong>اختر Arch Linux إذا:</strong>
+                تريد التحكم الكامل في كل تفصيل،
+                ولا تمانع في بناء النظام يدويًا،
+                وتريد أوسع مكتبة حزم (AUR)،
+                وتفضل pacman السريع، وتريد
+                نظامًا خفيفًا، ولديك خبرة
+                كافية لتشخيص المشاكل.
+            </li>
+            <li>
+                <strong>اختر openSUSE Tumbleweed إذا:</strong>
+                تريد أحدث الحزم مع استقرار
+                مضمون، وتفضل مُثبّتًا رسوميًا،
+                وتريد شبكة أمان (openQA +
+                Snapper)، وتفضل مجتمعًا
+                ودودًا، وتريد نظامًا متكاملًا
+                جاهزًا للعمل.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في كلا العالمين</h2>
+
+        <ul>
+            <li>
+                <strong>على Arch:</strong>
+                اقرأ أخبار Arch قبل كل تحديث
+                كبير، واحتفظ بنسخة احتياطية
+                دورية، واستخدم
+                <code>archinstall</code>
+                إذا أردت تثبيتًا أسرع.
+            </li>
+            <li>
+                <strong>على Tumbleweed:</strong>
+                استخدم <code>snapper</code>
+                للتراجع عن التحديثات السيئة،
+                وفعّل <code>zypper dup</code>
+                (وليس <code>zypper up</code>)
+                للتحديث الكامل.
+            </li>
+            <li>
+                <strong>في كليهما:</strong>
+                لا تعطّل Secure Boot دون سبب،
+                واستخدم نظام ملفات حديثًا
+                (Btrfs أو XFS)، واحتفظ
+                بخطة استعادة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تريد تحكمًا كاملًا أم نظامًا
+                جاهزًا؟ ← <strong>Arch مقابل
+                Tumbleweed</strong>
+            </li>
+            <li>
+                هل تحتاج إلى شبكة أمان
+                للتحديثات؟ ← <strong>Tumbleweed
+                (Snapper)</strong>
+            </li>
+            <li>
+                هل تريد أوسع مكتبة حزم؟ ←
+                <strong>Arch (AUR)</strong>
+            </li>
+            <li>
+                هل تفضل مُثبّتًا رسوميًا؟ ←
+                <strong>Tumbleweed</strong>
+            </li>
+            <li>
+                هل تريد مجتمعًا ودودًا؟ ←
+                <strong>Tumbleweed</strong>
+            </li>
+            <li>
+                هل تريد مرجعًا تقنيًا شاملًا؟ ←
+                <strong>Arch Wiki</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://archlinux.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Arch Linux — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://wiki.archlinux.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Arch Wiki — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://get.opensuse.org/tumbleweed/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    openSUSE Tumbleweed — Download
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://en.opensuse.org/Portal:Tumbleweed"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    openSUSE Tumbleweed — Official Portal
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://openbuildservice.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Open Build Service (OBS)
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://aur.archlinux.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Arch User Repository (AUR)
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>أيهما أفضل للمبتدئين؟</h3>
+        <p>
+            <strong>Tumbleweed</strong> بلا شك. يوفر
+            مُثبّتًا رسوميًا، ونظامًا متكاملًا،
+            ومجتمعًا ودودًا. Arch يتطلب خبرة
+            سابقة في لينكس، أو استعدادًا
+            لتعلم الكثير.
+        </p>
+
+        <h3>أيهما أكثر استقرارًا؟</h3>
+        <p>
+            <strong>Tumbleweed</strong> يمرر كل
+            تحديث عبر اختبارات openQA، ويوفر
+            لقطات Btrfs للتراجع. Arch يمنحك
+            أحدث الحزم دون هذه الطبقات، لذا
+            يكون الاستقرار مسؤوليتك.
+        </p>
+
+        <h3>هل AUR آمن؟</h3>
+        <p>
+            ليس دائمًا. AUR مستودع مجتمعي،
+            وحزمه ليست مراجعة من فريق Arch.
+            يجب عليك قراءة ملفات
+            <code>PKGBUILD</code> قبل
+            التثبيت، والتحقق من التعليقات
+            والتقييمات.
+        </p>
+
+        <h3>هل يمكنني استخدام Tumbleweed دون Btrfs؟</h3>
+        <p>
+            نعم، يمكنك اختيار نظام ملفات آخر
+            (مثل ext4 أو XFS)، لكنك ستفقد
+            ميزة اللقطات التلقائية
+            (Snapper). هذا قد يجعل التراجع
+            عن التحديثات السيئة أصعب.
+        </p>
+
+        <h3>أيهما أسرع في إدارة الحزم؟</h3>
+        <p>
+            <strong>pacman</strong> في Arch أسرع
+            عمومًا من zypper، خاصة في
+            العمليات الكبيرة. لكن zypper
+            تحسن في 2026 مع التنزيلات
+            المتوازية.
+        </p>
+    </PostLayout>
+</BaseLayout>
