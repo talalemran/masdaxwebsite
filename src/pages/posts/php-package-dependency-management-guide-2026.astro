@@ -1,0 +1,893 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "php-package-dependency-management-guide-2026",
+    title: "إدارة الحزم والاعتماديات في PHP: دليل شامل من Composer إلى سلسلة التوريد",
+    metaTitle: "إدارة الحزم والاعتماديات في PHP 2026: دليل Composer الشامل",
+    description:
+        "دليل معمق لإدارة الحزم والاعتماديات في PHP 2026: Composer 2.10، ملف composer.json وcomposer.lock، القيود (Constraints)، سلسلة التوريد الآمنة، composer audit، Roave Security Advisories، حل تعارضات الاعتماديات، أدوات مثل viv وPIE، وأفضل الممارسات في الإنتاج.",
+    keywords: [
+        "إدارة الحزم في PHP",
+        "إدارة الاعتماديات في PHP",
+        "Composer PHP",
+        "composer.json",
+        "composer.lock",
+        "Composer 2.10",
+        "PHP dependency management",
+        "composer audit",
+        "Roave Security Advisories",
+        "PHP supply chain security",
+        "حل تعارضات Composer",
+        "PHP package manager",
+        "PIE PHP extensions",
+        "composer constraints",
+    ],
+    category: "برمجة",
+    author: "طلال عمران",
+    date: "7 ديسمبر 2026",
+    pubDate: new Date("2026-12-07"),
+    tags: ["PHP", "Composer", "إدارة الحزم", "الاعتماديات", "أمان", "سلسلة التوريد"],
+    thumbnail: "/images/php-package-dependency-management-guide-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة إدارة الحزم في PHP" },
+    { id: "why-composer", label: "لماذا Composer؟ نهاية عصر PEAR" },
+    { id: "manifest-lockfile", label: "composer.json وcomposer.lock: العقد والضمان" },
+    { id: "constraints", label: "القيود (Constraints): كيف تتحكم في الإصدارات" },
+    { id: "install-vs-update", label: "install مقابل update: الفرق الذي يحدد الاستقرار" },
+    { id: "autoloading", label: "التحميل التلقائي (Autoloading): PSR-4 وclassmap" },
+    { id: "dependency-conflicts", label: "تعارضات الاعتماديات: لماذا تحدث وكيف تحلها" },
+    { id: "supply-chain", label: "سلسلة التوريد: أمان الحزم والتحقق من التجزئة" },
+    { id: "audit", label: "composer audit: فحص الثغرات في الاعتماديات" },
+    { id: "roave", label: "Roave Security Advisories: منع الإصدارات الخطرة قبل التثبيت" },
+    { id: "monorepos", label: "Monorepos في PHP: path repositories وreplace" },
+    { id: "alternatives", label: "أدوات بديلة: viv وPIE وcpx" },
+    { id: "ci-cd", label: "Composer في CI/CD: من التطوير إلى الإنتاج" },
+    { id: "best-practices", label: "أفضل الممارسات في إدارة الاعتماديات" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد السؤال “كيف أدير حزم PHP؟” سؤالًا بسيطًا. الإجابة
+            القديمة — <code>composer require</code> — لم تعد كافية. المشهد
+            تطور إلى نظام بيئي معقد: <strong>Composer 2.10</strong> يقدم
+            حلاً قائمًا على SAT، و<strong>Packagist</strong> يفرض
+            مصادقة ثنائية للناشرين، و<strong>composer audit</strong>
+            يفحص الثغرات في الاعتماديات، و<strong>Roave Security
+            Advisories</strong> يمنع تثبيت الإصدارات الخطرة قبل
+            وصولها إلى ملف القفل. في الوقت نفسه، أدوات جديدة مثل
+            <strong>viv</strong> (نسخة Rust من Composer) و
+            <strong>PIE</strong> (لإدارة إضافات PHP) تظهر
+            لتغيير قواعد اللعبة.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بشرح “كيف تضيف حزمة”. إنه يفكك النظام
+            من الداخل: <strong>كيف يعمل محلل الاعتماديات؟</strong>،
+            و<strong>ما الفرق بين <code>install</code> و
+            <code>update</code>؟</strong>، و<strong>كيف تحمي
+            سلسلة التوريد؟</strong>، و<strong>كيف تحل تعارضات
+            الاعتماديات</strong> التي تبدو مستحيلة. سنمر على
+            أفضل الممارسات في الإنتاج، وأدوات CI/CD،
+            والبدائل الناشئة، حتى تتعامل مع اعتماديات
+            PHP <strong>كمهندس، لا كمستخدم عابر</strong>.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة إدارة الحزم في PHP</h2>
+
+        <p>
+            الجدول التالي يلخص المفاهيم والأدوات الأساسية التي يغطيها
+            الدليل، مع مثال سريع لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المفهوم / الأداة</th>
+                            <th class="px-4 py-2 font-semibold">الوظيفة</th>
+                            <th class="px-4 py-2 font-semibold">مثال</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>composer.json</strong></td>
+                            <td class="px-4 py-2">ملف تعريف المشروع والاعتماديات</td>
+                            <td class="px-4 py-2"><code>&#123;"require": &#123;"laravel/framework": "^11.0"&#125;&#125;</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>composer.lock</strong></td>
+                            <td class="px-4 py-2">تثبيت الإصدارات الدقيقة</td>
+                            <td class="px-4 py-2">يُنشأ تلقائيًا، يُحفظ في Git</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>composer install</strong></td>
+                            <td class="px-4 py-2">تثبيت من ملف القفل</td>
+                            <td class="px-4 py-2">في الإنتاج وCI</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>composer update</strong></td>
+                            <td class="px-4 py-2">حل الاعتماديات وتحديث القفل</td>
+                            <td class="px-4 py-2">في التطوير فقط، مع مراجعة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>composer audit</strong></td>
+                            <td class="px-4 py-2">فحص الثغرات الأمنية</td>
+                            <td class="px-4 py-2">في CI، ويفشل عند وجود ثغرة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Roave Security Advisories</strong></td>
+                            <td class="px-4 py-2">منع تثبيت إصدارات خطرة</td>
+                            <td class="px-4 py-2">حزمة meta في require-dev</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>PIE</strong></td>
+                            <td class="px-4 py-2">إدارة إضافات PHP (بديل PECL)</td>
+                            <td class="px-4 py-2"><code>pie install xdebug/xdebug</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>viv</strong></td>
+                            <td class="px-4 py-2">نسخة Rust من Composer (أسرع)</td>
+                            <td class="px-4 py-2"><code>viv install</code> بدلًا من <code>composer install</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-composer">لماذا Composer؟ نهاية عصر PEAR</h2>
+
+        <p>
+            <img
+                src="/images/articles/php-package-dependency-management-guide-2026/01.webp"
+                alt="إدارة الحزم والاعتماديات في PHP"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            قبل Composer، كانت PHP تعتمد على <strong>PEAR</strong> لتثبيت
+            الحزم. لكن PEAR كان يعاني من مشاكل جوهرية: تثبيت عام
+            (Global) بدلًا من تثبيت لكل مشروع، وإدارة اعتماديات
+            ضعيفة، وصعوبة في التعامل مع الإصدارات. Composer،
+            الذي صدر في 2012، غيّر كل شيء: <strong>تثبيت لكل
+            مشروع في مجلد <code>vendor/</code></strong>،
+            و<strong>ملف قفل (lockfile)</strong> يضمن
+            التكرار، و<strong>محلل SAT</strong> مستورد من
+            openSUSE's libzypp لحل الاعتماديات المعقدة.
+        </p>
+
+        <p>
+            في 2026، Composer هو <strong>المعيار الفعلي</strong> لإدارة
+            حزم PHP. Packagist يستضيف أكثر من 400 ألف حزمة،
+            ومعظم الأطر الحديثة (Laravel، Symfony، WordPress
+            الحديث) تعتمد عليه. حتى <strong>PECL</strong>،
+            الذي كان يدير إضافات PHP، أصبح بديله <strong>PIE</strong>
+            (PHP Installer for Extensions) الذي يستخدم
+            Composer كخلفية.
+        </p>
+
+        <h2 id="manifest-lockfile">composer.json وcomposer.lock: العقد والضمان</h2>
+
+        <p>
+            هذان الملفان هما قلب إدارة الاعتماديات في PHP، لكن
+            لكل منهما دور مختلف:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>composer.json</code>:</strong>
+                هو <strong>العقد</strong>. يحدد ما يحتاجه
+                مشروعك، ونطاقات الإصدارات المسموح بها.
+                تكتبه أنت (أو تعدله عبر <code>composer
+                require</code>). لا يحتوي على الإصدارات
+                الدقيقة، بل على القيود.
+            </li>
+            <li>
+                <strong><code>composer.lock</code>:</strong>
+                هو <strong>الضمان</strong>. يُنشأ تلقائيًا
+                عند تشغيل <code>composer update</code>،
+                ويحتوي على <strong>الإصدارات الدقيقة</strong>
+                لكل حزمة وكل اعتمادية تابعة. يُحفظ في
+                Git، ويُستخدم في الإنتاج وCI.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// composer.json — مبسط
+{
+    "require": {
+        "php": ">=8.3",
+        "laravel/framework": "^11.0",
+        "guzzlehttp/guzzle": "^7.8"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0",
+        "roave/security-advisories": "dev-latest"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}`}</code></pre>
+
+        <p>
+            لاحظ <code>roave/security-advisories</code> في
+            <code>require-dev</code>. هذه حزمة “meta” لا
+            تضيف كودًا، لكنها <strong>تمنع محلل Composer
+            من تثبيت أي إصدار معروف بأنه خطير</strong>.
+            إنها طبقة دفاع استباقية سنتناولها بالتفصيل.
+        </p>
+
+        <h2 id="constraints">القيود (Constraints): كيف تتحكم في الإصدارات</h2>
+
+        <p>
+            Composer يستخدم <strong>قيود الإصدار</strong> لتحديد ما
+            هو مسموح به. فهمها ضروري لتجنب “جحيم
+            الاعتماديات”:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">القيد</th>
+                            <th class="px-4 py-2 font-semibold">المعنى</th>
+                            <th class="px-4 py-2 font-semibold">مثال</th>
+                            <th class="px-4 py-2 font-semibold">متى تستخدمه</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>^1.2.3</code></strong></td>
+                            <td class="px-4 py-2">≥1.2.3 و<2.0.0</td>
+                            <td class="px-4 py-2">Caret</td>
+                            <td class="px-4 py-2">الافتراضي لمعظم الحزم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>~1.2.3</code></strong></td>
+                            <td class="px-4 py-2">≥1.2.3 و<1.3.0</td>
+                            <td class="px-4 py-2">Tilde</td>
+                            <td class="px-4 py-2">تحديثات patch فقط</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>1.2.*</code></strong></td>
+                            <td class="px-4 py-2">أي إصدار يبدأ بـ1.2</td>
+                            <td class="px-4 py-2">Wildcard</td>
+                            <td class="px-4 py-2">مرن لكنه غير دقيق</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>>=1.0 <2.0</code></strong></td>
+                            <td class="px-4 py-2">نطاق صريح</td>
+                            <td class="px-4 py-2">Range</td>
+                            <td class="px-4 py-2">تحكم دقيق</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong><code>1.2.3</code></strong></td>
+                            <td class="px-4 py-2">إصدار دقيق</td>
+                            <td class="px-4 py-2">Exact</td>
+                            <td class="px-4 py-2">نادرًا، قد يعطل الحل</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p>
+            القاعدة: استخدم <code>^</code> افتراضيًا، و<code>~</code>
+            إذا كنت تريد تحديثات أمان فقط ضمن نفس
+            الإصدار الثانوي. تجنب التثبيت الدقيق
+            (<code>1.2.3</code>) لأنه يمنع تحديثات
+            الأمان ويجعل حل الاعتماديات أصعب.
+        </p>
+
+        <h2 id="install-vs-update">install مقابل update: الفرق الذي يحدد الاستقرار</h2>
+
+        <p>
+            هذا الفرق هو أهم شيء يجب أن تفهمه في Composer:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>composer install</code>:</strong>
+                يقرأ <code>composer.lock</code> ويثبت
+                الإصدارات <strong>الدقيقة</strong> الموجودة
+                فيه. لا يحل الاعتماديات من جديد، ولا
+                يغير ملف القفل. هذا هو الأمر الذي
+                تستخدمه في <strong>الإنتاج</strong> وفي
+                <strong>CI</strong>. إنه حتمي
+                (Deterministic).
+            </li>
+            <li>
+                <strong><code>composer update</code>:</strong>
+                يعيد حل الاعتماديات بناءً على
+                <code>composer.json</code>، ويحدث
+                <code>composer.lock</code>، ويثبت
+                الإصدارات الجديدة. هذا الأمر
+                <strong>لا يجب أن يعمل في الإنتاج</strong>.
+                استخدمه في التطوير فقط، مع مراجعة
+                تغييرات ملف القفل.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# في التطوير: تحديث آمن
+composer update vendor/package --with-dependencies
+git diff composer.lock   # راجع التغييرات
+
+# في الإنتاج وCI: تثبيت دقيق
+composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader`}</code></pre>
+
+        <p>
+            لاحظ <code>--no-dev</code> في الإنتاج. هذا يمنع تثبيت
+            اعتماديات التطوير (مثل PHPUnit وRoave Security
+            Advisories)، مما يقلل حجم <code>vendor/</code>
+            ويقلل سطح الهجوم.
+        </p>
+
+        <h2 id="autoloading">التحميل التلقائي (Autoloading): PSR-4 وclassmap</h2>
+
+        <p>
+            Composer لا يدير التثبيت فقط؛ إنه يولد
+            <strong>محملًا تلقائيًا (Autoloader)</strong>
+            يربط أسماء الفئات (Classes) بالملفات. هذا يلغي
+            الحاجة إلى مئات أسطر <code>require</code>.
+        </p>
+
+        <p>
+            الطريقة المفضلة هي <strong>PSR-4</strong>، التي تربط
+            بادئة مساحة الأسماء (Namespace Prefix) بمجلد:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`{
+    "autoload": {
+        "psr-4": {
+            "App\\": "src/"
+        }
+    }
+}`}</code></pre>
+
+        <p>
+            عندما تكتب <code>App\Http\Controllers\HomeController</code>،
+            يبحث Composer عن الملف
+            <code>src/Http/Controllers/HomeController.php</code>
+            ويحمله تلقائيًا. هذا يجعل الكود أنظف وأسرع.
+        </p>
+
+        <p>
+            في الإنتاج، استخدم <code>--optimize-autoloader</code>
+            (أو <code>-o</code>) لتحويل التحميل التلقائي إلى
+            <strong>خريطة فئات (Classmap)</strong>، مما يسرع
+            التحميل. استخدم أيضًا <code>--classmap-authoritative</code>
+            إذا كنت متأكدًا أن كل الفئات موجودة في الخريطة.
+        </p>
+
+        <h2 id="dependency-conflicts">تعارضات الاعتماديات: لماذا تحدث وكيف تحلها</h2>
+
+        <p>
+            “جحيم الاعتماديات” (Dependency Hell) يحدث عندما
+            تحتاج حزمتان إلى إصدارين متعارضين من نفس
+            الحزمة. Composer يستخدم محلل SAT، لكنه
+            ليس ساحرًا: إذا كانت القيود متناقضة،
+            فسيفشل.
+        </p>
+
+        <p>
+            مثال شائع: حزمة A تحتاج <code>guzzlehttp/guzzle
+            ^7.0</code>، وحزمة B تحتاج <code>^8.0</code>.
+            لا يمكن تثبيت الإصدارين معًا. الحلول:
+        </p>
+
+        <ul>
+            <li>
+                <strong>تحديث إحدى الحزمتين:</strong>
+                إذا كانت A أو B لها إصدار جديد يدعم
+                Guzzle 8، فحدّثها.
+            </li>
+            <li>
+                <strong>استخدام <code>composer why</code>
+                و<code>composer prohibits</code>:</strong>
+                لتحديد أي حزمة تفرض القيد المتعارض.
+            </li>
+            <li>
+                <strong>عزل الحزم (Scoping):</strong>
+                في WordPress، أدوات مثل
+                <code>wp-scoper</code> تعيد تسمية
+                مساحات الأسماء (Namespaces) لعزل
+                الاعتماديات ومنع التعارض.
+            </li>
+            <li>
+                <strong>استخدام <code>replace</code>:</strong>
+                إذا كانت حزمة لديك تحل محل أخرى،
+                يمكنك استخدام <code>replace</code>
+                لإخبار Composer.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# معرفة من يفرض قيدًا
+composer why guzzlehttp/guzzle
+composer why-not guzzlehttp/guzzle 8.0
+
+# عرض شجرة الاعتماديات
+composer show -t`}</code></pre>
+
+        <p>
+            في الحالات المستعصية، قد تحتاج إلى <code>composer
+            update --with-all-dependencies</code>، لكن
+            هذا قد يحدث تغييرات واسعة. استخدمه بحذر،
+            وراجع <code>composer.lock</code> بعناية.
+        </p>
+
+        <h2 id="supply-chain">سلسلة التوريد: أمان الحزم والتحقق من التجزئة</h2>
+
+        <p>
+            في 2026، تحسنت سلسلة توريد PHP بشكل كبير.
+            Packagist يفرض <strong>مصادقة ثنائية
+            (2FA)</strong> للناشرين فوق حد معين،
+            ويتحقق من البريد الإلكتروني وحساب
+            GitHub، ولديه ضوابط لمنع الاستيلاء
+            على الحزم المهجورة.
+        </p>
+
+        <p>
+            Composer نفسه يوفر <strong>تجزئات التحقق
+            (Integrity Hashes)</strong> لكل حزمة
+            في <code>composer.lock</code>. عند
+            تشغيل <code>composer install</code>،
+            يتحقق من أن الحزمة التي ينزلها
+            تطابق التجزئة المتوقعة. هذا يمنع
+            هجمات “الرجل في المنتصف” (MITM).
+        </p>
+
+        <p>
+            لكن الافتراضيات متساهلة: Composer
+            <strong>لا يفرض التحقق من توقيعات
+            GPG</strong> افتراضيًا. يمكنك تفعيل
+            ذلك عبر إعدادات <code>secure-http</code>،
+            لكن قلة من المشاريع تفعل. هذه هي
+            الفجوة الأكبر في سلسلة التوريد،
+            وسدها مسألة إعدادات لا ميزات جديدة.
+        </p>
+
+        <h2 id="audit">composer audit: فحص الثغرات في الاعتماديات</h2>
+
+        <p>
+            منذ Composer 2.4، أصبح <code>composer audit</code>
+            أداة أساسية. يفحص الحزم المثبتة ضد
+            <strong>قاعدة بيانات الأمان في Friends of
+            PHP</strong>، ويبلغ عن الثغرات المعروفة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# فحص بسيط
+composer audit
+
+# فحص مع تنسيق جدول
+composer audit --format=table
+
+# في CI: فشل البناء عند وجود ثغرة
+composer audit --locked`}</code></pre>
+
+        <p>
+            التغطية جيدة للأطر الشائعة (Laravel، Symfony)، لكنها
+            تضعف للحزم الأقل شهرة. لهذا، يُنصح
+            باستخدام <strong>Roave Security Advisories</strong>
+            كطبقة إضافية.
+        </p>
+
+        <h2 id="roave">Roave Security Advisories: منع الإصدارات الخطرة قبل التثبيت</h2>
+
+        <p>
+            <code>roave/security-advisories</code> هي حزمة
+            “meta” لا تضيف كودًا. بدلًا من ذلك،
+            تعلن <strong>تعارضًا (Conflict)</strong> مع كل
+            إصدار معروف بأنه خطير. عندما يحاول
+            Composer حل الاعتماديات، فإنه يرى
+            هذه التعارضات و<strong>يرفض تثبيت
+            الإصدارات الخطرة</strong>.
+        </p>
+
+        <p>
+            الفرق بينها وبين <code>composer audit</code>:
+            <code>audit</code> يكتشف الثغرات
+            <strong>بعد</strong> التثبيت، بينما
+            Roave <strong>يمنعها قبل</strong> أن تدخل
+            ملف القفل. هذا موقف أقوى وأرخص في
+            التطبيق.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`composer require --dev roave/security-advisories:dev-latest`}</code></pre>
+
+        <p>
+            أضفها إلى <code>require-dev</code> في كل مشروع PHP جاد.
+            إذا لم تكن موجودة، فغالبًا ستجد إصدارات
+            قديمة وخطرة عالقة في شجرة الاعتماديات.
+        </p>
+
+        <h2 id="monorepos">Monorepos في PHP: path repositories وreplace</h2>
+
+        <p>
+            Composer ليس لديه نموذج “مساحة عمل” (Workspace) أصلي
+            كما في npm أو Cargo. إذا كنت تبني monorepo
+            (مستودع واحد يضم عدة حزم وتطبيقات)،
+            فأنت تستخدم بدائل:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>path</code> repositories:</strong>
+                تشير إلى مجلد شقيق على القرص،
+                وتنشئ رابطًا رمزيًا (Symlink)
+                في <code>vendor/</code>. هذا
+                يسمح للتطبيق برؤية التعديلات
+                في المكتبة المحلية فورًا.
+            </li>
+            <li>
+                <strong><code>replace</code>:</strong>
+                تسمح لحزمة بأن تعلن أنها
+                “تحل محل” حزمة أخرى. Symfony
+                يستخدم هذا حتى يُلبي
+                <code>symfony/symfony</code>
+                متطلبات كل مكونات
+                <code>symfony/*</code>.
+            </li>
+            <li>
+                <strong>أدوات خارجية:</strong>
+                مثل <code>symplify/monorepo-builder</code>
+                التي تضيف أوامر لدمج الملفات
+                والتحقق من توافق الإصدارات.
+            </li>
+        </ul>
+
+        <h2 id="alternatives">أدوات بديلة: viv وPIE وcpx</h2>
+
+        <p>
+            المشهد لا يقتصر على Composer. أدوات جديدة تظهر
+            لتحسين جوانب محددة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>viv:</strong> نسخة من Composer
+                مكتوبة بلغة Rust. تثبت من
+                <code>composer.lock</code> وتنتج
+                <code>vendor/</code> مطابقًا
+                <strong>بايتًا ببايت</strong> لما
+                ينتجه Composer، لكنها أسرع
+                بشكل كبير: تثبيت Laravel
+                بارد استغرق <strong>0.30
+                ثانية</strong> مقابل
+                <strong>1.58 ثانية</strong>
+                لـComposer. إنها أداة
+                ناشئة، لكنها تظهر أن
+                سرعة Composer قابلة
+                للتحسين.
+            </li>
+            <li>
+                <strong>PIE (PHP Installer for Extensions):</strong>
+                بديل حديث لـPECL. يستخدم
+                Composer كخلفية لإدارة
+                إضافات PHP (مثل Xdebug
+                وRedis). أمر واحد:
+                <code>pie install xdebug/xdebug</code>.
+            </li>
+            <li>
+                <strong>cpx:</strong> أداة شبيهة
+                بـ<code>npx</code> في Node.
+                تشغّل أوامر الحزم دون
+                تثبيتها عالميًا، وتثبتها
+                في مجلد معزول. مفيدة
+                لتجربة الأدوات.
+            </li>
+        </ul>
+
+        <h2 id="ci-cd">Composer في CI/CD: من التطوير إلى الإنتاج</h2>
+
+        <p>
+            أفضل ممارسات Composer في CI/CD:
+        </p>
+
+        <ol>
+            <li>
+                <strong>في CI، استخدم <code>composer install</code>
+                دائمًا:</strong> لا تستخدم
+                <code>composer update</code> في
+                CI أو الإنتاج. التثبيت من
+                القفل يضمن التكرار.
+            </li>
+            <li>
+                <strong>استخدم <code>--no-dev</code>
+                في الإنتاج:</strong> لتقليل الحجم
+                وسطح الهجوم.
+            </li>
+            <li>
+                <strong>استخدم <code>--prefer-dist</code>:</strong>
+                لتنزيل الأرشيفات بدلًا من
+                استنساخ Git، وهو أسرع
+                وأسهل في التحقق من
+                التجزئة.
+            </li>
+            <li>
+                <strong>استخدم <code>--optimize-autoloader</code>
+                (<code>-o</code>):</strong> لتحسين
+                التحميل التلقائي.
+            </li>
+            <li>
+                <strong>شغّل <code>composer audit</code>
+                في CI:</strong> وافشل البناء
+                عند وجود ثغرات حرجة.
+            </li>
+            <li>
+                <strong>راقب تغييرات <code>composer.lock</code>:</strong>
+                كل تغيير في القفل يجب أن
+                يكون PR منفصلًا مع مراجعة.
+            </li>
+        </ol>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# خط أنابيب CI نموذجي
+composer install --no-dev --prefer-dist --optimize-autoloader
+composer audit --locked
+vendor/bin/phpunit`}</code></pre>
+
+        <h2 id="best-practices">أفضل الممارسات في إدارة الاعتماديات</h2>
+
+        <ul>
+            <li>
+                <strong>احفظ <code>composer.lock</code> في
+                Git دائمًا:</strong> إنه الضمان
+                للتكرار. لا تتجاهله في
+                <code>.gitignore</code>.
+            </li>
+            <li>
+                <strong>لا تشغّل <code>composer update</code>
+                في الإنتاج أبدًا:</strong> استخدم
+                <code>install</code> فقط.
+            </li>
+            <li>
+                <strong>استخدم <code>^</code> افتراضيًا:</strong>
+                ودع القفل يثبت الإصدارات.
+            </li>
+            <li>
+                <strong>أضف <code>roave/security-advisories</code>:</strong>
+                إنها أرخص طبقة حماية استباقية.
+            </li>
+            <li>
+                <strong>شغّل <code>composer audit</code>
+                دوريًا:</strong> في CI وأسبوعيًا
+                في التطوير.
+            </li>
+            <li>
+                <strong>راقب الحزم المهجورة:</strong>
+                <code>composer audit</code> يبلغ
+                عنها. استبدلها قبل أن تصبح
+                مشكلة.
+            </li>
+            <li>
+                <strong>استخدم <code>--no-dev</code> في
+                الإنتاج:</strong> لتقليل الحجم
+                والمخاطر.
+            </li>
+            <li>
+                <strong>لا تثبت حزمًا عالميًا إلا
+                للأدوات:</strong> استخدم
+                <code>cpx</code> أو <code>composer
+                global</code> بحذر.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تحفظ <code>composer.lock</code> في
+                Git؟ ← <strong>نعم، دائمًا</strong>
+            </li>
+            <li>
+                هل تستخدم <code>composer install</code>
+                في الإنتاج؟ ← <strong>نعم، أبدًا
+                <code>update</code></strong>
+            </li>
+            <li>
+                هل تستخدم <code>--no-dev</code>
+                في الإنتاج؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل شغّلت <code>composer audit</code>؟ ←
+                <strong>نعم، في CI</strong>
+            </li>
+            <li>
+                هل أضفت <code>roave/security-advisories</code>؟ ←
+                <strong>نعم، لجميع المشاريع الجادة</strong>
+            </li>
+            <li>
+                هل تعرف الفرق بين <code>install</code>
+                و<code>update</code>؟ ← <strong>نعم،
+                القفل مقابل الحل</strong>
+            </li>
+            <li>
+                هل تراجع تغييرات <code>composer.lock</code>؟ ←
+                <strong>نعم، في PR منفصل</strong>
+            </li>
+            <li>
+                هل تستخدم <code>--optimize-autoloader</code>؟ ←
+                <strong>نعم، في الإنتاج</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://getcomposer.org/doc/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Composer — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://packagist.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Packagist — The PHP Package Repository
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/Roave/SecurityAdvisories"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Roave Security Advisories — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/FriendsOfPHP/security-advisories"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    FriendsOfPHP Security Advisories — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/php/pie"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    PIE — PHP Installer for Extensions
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/svandragt/vivace"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    viv — Fast Composer-compatible PHP Package Manager
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/symplify/monorepo-builder"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Symplify Monorepo Builder
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما الفرق بين <code>composer install</code> و<code>composer update</code>؟</h3>
+        <p>
+            <code>install</code> يقرأ <code>composer.lock</code>
+            ويثبت الإصدارات الدقيقة الموجودة فيه.
+            <code>update</code> يعيد حل الاعتماديات
+            بناءً على <code>composer.json</code>،
+            ويحدث <code>composer.lock</code>.
+            استخدم <code>install</code> في
+            الإنتاج وCI، و<code>update</code> في
+            التطوير فقط.
+        </p>
+
+        <h3>لماذا يجب أن أحفظ <code>composer.lock</code> في Git؟</h3>
+        <p>
+            لأنه يضمن أن كل بيئة (تطوير، CI، إنتاج)
+            تستخدم <strong>نفس الإصدارات الدقيقة</strong>.
+            بدونه، قد يعمل المشروع على جهازك
+            ويفشل في الإنتاج بسبب إصدار مختلف
+            لحزمة تابعة.
+        </p>
+
+        <h3>ما هو Roave Security Advisories ولماذا أحتاجه؟</h3>
+        <p>
+            إنها حزمة “meta” تمنع Composer من تثبيت
+            أي إصدار معروف بأنه خطير. الفرق بينها
+            وبين <code>composer audit</code> أنها
+            <strong>تمنع</strong> الإصدارات الخطرة
+            من دخول ملف القفل، بدلًا من اكتشافها
+            بعده. إنها طبقة دفاع استباقية رخيصة
+            يجب أن تكون في كل مشروع جاد.
+        </p>
+
+        <h3>كيف أحل تعارض الاعتماديات في Composer؟</h3>
+        <p>
+            استخدم <code>composer why</code> و
+            <code>composer prohibits</code> لتحديد
+            الحزمة التي تفرض القيد المتعارض.
+            ثم حاول تحديث إحدى الحزمتين، أو
+            استخدم <code>replace</code>، أو
+            أدوات عزل مثل <code>wp-scoper</code>
+            في WordPress. في الحالات المستعصية،
+            قد تحتاج إلى <code>composer update
+            --with-all-dependencies</code>
+            بحذر.
+        </p>
+
+        <h3>ما هي أدوات بديلة لـComposer في 2026؟</h3>
+        <p>
+            <strong>viv</strong> نسخة Rust أسرع
+            بكثير (0.30 ثانية مقابل 1.58 لـLaravel).
+            <strong>PIE</strong> يدير إضافات PHP
+            (بديل PECL). <strong>cpx</strong> يشغّل
+            أوامر الحزم دون تثبيتها عالميًا.
+            لكن Composer يظل المعيار الفعلي
+            والأكثر شمولًا.
+        </p>
+    </PostLayout>
+</BaseLayout>
