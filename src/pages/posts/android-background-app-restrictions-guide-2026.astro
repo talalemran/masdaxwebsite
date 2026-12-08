@@ -1,0 +1,888 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "android-background-app-restrictions-guide-2026",
+    title: "مشكلة تقييد التطبيقات في الخلفية على أندرويد: لماذا تُقتل تطبيقاتك وكيف تمنع ذلك",
+    metaTitle: "تقييد التطبيقات في الخلفية على أندرويد 2026: الحل الشامل",
+    description:
+        "دليل معمق لتقييد التطبيقات في الخلفية على أندرويد 2026: Doze Mode، App Standby Buckets، قيود Android 16، سياسات الشركات المصنعة (Huawei وXiaomi وSamsung)، أوامر ADB للحل، وأفضل الممارسات للمطورين والمستخدمين.",
+    keywords: [
+        "تقييد التطبيقات في الخلفية أندرويد",
+        "Doze Mode Android",
+        "App Standby Buckets",
+        "Android background restrictions",
+        "Huawei PowerGenie",
+        "Xiaomi Autostart MIUI",
+        "Samsung Adaptive Battery",
+        "dumpsys deviceidle whitelist",
+        "am set-standby-bucket",
+        "Android 16 foreground service",
+        "منع قتل التطبيقات أندرويد",
+        "Foreground Service Android",
+        "ADB battery optimization",
+        "OEM battery killer",
+    ],
+    category: "أندرويد",
+    author: "طلال عمران",
+    date: "8 ديسمبر 2026",
+    pubDate: new Date("2026-12-08"),
+    tags: ["أندرويد", "خلفية", "بطارية", "Doze", "ADB", "قيود", "تطبيقات"],
+    thumbnail: "/images/android-background-app-restrictions-guide-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة قيود الخلفية على أندرويد" },
+    { id: "the-problem", label: "المشكلة: التطبيق الذي يختفي بصمت" },
+    { id: "doze-mode", label: "Doze Mode: عندما ينام الجهاز، تستيقظ القيود" },
+    { id: "app-standby", label: "App Standby Buckets: خمس درجات من التقييد" },
+    { id: "android-16", label: "Android 16: القيود الجديدة على JobScheduler" },
+    { id: "oem-killers", label: "قاتلات الشركات المصنعة: طبقة فوق أندرويد" },
+    { id: "huawei", label: "Huawei: PowerGenie وأخواتها" },
+    { id: "xiaomi", label: "Xiaomi: Autostart وMIUI Optimization" },
+    { id: "samsung", label: "Samsung: Adaptive Battery وSleeping Apps" },
+    { id: "other-oems", label: "OnePlus وOppo وVivo: نفس النمط" },
+    { id: "adb-commands", label: "أوامر ADB: الحل الجذري دون روت" },
+    { id: "developer-solutions", label: "حلول المطورين: Foreground Service وWorkManager" },
+    { id: "diagnostics", label: "التشخيص: لماذا لا تعمل تطبيقاتك؟" },
+    { id: "best-practices", label: "أفضل الممارسات للمستخدمين والمطورين" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم تعد مشكلة “التطبيق يعمل في الخلفية ثم يتوقف” مشكلة هامشية.
+            إنها واحدة من أكثر الشكاوى شيوعًا بين مستخدمي أندرويد، ومصدر
+            إحباط دائم للمطورين. تطبيق تتبع اللياقة الذي يتوقف في منتصف
+            التمرين، أو تطبيق المراسلة الذي لا يصل إلى إشعاراته، أو
+            تطبيق المزامنة الذي يفشل بصمت — كلها أعراض لمشكلة واحدة:
+            <strong>نظام أندرويد مصمم لقتل التطبيقات في الخلفية</strong>.
+        </p>
+
+        <p>
+            لكن القصة أعمق من “أندرويد يقتل التطبيقات”. هناك <strong>ثلاث
+            طبقات من القيود</strong> تعمل معًا: طبقة AOSP (Doze وApp
+            Standby Buckets)، وطبقة Android 16 الجديدة (قيود
+            JobScheduler)، وطبقة الشركات المصنعة (Huawei وXiaomi
+            وSamsung وغيرها) التي تضيف قاتلات خاصة بها. هذا
+            الدليل يفكك كل طبقة، ويشرح <strong>لماذا</strong> تُقتل
+            تطبيقاتك، و<strong>كيف</strong> تتشخص المشكلة،
+            و<strong>ما الذي يمكنك فعله</strong> — سواء كنت
+            مستخدمًا يريد تطبيقًا يعمل، أو مطورًا يريد بناء
+            تطبيق لا يُقتل.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة قيود الخلفية على أندرويد</h2>
+
+        <p>
+            الجدول التالي يلخص الطبقات الثلاث للقيود، والأدوات المتاحة
+            لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الطبقة</th>
+                            <th class="px-4 py-2 font-semibold">الآلية</th>
+                            <th class="px-4 py-2 font-semibold">ما تفعله</th>
+                            <th class="px-4 py-2 font-semibold">الحل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Doze Mode</strong></td>
+                            <td class="px-4 py-2">نوم عميق عند عدم الاستخدام</td>
+                            <td class="px-4 py-2">قطع الشبكة، تجاهل Wake Locks، تأجيل المهام</td>
+                            <td class="px-4 py-2">FCM عالي الأولوية، <code>setAndAllowWhileIdle</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>App Standby Buckets</strong></td>
+                            <td class="px-4 py-2">تصنيف حسب الاستخدام</td>
+                            <td class="px-4 py-2">تقييد المهام والمنبهات والشبكة حسب الفئة</td>
+                            <td class="px-4 py-2">إبقاء التطبيق في Active أو Working Set</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Android 16 JobScheduler</strong></td>
+                            <td class="px-4 py-2">حصص زمنية للمهام</td>
+                            <td class="px-4 py-2">تقييد المهام الخلفية حتى مع Foreground Service</td>
+                            <td class="px-4 py-2">User-Initiated Data Transfer Jobs</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Huawei PowerGenie</strong></td>
+                            <td class="px-4 py-2">قاتل عمليات مخصص</td>
+                            <td class="px-4 py-2">يقتل العمليات ذات Wakelocks “غير المعروفة”</td>
+                            <td class="px-4 py-2">Protected Apps، App Launch يدوي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Xiaomi Autostart</strong></td>
+                            <td class="px-4 py-2">منع التشغيل التلقائي</td>
+                            <td class="px-4 py-2">يمنع التطبيقات من العمل بعد إعادة التشغيل</td>
+                            <td class="px-4 py-2">تفعيل Autostart، “No restrictions”</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Samsung Adaptive Battery</strong></td>
+                            <td class="px-4 py-2">نوم التطبيقات</td>
+                            <td class="px-4 py-2">يضع التطبيقات في “Sleeping Apps”</td>
+                            <td class="px-4 py-2">إزالة من “Sleeping apps”، Unrestricted</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>ADB dumpsys</strong></td>
+                            <td class="px-4 py-2">تحكم مباشر في النظام</td>
+                            <td class="px-4 py-2">إضافة/إزالة من قائمة Doze البيضاء</td>
+                            <td class="px-4 py-2"><code>dumpsys deviceidle whitelist +package</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="the-problem">المشكلة: التطبيق الذي يختفي بصمت</h2>
+
+        <p>
+            <img
+                src="/images/articles/android-background-app-restrictions-guide-2026/01.webp"
+                alt="تقييد التطبيقات في الخلفية على أندرويد"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            المشكلة الأساسية هي أن <strong>الموت الصامت</strong> لا يترك أثرًا.
+            عندما يُقتل تطبيق في الخلفية، لا يحدث انهيار (Crash) ولا
+            يظهر حوار “التطبيق لا يستجيب”. ببساطة، تتوقف العملية،
+            ويتوقف GPS، وتتوقف المزامنة، ولا يعرف المستخدم
+            إلا عندما يفتح التطبيق ليجد فجوة في البيانات. دراسة
+            أجريت على تطبيق تتبع حقيقي وجدت أن
+            <strong>40.9% من جلسات التتبع</strong> سجلت ثلاث
+            نقاط أو أقل، و<strong>15.7%</strong> استمرت حتى
+            انتهاء مهلة الخادم دون إنهاء من المستخدم
+            .
+        </p>
+
+        <p>
+            المشكلة تتفاقم لأن القيود لا تأتي من مصدر واحد. AOSP
+            يفرض Doze وApp Standby. Android 16 يضيف حصص
+            JobScheduler. والشركات المصنعة تضيف طبقة
+            رابعة من “القتل” لا علاقة لها بـAOSP. النتيجة:
+            حتى التطبيق المهيأ بشكل صحيح — مع Foreground
+            Service وWake Lock وSTART_STICKY — قد يُقتل
+            على جهاز Huawei أو Xiaomi دون سبب واضح
+            .
+        </p>
+
+        <h2 id="doze-mode">Doze Mode: عندما ينام الجهاز، تستيقظ القيود</h2>
+
+        <p>
+            Doze هو نظام توفير الطاقة الأساسي في أندرويد. يُفعَّل
+            عندما يكون الجهاز <strong>غير موصول بالشاحن،
+            وساكنًا، والشاشة مطفأة</strong> لفترة من الوقت
+            . في هذا الوضع، يدخل النظام في نوم عميق،
+            ويستيقظ فقط لفترات قصيرة تُسمى <strong>نوافذ
+            الصيانة (Maintenance Windows)</strong>، حيث
+            تسمح للتطبيقات بإكمال مهامها المؤجلة.
+        </p>
+
+        <p>
+            ما الذي يحدث أثناء Doze؟
+        </p>
+
+        <ul>
+            <li>
+                <strong>قطع الشبكة:</strong> لا يمكن
+                للتطبيقات الوصول إلى الإنترنت.
+            </li>
+            <li>
+                <strong>تجاهل Wake Locks:</strong> حتى لو
+                طلب التطبيق إبقاء المعالج مستيقظًا،
+                فسيتم تجاهله .
+            </li>
+            <li>
+                <strong>تأجيل المهام والمنبهات:</strong>
+                JobScheduler وSyncAdapter وAlarmManager
+                العادية كلها مؤجلة إلى نافذة الصيانة
+                التالية .
+            </li>
+            <li>
+                <strong>لا مسح Wi-Fi:</strong> لا يمكن
+                للتطبيقات البحث عن شبكات.
+            </li>
+        </ul>
+
+        <p>
+            مع مرور الوقت، يقل تكرار نوافذ الصيانة. في البداية،
+            قد تحدث كل بضع دقائق، لكن بعد ساعات من عدم
+            النشاط، قد تتباعد لتصبح كل بضع ساعات. هذا
+            يعني أن التطبيق الذي يعتمد على مزامنة دورية
+            قد يجد نفسه بلا اتصال لساعات.
+        </p>
+
+        <p>
+            <strong>الحلول المتاحة للتطبيقات:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>FCM عالي الأولوية:</strong>
+                رسائل Firebase Cloud Messaging ذات
+                الأولوية العالية تخترق Doze وتوقظ
+                التطبيق. لكن الرسائل العادية
+                (Normal Priority) تُؤجَّل إلى نافذة
+                الصيانة التالية .
+            </li>
+            <li>
+                <strong><code>setAndAllowWhileIdle()</code>:</strong>
+                يسمح بضبط منبهات تعمل أثناء Doze،
+                لكنها محدودة بـ<strong>منبه واحد كل 15
+                دقيقة</strong> لكل تطبيق .
+            </li>
+            <li>
+                <strong><code>setAlarmClock()</code>:</strong>
+                منبهات الساعة (Alarm Clock) تعمل
+                دائمًا، ويخرج النظام من Doze قبلها.
+            </li>
+        </ul>
+
+        <h2 id="app-standby">App Standby Buckets: خمس درجات من التقييد</h2>
+
+        <p>
+            منذ Android 9، يصنف النظام كل تطبيق في واحد من
+            <strong>خمسة “دلاء” (Buckets)</strong> بناءً على
+            أنماط استخدامك. كل دلو يفرض قيودًا مختلفة
+            على المهام (Jobs) والمنبهات (Alarms)
+            والشبكة :
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الدلو</th>
+                            <th class="px-4 py-2 font-semibold">المعنى</th>
+                            <th class="px-4 py-2 font-semibold">القيود</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Active</strong></td>
+                            <td class="px-4 py-2">قيد الاستخدام أو استُخدم للتو</td>
+                            <td class="px-4 py-2">لا قيود تقريبًا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Working Set</strong></td>
+                            <td class="px-4 py-2">يُستخدم بانتظام (شبه يومي)</td>
+                            <td class="px-4 py-2">قيود خفيفة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Frequent</strong></td>
+                            <td class="px-4 py-2">يُستخدم بانتظام لكن ليس يوميًا</td>
+                            <td class="px-4 py-2">قيود أقوى على Jobs وAlarms</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Rare</strong></td>
+                            <td class="px-4 py-2">لا يُستخدم كثيرًا</td>
+                            <td class="px-4 py-2">قيود صارمة، بما فيها الشبكة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Restricted</strong></td>
+                            <td class="px-4 py-2">أدنى أولوية (Android 12+)</td>
+                            <td class="px-4 py-2">مهمة واحدة يوميًا في جلسة 10 دقائق</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p>
+            على Android 13+، إذا لم يتفاعل المستخدم مع التطبيق
+            لمدة <strong>8 أيام</strong>، فقد يُنقل إلى
+            دلو Restricted، حيث يُسمح له بمهمة واحدة
+            يوميًا فقط في جلسة مجمعة لمدة 10 دقائق
+            . هذا يعني أن تطبيق المزامنة الذي يعمل
+            في الخلفية قد يصبح شبه معطل إذا لم
+            يفتحه المستخدم بانتظام.
+        </p>
+
+        <h2 id="android-16">Android 16: القيود الجديدة على JobScheduler</h2>
+
+        <p>
+            Android 16 (API 36) أضاف طبقة جديدة من القيود تطبق
+            <strong>بغض النظر عن targetSdkVersion</strong>
+            . التغيير الأساسي: <strong>المهام الخلفية
+            (Background Jobs) التي تبدأ من Foreground
+            Service أصبحت تخضع لحصص وقت التشغيل
+            (Runtime Quotas)</strong> .
+        </p>
+
+        <p>
+            قبل Android 16، كان بإمكان التطبيق تشغيل Foreground
+            Service والقيام بمهام خلفية غير محدودة تقريبًا.
+            الآن، حتى مع Foreground Service نشط، فإن
+            المهام المجدولة عبر JobScheduler أو
+            WorkManager أو DownloadManager تخضع
+            لحصص زمنية. التطبيق في دلو Active يحصل
+            على حصة سخية، لكن التطبيقات في الدلاء
+            الأدنى تحصل على حصص أقل بكثير
+            .
+        </p>
+
+        <p>
+            لتجنب هذه القيود، يوصي Android 16 باستخدام
+            <strong>User-Initiated Data Transfer Jobs</strong>
+            للبيانات التي يطلبها المستخدم صراحةً
+            (مثل تحميل ملف). هذه المهام لا تخضع
+            لحصص المهام العادية .
+        </p>
+
+        <p>
+            <strong>كيف تتحقق من الدلو الذي يقع فيه تطبيقك؟</strong>
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# قراءة دلو التطبيق
+adb shell am get-standby-bucket com.example.app
+
+# تعيين دلو التطبيق (للتشخيص)
+adb shell am set-standby-bucket com.example.app active`}</code></pre>
+
+        <h2 id="oem-killers">قاتلات الشركات المصنعة: طبقة فوق أندرويد</h2>
+
+        <p>
+            هنا تبدأ المشكلة الحقيقية. الشركات المصنعة — خاصة
+            Huawei وXiaomi وSamsung وOnePlus وOppo وVivo —
+            تضيف <strong>أنظمة إدارة طاقة خاصة بها</strong>
+            تعمل فوق AOSP وتتجاهل قواعده. هذه الأنظمة
+            “تقتل” التطبيقات في الخلفية بطرق لا علاقة
+            لها بـDoze أو App Standby.
+        </p>
+
+        <p>
+            تقييمات العدوانية (من dontkillmyapp.com) توضح
+            حجم المشكلة :
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الشركة</th>
+                            <th class="px-4 py-2 font-semibold">النظام</th>
+                            <th class="px-4 py-2 font-semibold">التقييم</th>
+                            <th class="px-4 py-2 font-semibold">آلية القتل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Huawei</strong></td>
+                            <td class="px-4 py-2">EMUI / HarmonyOS</td>
+                            <td class="px-4 py-2">5/5</td>
+                            <td class="px-4 py-2">PowerGenie / HwPFWService</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Xiaomi</strong></td>
+                            <td class="px-4 py-2">MIUI / HyperOS</td>
+                            <td class="px-4 py-2">5/5</td>
+                            <td class="px-4 py-2">Autostart / MIUI Optimization</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>OnePlus</strong></td>
+                            <td class="px-4 py-2">OxygenOS</td>
+                            <td class="px-4 py-2">5/5</td>
+                            <td class="px-4 py-2">Advanced / Deep Optimization</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Samsung</strong></td>
+                            <td class="px-4 py-2">One UI</td>
+                            <td class="px-4 py-2">4/5</td>
+                            <td class="px-4 py-2">Adaptive Battery / App Sleep</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Oppo</strong></td>
+                            <td class="px-4 py-2">ColorOS</td>
+                            <td class="px-4 py-2">3/5</td>
+                            <td class="px-4 py-2">Startup Manager</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Vivo</strong></td>
+                            <td class="px-4 py-2">FuntouchOS</td>
+                            <td class="px-4 py-2">3/5</td>
+                            <td class="px-4 py-2">Background Activity Manager</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h3 id="huawei">Huawei: PowerGenie وأخواتها</h3>
+
+        <p>
+            Huawei هو الأكثر عدوانية. نظامها <strong>PowerGenie</strong>
+            يفحص علامات Wake Lock ويقتل العمليات التي
+            تحمل علامات “غير معروفة”. حتى Foreground
+            Service مع <code>START_STICKY</code> و
+            <code>WAKE_LOCK</code> قد يُقتل. لحسن
+            الحظ، PowerGenie يتعرف على بعض العلامات
+            النظامية (مثل <code>tagLocationManagerService</code>)
+            ويستثنيها، لكن التطبيقات العادية تواجه
+            صعوبة .
+        </p>
+
+        <p>
+            <strong>الحل للمستخدم:</strong> اذهب إلى
+            <strong>الإعدادات ← البطارية ← تشغيل
+            التطبيقات (App Launch)</strong>، وابحث
+            عن تطبيقك، واضبطه على <strong>“إدارة
+            يدوية” (Manage Manually)</strong>، وفعّل
+            جميع المفاتيح: <strong>Auto-launch</strong>
+            و<strong>Secondary launch</strong>
+            و<strong>Run in background</strong>.
+            وأضفه إلى <strong>Protected Apps</strong>.
+        </p>
+
+        <h3 id="xiaomi">Xiaomi: Autostart وMIUI Optimization</h3>
+
+        <p>
+            Xiaomi (MIUI وHyperOS) يمنع التطبيقات من العمل
+            بعد إعادة التشغيل افتراضيًا. تحتاج إلى
+            تفعيل <strong>Autostart</strong> يدويًا
+            لكل تطبيق. كما أن “MIUI Optimization”
+            يفرض قيودًا إضافية حتى لو كان التطبيق
+            في قائمة “No restrictions” .
+        </p>
+
+        <p>
+            <strong>الحل للمستخدم:</strong> اذهب إلى
+            <strong>الإعدادات ← التطبيقات ← إدارة
+            التطبيقات ← تطبيقك ← Autostart</strong>
+            وفعّله. ثم اذهب إلى <strong>البطارية ←
+            بدون قيود (No restrictions)</strong>.
+            في بعض إصدارات HyperOS، قد تحتاج إلى
+            تعطيل “MIUI Optimization” من خيارات
+            المطور، لكن هذا قد يؤثر على أداء
+            النظام .
+        </p>
+
+        <h3 id="samsung">Samsung: Adaptive Battery وSleeping Apps</h3>
+
+        <p>
+            Samsung يستخدم <strong>Adaptive Battery</strong>
+            لوضع التطبيقات غير المستخدمة في
+            “Sleeping Apps” أو “Deep sleeping apps”.
+            بمجرد دخول التطبيق في هذه القائمة،
+            لن يعمل في الخلفية على الإطلاق حتى
+            يفتحه المستخدم مرة أخرى. حتى مع
+            إعداد “Unrestricted”، أفاد مطورون
+            أن التطبيق قد يُقتل أثناء الخمول
+            الطويل .
+        </p>
+
+        <p>
+            <strong>الحل للمستخدم:</strong> اذهب إلى
+            <strong>الإعدادات ← البطارية ← حدود
+            استخدام الخلفية</strong>، وأزل تطبيقك
+            من “Sleeping apps” و“Deep sleeping apps”.
+            ثم اذهب إلى <strong>البطارية ← استخدام
+            البطارية ← تطبيقك</strong> واضبطه على
+            <strong>“Unrestricted”</strong>.
+        </p>
+
+        <h2 id="other-oems">OnePlus وOppo وVivo: نفس النمط</h2>
+
+        <p>
+            OnePlus (OxygenOS) لديه “Advanced Optimization”
+            و“Deep Optimization” يجب تعطيلهما. Oppo
+            (ColorOS) لديه “Startup Manager” حيث
+            يجب تفعيل “Allow Auto Startup”. Vivo
+            (FuntouchOS) لديه “Background Activity
+            Manager” حيث يجب السماح بالنشاط في
+            الخلفية .
+        </p>
+
+        <h2 id="adb-commands">أوامر ADB: الحل الجذري دون روت</h2>
+
+        <p>
+            إذا كنت لا تريد الاعتماد على إعدادات الشركة
+            المصنعة (أو إذا كانت مخفية)، يمكنك استخدام
+            ADB لإضافة تطبيقك إلى قائمة Doze البيضاء
+            مباشرة. هذا لا يتطلب روت، ويعمل على
+            معظم الأجهزة .
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# إضافة تطبيق إلى قائمة Doze البيضاء
+adb shell dumpsys deviceidle whitelist +com.example.app
+
+# التحقق من القائمة
+adb shell dumpsys deviceidle whitelist
+
+# إزالة تطبيق من القائمة
+adb shell dumpsys deviceidle whitelist -com.example.app`}</code></pre>
+
+        <p>
+            <strong>تحذير:</strong> على بعض أجهزة Xiaomi
+            وHuawei، قد تتجاهل أنظمة الطاقة المخصصة
+            قائمة Doze البيضاء الخاصة بـAOSP.
+            في هذه الحالات، قد تحتاج إلى تعطيل
+            خدمات الطاقة المخصصة عبر ADB :
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# على Xiaomi HyperOS: تعطيل خدمات الطاقة المخصصة
+adb shell appops set com.miui.powerkeeper WRITE_SETTINGS deny
+adb shell appops set com.miui.powerkeeper GET_USAGE_STATS deny
+adb shell appops set com.miui.powerkeeper RUN_IN_BACKGROUND deny`}</code></pre>
+
+        <h2 id="developer-solutions">حلول المطورين: Foreground Service وWorkManager</h2>
+
+        <p>
+            إذا كنت مطورًا، فأنت بحاجة إلى أكثر من مجرد
+            إعدادات المستخدم. تحتاج إلى بناء تطبيق
+            <strong>مقاوم للقتل</strong>:
+        </p>
+
+        <ul>
+            <li>
+                <strong>استخدم Foreground Service:</strong>
+                مع <code>START_STICKY</code> ونوع
+                الخدمة المناسب (مثل
+                <code>FOREGROUND_SERVICE_TYPE_LOCATION</code>).
+                هذا يرفع أولوية التطبيق، لكنه لا
+                يضمن النجاة على أجهزة الشركات
+                المصنعة العدوانية .
+            </li>
+            <li>
+                <strong>استخدم FCM عالي الأولوية:</strong>
+                للرسائل الحرجة التي تحتاج إلى
+                إيقاظ التطبيق. الرسائل العادية
+                تُؤجَّل أثناء Doze .
+            </li>
+            <li>
+                <strong>استخدم WorkManager:</strong>
+                مع مراعاة حصص Android 16. لا
+                تفترض أن المهام ستعمل فورًا؛
+                استخدم <code>getStopReason()</code>
+                لفهم لماذا توقفت .
+            </li>
+            <li>
+                <strong>اكتشف الشركات المصنعة العدوانية:</strong>
+                استخدم مكتبات مثل Tracelet
+                التي تكتشف OEM وتوجه المستخدم
+                إلى الإعدادات الصحيحة .
+            </li>
+        </ul>
+
+        <h2 id="diagnostics">التشخيص: لماذا لا تعمل تطبيقاتك؟</h2>
+
+        <p>
+            عندما يتوقف تطبيق ما عن العمل في الخلفية، ابدأ
+            بالتشخيص المنهجي:
+        </p>
+
+        <ol>
+            <li>
+                <strong>تحقق من دلو التطبيق:</strong>
+                <code>adb shell am get-standby-bucket
+                com.example.app</code>. إذا كان
+                Restricted، فأنت تعرف السبب.
+            </li>
+            <li>
+                <strong>تحقق من قائمة Doze البيضاء:</strong>
+                <code>adb shell dumpsys deviceidle
+                whitelist</code>. إذا لم يكن التطبيق
+                موجودًا، فأضفه.
+            </li>
+            <li>
+                <strong>راقب السجلات:</strong>
+                <code>adb logcat | grep -i
+                "kill\|force-stop\|lowmemory"</code>
+                لمعرفة ما إذا كان النظام يقتل
+                التطبيق.
+            </li>
+            <li>
+                <strong>اختبر على أجهزة مختلفة:</strong>
+                إذا كان يعمل على Pixel ويفشل
+                على Xiaomi، فالمشكلة في طبقة
+                الشركة المصنعة، وليس في كودك.
+            </li>
+        </ol>
+
+        <h2 id="best-practices">أفضل الممارسات للمستخدمين والمطورين</h2>
+
+        <h3>للمستخدمين</h3>
+
+        <ul>
+            <li>
+                <strong>اضبط إعدادات البطارية لكل تطبيق
+                حرج:</strong> لا تكتفِ بإعداد
+                عام. كل تطبيق يحتاج إلى ضبط
+                منفصل.
+            </li>
+            <li>
+                <strong>استخدم ADB عند الحاجة:</strong>
+                <code>dumpsys deviceidle whitelist</code>
+                يعمل على معظم الأجهزة، لكنه
+                قد لا يكفي على Huawei/Xiaomi.
+            </li>
+            <li>
+                <strong>لا تعطّل كل شيء:</strong>
+                قائمة بيضاء لكل التطبيقات
+                ستستنزف البطارية. اقتصر
+                على التطبيقات الحرجة.
+            </li>
+            <li>
+                <strong>افحص dontkillmyapp.com:</strong>
+                موقع متخصص في توثيق
+                سلوك كل شركة مصنعة.
+            </li>
+        </ul>
+
+        <h3>للمطورين</h3>
+
+        <ul>
+            <li>
+                <strong>لا تفترض أن Foreground Service
+                كافٍ:</strong> على Huawei
+                وXiaomi، قد يُقتل حتى مع
+                Foreground Service.
+            </li>
+            <li>
+                <strong>اختبر على أجهزة حقيقية من
+                شركات مختلفة:</strong> المحاكي
+                لا يعكس سلوك OEM.
+            </li>
+            <li>
+                <strong>استخدم مكتبات التوافق:</strong>
+                Tracelet وreact-native-background-guardian
+                توفر اكتشافًا تلقائيًا
+                للشركات المصنعة العدوانية
+                وإرشادات للمستخدم .
+            </li>
+            <li>
+                <strong>راقب الأعطال الصامتة:</strong>
+                استخدم <code>WorkInfo.getStopReason()</code>
+                في Android 16 لمعرفة سبب
+                توقف المهام .
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف الفرق بين Doze وApp Standby
+                وقيود OEM؟ ← <strong>نعم،
+                ثلاث طبقات مختلفة</strong>
+            </li>
+            <li>
+                هل أضفت التطبيق الحرج إلى قائمة
+                Doze البيضاء؟ ← <strong>نعم،
+                عبر الإعدادات أو ADB</strong>
+            </li>
+            <li>
+                هل ضبطت إعدادات البطارية الخاصة
+                بالشركة المصنعة؟ ← <strong>نعم،
+                لكل تطبيق حرج</strong>
+            </li>
+            <li>
+                هل تعرف دلو التطبيق الحالي؟ ←
+                <strong>نعم، via
+                <code>am get-standby-bucket</code></strong>
+            </li>
+            <li>
+                هل تستخدم Foreground Service
+                بشكل صحيح؟ ← <strong>نعم،
+                مع النوع المناسب</strong>
+            </li>
+            <li>
+                هل تراعي حصص Android 16؟ ←
+                <strong>نعم، في WorkManager
+                وJobScheduler</strong>
+            </li>
+            <li>
+                هل تختبر على أجهزة OEM حقيقية؟ ←
+                <strong>نعم، وليس فقط
+                المحاكي</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://developer.android.com/topic/performance/power/power-details"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Android Developers — Power Management Resource Limits
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.android.com/topic/performance/appstandby"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Android Developers — App Standby Buckets
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.android.com/training/monitoring-device-state/doze-standby"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Android Developers — Optimize for Doze and App Standby
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.android.com/about/versions/16/behavior-changes-all"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Android Developers — Android 16 Behavior Changes
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://dontkillmyapp.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Don't Kill My App — OEM Aggression Ratings
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/Ikolvi/Tracelet/blob/main/help/OEM-COMPATIBILITY.md"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Tracelet — OEM Compatibility Guide
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://source.android.com/docs/core/power/platform_mgmt"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    AOSP — Platform Power Management with Doze
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>لماذا يُقتل تطبيقي في الخلفية على أندرويد؟</h3>
+        <p>
+            لثلاثة أسباب متراكبة: <strong>Doze Mode</strong>
+            الذي يقطع الشبكة ويؤجل المهام عند نوم
+            الجهاز، و<strong>App Standby Buckets</strong>
+            التي تفرض قيودًا حسب استخدامك للتطبيق،
+            و<strong>سياسات الشركات المصنعة</strong>
+            (Huawei وXiaomi وSamsung) التي تضيف
+            قاتلات خاصة بها. حتى التطبيقات
+            المهيأة بشكل صحيح قد تُقتل على
+            الأجهزة العدوانية.
+        </p>
+
+        <h3>هل إضافة التطبيق إلى “No restrictions” كافية؟</h3>
+        <p>
+            على الأجهزة القياسية (Pixel وNexus)، نعم.
+            على أجهزة الشركات المصنعة، غالبًا لا.
+            تحتاج أيضًا إلى تفعيل Autostart
+            (Xiaomi) أو Protected Apps (Huawei)
+            أو إزالة التطبيق من “Sleeping apps”
+            (Samsung). استخدم ADB
+            <code>dumpsys deviceidle whitelist
+            +package</code> كطبقة إضافية.
+        </p>
+
+        <h3>هل يمكنني منع قتل التطبيقات دون روت؟</h3>
+        <p>
+            نعم، عبر مزيج من إعدادات البطارية لكل تطبيق،
+            وأوامر ADB (مثل
+            <code>dumpsys deviceidle whitelist</code>
+            و<code>am set-standby-bucket</code>)،
+            وتعطيل خدمات الطاقة المخصصة على
+            Xiaomi/HyperOS عبر <code>appops</code>.
+            لا تحتاج إلى روت لمعظم الحلول.
+        </p>
+
+        <h3>ما الفرق بين Doze وApp Standby؟</h3>
+        <p>
+            <strong>Doze</strong> يعمل على مستوى
+            <em>الجهاز</em>: عندما يكون الجهاز
+            ساكنًا وغير موصول بالشاحن، يقطع
+            الشبكة ويؤجل المهام لكل التطبيقات.
+            <strong>App Standby</strong> يعمل على
+            مستوى <em>التطبيق</em>: يفرض قيودًا
+            على التطبيقات التي لم تُستخدم
+            مؤخرًا، بغض النظر عن حالة الجهاز.
+        </p>
+
+        <h3>كيف أعرف لماذا توقف تطبيقي؟</h3>
+        <p>
+            ابدأ بـ<code>adb shell am
+            get-standby-bucket com.example.app</code>
+            لمعرفة دلو التطبيق. ثم
+            <code>adb shell dumpsys deviceidle
+            whitelist</code> للتحقق من
+            قائمة Doze. وأخيرًا
+            <code>adb logcat | grep -i kill</code>
+            لرؤية ما إذا كان النظام يقتل
+            التطبيق فعليًا. في Android 16،
+            يمكنك استخدام
+            <code>WorkInfo.getStopReason()</code>
+            لمعرفة سبب توقف المهام.
+        </p>
+    </PostLayout>
+</BaseLayout>
