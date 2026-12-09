@@ -1,0 +1,851 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-open-source-desktop-email-clients-2026",
+    title: "أفضل عملاء البريد الإلكتروني مفتوحة المصدر لسطح المكتب في 2026",
+    metaTitle: "أفضل عملاء بريد إلكتروني مفتوح المصدر لسطح المكتب 2026",
+    description:
+        "دليل معمق لأفضل عملاء البريد الإلكتروني مفتوحة المصدر لسطح المكتب في 2026: Thunderbird وKMail وGeary وClaws Mail وEvolution وBetterbird. مقارنة في الميزات والخصوصية والأداء ودعم Exchange، مع أفضل الممارسات.",
+    keywords: [
+        "أفضل عميل بريد إلكتروني مفتوح المصدر",
+        "Thunderbird 2026",
+        "KMail KDE",
+        "Geary email client",
+        "Claws Mail",
+        "Evolution Linux",
+        "Betterbird",
+        "open source email client Linux",
+        "desktop email client comparison 2026",
+        "عميل بريد لينكس",
+        "Thunderbird vs KMail vs Geary",
+        "بريد إلكتروني مفتوح المصدر",
+    ],
+    category: "برمجيات مفتوحة المصدر",
+    author: "طلال عمران",
+    date: "9 ديسمبر 2026",
+    pubDate: new Date("2026-12-09"),
+    tags: ["بريد إلكتروني", "مفتوح المصدر", "لينكس", "Thunderbird", "KMail", "Geary", "خصوصية"],
+    thumbnail: "/images/best-open-source-desktop-email-clients-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة عملاء البريد مفتوحة المصدر" },
+    { id: "why-open-source", label: "لماذا عميل بريد مفتوح المصدر؟ الخصوصية كأساس" },
+    { id: "thunderbird", label: "Thunderbird 153: العملاق الذي يستعيد مكانته" },
+    { id: "kmail", label: "KMail: قوة KDE وتكامل Kontact" },
+    { id: "geary", label: "Geary: البساطة الحديثة لسطح مكتب GNOME" },
+    { id: "claws-mail", label: "Claws Mail: الخفة والسرعة لأصحاب الأجهزة القديمة" },
+    { id: "evolution", label: "Evolution: الحزمة المتكاملة لمستخدمي Exchange" },
+    { id: "betterbird", label: "Betterbird: تحسينات على Thunderbird دون تنازلات" },
+    { id: "comparison", label: "جدول المقارنة الشامل: أي عميل يناسبك؟" },
+    { id: "security", label: "الأمان والتشفير: OpenPGP وS/MIME" },
+    { id: "exchange-support", label: "دعم Microsoft Exchange وOffice 365 في 2026" },
+    { id: "performance", label: "الأداء: الذاكرة والسرعة مع الصناديق الكبيرة" },
+    { id: "how-to-choose", label: "كيف تختار العميل المناسب؟ دليل القرار" },
+    { id: "best-practices", label: "أفضل الممارسات في إعداد عميل البريد" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في عام 2026، أصبح البريد الإلكتروني أكثر من مجرد رسائل. إنه
+            <strong>مفتاح حياتك الرقمية</strong>: إعادة تعيين كلمات
+            المرور، والفواتير، والعقود، والإشعارات البنكية. وعندما
+            تستخدم عميل بريد تجاريًا، فأنت تثق في شركة لا تعرف
+            ماذا تفعل ببياناتك. عملاء البريد مفتوحة المصدر
+            يقدمون بديلًا مختلفًا: <strong>كود يمكنك تدقيقه</strong>،
+            و<strong>بيانات تبقى على جهازك</strong>،
+            و<strong>تشفير لا يعتمد على وعود</strong>.
+        </p>
+
+        <p>
+            لكن “مفتوح المصدر” وحده لا يكفي. عميل البريد الجيد يجب أن
+            يكون سريعًا، ويدعم مزودك (Gmail، Outlook، Exchange)،
+            ويوفر بحثًا قويًا، ويتكامل مع التقويم وجهات الاتصال،
+            ويحترم خصوصيتك. في 2026، المشهد غني: <strong>Thunderbird
+            153</strong> يستعيد مكانته مع دعم Exchange أصلي،
+            و<strong>KMail</strong> يقدم تكاملًا عميقًا مع KDE،
+            و<strong>Geary</strong> يبهر بالبساطة،
+            و<strong>Claws Mail</strong> يخدم الأجهزة القديمة،
+            و<strong>Evolution</strong> يظل الخيار الأول لمن
+            يحتاج Exchange. هذا الدليل يفكك كل عميل، ويقارن
+            بينها، ويقدم دليل قرار عمليًا.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة عملاء البريد مفتوحة المصدر</h2>
+
+        <p>
+            الجدول التالي يلخص أبرز عملاء البريد مفتوحة المصدر في 2026،
+            مع تراخيصهم والاستخدام الأمثل لكل منهم:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">العميل</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                            <th class="px-4 py-2 font-semibold">نقطة القوة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Thunderbird 153</strong></td>
+                            <td class="px-4 py-2">MPL 2.0</td>
+                            <td class="px-4 py-2">الاستخدام اليومي الشامل</td>
+                            <td class="px-4 py-2">دعم Exchange أصلي، إضافات غنية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>KMail</strong></td>
+                            <td class="px-4 py-2">GPL</td>
+                            <td class="px-4 py-2">مستخدمو KDE Plasma</td>
+                            <td class="px-4 py-2">تكامل Kontact وأدوات KDE</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Geary</strong></td>
+                            <td class="px-4 py-2">LGPL</td>
+                            <td class="px-4 py-2">البساطة والحداثة</td>
+                            <td class="px-4 py-2">واجهة نظيفة وسريعة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Claws Mail</strong></td>
+                            <td class="px-4 py-2">GPL</td>
+                            <td class="px-4 py-2">الأجهزة القديمة والمحطات</td>
+                            <td class="px-4 py-2">خفيف جدًا، سريع</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Evolution</strong></td>
+                            <td class="px-4 py-2">LGPL</td>
+                            <td class="px-4 py-2">بيئات Exchange والمؤسسات</td>
+                            <td class="px-4 py-2">حزمة PIM كاملة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Betterbird</strong></td>
+                            <td class="px-4 py-2">MPL 2.0</td>
+                            <td class="px-4 py-2">محبو Thunderbird مع تحسينات</td>
+                            <td class="px-4 py-2">إصلاحات إضافية، بلا تليمترية</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-open-source">لماذا عميل بريد مفتوح المصدر؟ الخصوصية كأساس</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-open-source-desktop-email-clients-2026/01.webp"
+                alt="عملاء البريد الإلكتروني مفتوحة المصدر"
+                width="1200"
+                height="675"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            عميل البريد هو البرنامج الذي يرى كل رسالة تكتبها وتستقبلها.
+            إذا كان مغلق المصدر، فأنت لا تعرف ماذا يفعل ببياناتك:
+            هل يرسل تليمترية؟ هل يقرأ محتوى الرسائل لتحسين
+            الإعلانات؟ هل يشارك بياناتك مع أطراف ثالثة؟ مع
+            عميل مفتوح المصدر، يمكنك <strong>التحقق</strong>
+            بدلًا من الثقة .
+        </p>
+
+        <p>
+            هذا لا يعني أن كل عملاء البريد المفتوحة آمنة تلقائيًا.
+            بعضها يرسل تليمترية (Thunderbird يرسل تقارير
+            أعطال اختيارية، لكن يمكن تعطيلها)، وبعضها
+            لا يدعم التشفير افتراضيًا. لكن الانفتاح
+            يعني أن <strong>المجتمع يمكنه اكتشاف
+            المشاكل وإصلاحها</strong>، وأنك لست
+            رهينة لقرارات شركة واحدة.
+        </p>
+
+        <p>
+            في 2026، أصبح هذا أكثر أهمية مع تزايد هجمات
+            سلسلة التوريد والرقابة على البيانات.
+            عميل البريد المفتوح المصدر ليس “رفاهية
+            للمهووسين”؛ إنه <strong>أداة أساسية
+            لأي شخص يهتم بخصوصيته</strong>.
+        </p>
+
+        <h2 id="thunderbird">Thunderbird 153: العملاق الذي يستعيد مكانته</h2>
+
+        <p>
+            لسنوات، كان Thunderbird يُوصف بأنه “بطيء وقديم”. لكن
+            إصدار <strong>153 “Meadow”</strong> (يوليو 2026)
+            غيّر المعادلة. جاء بـ<strong>دعم Microsoft
+            Exchange أصلي</strong> (عبر Exchange Web
+            Services) دون الحاجة إلى إضافات، وأضاف
+            <strong>مركز حسابات (Account Hub)</strong>
+            جديدًا يجعل الإعداد أسهل، و<strong>ألوان
+            النظام</strong> التي تتبع سطح المكتب،
+            و<strong>إشعارات تفاعلية</strong> تسمح
+            بوضع علامة “مقروء” أو حذف رسالة مباشرة
+            من الإشعار .
+        </p>
+
+        <p>
+            Thunderbird لا يزال الأكثر شمولًا: بريد، تقويم،
+            جهات اتصال، مهام، ودردشة. يدعم IMAP
+            وPOP3 وGmail وOutlook.com وExchange.
+            مكتبة الإضافات ضخمة، بما في ذلك إضافات
+            للذكاء الاصطناعي (ChatGPT، Gemini،
+            Claude، وحتى Ollama المحلي) . لكنه
+            ثقيل على الذاكرة، وواجهته رغم
+            تحسنها لا تزال أقل حداثة من Geary.
+        </p>
+
+        <p>
+            في ديسمبر 2026، أضاف Thunderbird 162 دعم
+            <strong>Microsoft Graph</strong> للصناديق
+            المشتركة المفوضة، مما يجعله أكثر
+            تكاملًا مع بيئات Office 365 الحديثة .
+            إذا كنت تريد “كل شيء في تطبيق واحد”،
+            فهو الخيار الأول.
+        </p>
+
+        <h2 id="kmail">KMail: قوة KDE وتكامل Kontact</h2>
+
+        <p>
+            KMail هو عميل البريد الرسمي لبيئة KDE Plasma.
+            إنه جزء من <strong>Kontact</strong>، الحزمة
+            المتكاملة التي تضم KMail (بريد)،
+            KOrganizer (تقويم ومهام)، KAddressBook
+            (جهات اتصال)، وAkregator (RSS) .
+        </p>
+
+        <p>
+            قوته في <strong>التكامل العميق</strong>. إذا
+            كنت تستخدم KDE، فإن KMail يشارك البيانات
+            مع باقي التطبيقات عبر <strong>Akonadi</strong>،
+            إطار الوصول إلى البيانات ومزامنتها.
+            هذا يعني أن دعوات الاجتماعات تظهر
+            تلقائيًا في التقويم، وعناوين البريد
+            تُكمل تلقائيًا من جهات الاتصال،
+            وتفضيلات التشفير تُحمَّل من
+            KAddressBook .
+        </p>
+
+        <p>
+            KMail يدعم IMAP وPOP3 وSMTP وExchange
+            (EWS) وOAuth2 وGSSAPI/Kerberos،
+            بالإضافة إلى <strong>Sieve</strong>
+            لتصفية البريد على الخادم .
+            التشفير مدمج (OpenPGP وS/MIME).
+            العيب: التثبيت يجلب معه بنية
+            KDE PIM كاملة (Akonadi وغيرها)،
+            مما يجعله ثقيلًا على الأنظمة
+            غير KDE.
+        </p>
+
+        <h2 id="geary">Geary: البساطة الحديثة لسطح مكتب GNOME</h2>
+
+        <p>
+            Geary هو عميل البريد الذي يثبت أن “الأقل هو
+            الأكثر”. واجهته نظيفة وحديثة، تندمج مع
+            GNOME وأي سطح مكتب حديث. يفتح بسرعة،
+            ويعرض المحادثات كخيوط (Threads)،
+            ويوفر بحثًا سريعًا. لا تقويم، لا
+            مهام، لا دردشة — فقط بريد .
+        </p>
+
+        <p>
+            هذا التركيز هو قوته. يقول أحد المراجعين
+            إنه بعد تجربة كل عملاء البريد على
+            لينكس، عاد إلى Geary لأنه “يفعل
+            شيئًا واحدًا ويفعله جيدًا” .
+            الإعداد بسيط، والواجهة لا تعيق
+            العمل. لكنه يفتقر إلى الميزات
+            المتقدمة: لا تقويم، فلاتر محدودة،
+            وخيارات تشفير أقل من Thunderbird
+            أو KMail .
+        </p>
+
+        <p>
+            في 2026، أفاد بعض المستخدمين بأن Geary أصبح
+            أقل استقرارًا (انهيارات عرضية،
+            عدم تنزيل كل الرسائل)، مما دفع
+            البعض إلى العودة إلى Thunderbird .
+            لكنه لا يزال الخيار الأول لمن
+            يريد واجهة حديثة وبساطة مطلقة.
+        </p>
+
+        <h2 id="claws-mail">Claws Mail: الخفة والسرعة لأصحاب الأجهزة القديمة</h2>
+
+        <p>
+            Claws Mail هو عميل بريد GTK+ خفيف جدًا،
+            مصمم للسرعة والكفاءة. يعتمد على
+            تنسيق <strong>MH</strong> لتخزين
+            الرسائل، مما يوفر وصولًا سريعًا
+            وأمانًا للبيانات. الإصدار 4.4.0
+            (مارس 2026) أضاف تحسينات في
+            واجهة المستخدم وإدارة المجلدات .
+        </p>
+
+        <p>
+            مزاياه: <strong>بصمة ذاكرة صغيرة</strong>،
+            <strong>سرعة استجابة عالية</strong>،
+            و<strong>دعم كامل للتشفير</strong>
+            (GnuPG). لا يحتوي على متصفح ويب
+            مدمج أو محرك JavaScript، مما يقلل
+            سطح الهجوم . يدعم IMAP وPOP3
+            وNNTP (للمجموعات الإخبارية)،
+            ويوفر نظام إضافات قويًا
+            (RSS، تقويم، SpamAssassin، وغيرها) .
+        </p>
+
+        <p>
+            العيب: واجهته قديمة، وإعداده أقل سهولة
+            من Thunderbird أو Geary. لكن إذا
+            كان جهازك قديمًا، أو كنت تريد
+            عميلًا لا يستهلك موارد، فهو
+            الخيار الأمثل .
+        </p>
+
+        <h2 id="evolution">Evolution: الحزمة المتكاملة لمستخدمي Exchange</h2>
+
+        <p>
+            Evolution هو عميل البريد الرسمي لسطح مكتب GNOME،
+            لكنه في الواقع حزمة PIM كاملة: بريد،
+            تقويم، مهام، جهات اتصال، ومذكرات.
+            قوته الحقيقية في <strong>دعم Microsoft
+            Exchange</strong> (EWS وMAPI) بشكل
+            أصلي، مما يجعله الخيار الأول في
+            بيئات العمل التي تعتمد على
+            Outlook/Exchange .
+        </p>
+
+        <p>
+            يدعم Evolution أيضًا IMAP وPOP3
+            وSMTP وGroupWise وCalDAV
+            وCardDAV. التشفير (OpenPGP
+            وS/MIME) مدمج. واجهته قديمة
+            بعض الشيء، وقد يكون بطيئًا مع
+            صناديق البريد الضخمة، لكنه
+            يظل الخيار الأكثر اكتمالًا
+            لمن يحتاج Exchange على
+            لينكس .
+        </p>
+
+        <h2 id="betterbird">Betterbird: تحسينات على Thunderbird دون تنازلات</h2>
+
+        <p>
+            Betterbird هو <strong>شوكة ناعمة (Soft Fork)</strong>
+            من Thunderbird، تتبع الكود الأصلي
+            عن قرب لكنها تضيف تحسينات
+            وإصلاحات لا تصل إلى Thunderbird
+            بسرعة. إنه متوافق مع إضافات
+            Thunderbird، ويستخدم نفس ملفات
+            التعريف (Profiles) عند تطابق
+            الإصدارات .
+        </p>
+
+        <p>
+            ما يضيفه Betterbird:
+        </p>
+
+        <ul>
+            <li>
+                <strong>عرض متعدد الأسطر للبريد
+                الوارد</strong> (مثل Outlook).
+            </li>
+            <li>
+                <strong>تبويبات عمودية</strong>
+                (Vertical Tabs).
+            </li>
+            <li>
+                <strong>دعم صينية النظام (System
+                Tray)</strong> على لينكس.
+            </li>
+            <li>
+                <strong>عدم إرسال أي تليمترية</strong>
+                (لا تقارير أعطال ولا بيانات
+                استخدام).
+            </li>
+            <li>
+                <strong>فلاتر منطقية معقدة</strong>
+                (Boolean Filters).
+            </li>
+        </ul>
+
+        <p>
+            إذا كنت تحب Thunderbird لكنك تريد
+            تحكمًا أكبر وتليمترية أقل،
+            فBetterbird هو الخيار. عيبه:
+            فريق صغير، وقد يتأخر قليلًا
+            عن Thunderbird في التحديثات
+            الكبرى .
+        </p>
+
+        <h2 id="comparison">جدول المقارنة الشامل: أي عميل يناسبك؟</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Thunderbird</th>
+                            <th class="px-4 py-2 font-semibold">KMail</th>
+                            <th class="px-4 py-2 font-semibold">Geary</th>
+                            <th class="px-4 py-2 font-semibold">Claws Mail</th>
+                            <th class="px-4 py-2 font-semibold">Evolution</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Exchange</strong></td>
+                            <td class="px-4 py-2">أصلي (EWS/Graph)</td>
+                            <td class="px-4 py-2">EWS</td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">أصلي (EWS/MAPI)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التقويم</strong></td>
+                            <td class="px-4 py-2">مدمج</td>
+                            <td class="px-4 py-2">KOrganizer</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">إضافة</td>
+                            <td class="px-4 py-2">مدمج</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التشفير</strong></td>
+                            <td class="px-4 py-2">OpenPGP مدمج</td>
+                            <td class="px-4 py-2">OpenPGP/S-MIME</td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">GnuPG</td>
+                            <td class="px-4 py-2">OpenPGP/S-MIME</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الذاكرة</strong></td>
+                            <td class="px-4 py-2">عالية</td>
+                            <td class="px-4 py-2">عالية</td>
+                            <td class="px-4 py-2">منخفضة</td>
+                            <td class="px-4 py-2">منخفضة جدًا</td>
+                            <td class="px-4 py-2">عالية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الواجهة</strong></td>
+                            <td class="px-4 py-2">حديثة نسبيًا</td>
+                            <td class="px-4 py-2">معقدة</td>
+                            <td class="px-4 py-2">نظيفة وحديثة</td>
+                            <td class="px-4 py-2">قديمة</td>
+                            <td class="px-4 py-2">قديمة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>أفضل لـ</strong></td>
+                            <td class="px-4 py-2">الكل</td>
+                            <td class="px-4 py-2">KDE</td>
+                            <td class="px-4 py-2">GNOME/البساطة</td>
+                            <td class="px-4 py-2">الأجهزة القديمة</td>
+                            <td class="px-4 py-2">Exchange</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="security">الأمان والتشفير: OpenPGP وS/MIME</h2>
+
+        <p>
+            التشفير في البريد الإلكتروني ليس رفاهية. إذا كنت ترسل
+            معلومات حساسة (بيانات مالية، عقود، معلومات
+            طبية)، فأنت بحاجة إلى تشفير من الطرف إلى
+            الطرف. معظم عملاء البريد المفتوحة تدعم
+            <strong>OpenPGP</strong>، وبعضها يدعم
+            <strong>S/MIME</strong>.
+        </p>
+
+        <ul>
+            <li>
+                <strong>Thunderbird:</strong> OpenPGP
+                مدمج منذ الإصدار 78. يمكنك إنشاء
+                مفتاح أو استيراد مفتاح موجود
+                مباشرة من الإعدادات.
+            </li>
+            <li>
+                <strong>KMail:</strong> يدعم OpenPGP
+                وS/MIME بعمق، مع تكامل مع
+                Kleopatra (مدير الشهادات في KDE).
+            </li>
+            <li>
+                <strong>Claws Mail:</strong> يدعم
+                GnuPG عبر GPGME، مع تحكم دقيق
+                في التوقيع والتشفير.
+            </li>
+            <li>
+                <strong>Evolution:</strong> يدعم
+                OpenPGP وS/MIME.
+            </li>
+            <li>
+                <strong>Geary:</strong> لا يدعم
+                التشفير المتقدم بشكل أصلي؛
+                قد تحتاج إلى إضافات أو
+                أدوات خارجية .
+            </li>
+        </ul>
+
+        <p>
+            نصيحة: إذا كنت تستخدم Thunderbird، ففعّل
+            OpenPGP وأنشئ مفتاحًا قويًا. إذا كنت
+            في بيئة مؤسسية، فقد يكون S/MIME
+            مطلوبًا. تأكد من أن مفاتيحك
+            محفوظة بأمان (على بطاقة ذكية
+            أو جهاز منفصل).
+        </p>
+
+        <h2 id="exchange-support">دعم Microsoft Exchange وOffice 365 في 2026</h2>
+
+        <p>
+            هذا كان لسنوات نقطة ضعف عملاء البريد المفتوحة على
+            لينكس. في 2026، تغير المشهد:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Thunderbird 153+:</strong>
+                دعم أصلي لـExchange عبر EWS،
+                مع دعم Microsoft Graph
+                للصناديق المشتركة في
+                الإصدارات الأحدث .
+            </li>
+            <li>
+                <strong>Evolution:</strong> دعم
+                Exchange (EWS وMAPI) منذ
+                سنوات، وهو الخيار الأكثر
+                نضجًا لبيئات Exchange
+                المعقدة .
+            </li>
+            <li>
+                <strong>KMail:</strong> يدعم
+                Exchange عبر EWS، لكن
+                التكامل قد لا يغطي كل
+                ميزات Exchange (مثل
+                بعض سياسات المؤسسات) .
+            </li>
+            <li>
+                <strong>Geary وClaws Mail:</strong>
+                لا يدعمان Exchange
+                أصليًا. قد تحتاج إلى
+                إعداد IMAP/SMTP يدويًا
+                إذا كان الخادم يسمح
+                بذلك.
+            </li>
+        </ul>
+
+        <p>
+            إذا كان Exchange شرطًا أساسيًا، فاختر
+            Evolution أو Thunderbird. إذا
+            كنت تستخدم Office 365 مع
+            مصادقة حديثة (OAuth2)،
+            فتأكد من أن العميل يدعمها
+            (Thunderbird وEvolution
+            يفعلان).
+        </p>
+
+        <h2 id="performance">الأداء: الذاكرة والسرعة مع الصناديق الكبيرة</h2>
+
+        <p>
+            أداء عميل البريد يظهر عندما يكون لديك آلاف الرسائل.
+            Geary سريع في الفتح والتنقل، لكنه قد
+            يستهلك ذاكرة أقل من Thunderbird.
+            Claws Mail هو الأقل استهلاكًا
+            للموارد، مما يجعله مثاليًا
+            للأجهزة القديمة. Thunderbird
+            وEvolution وKMail ثقال
+            نسبيًا، خاصة مع إضافات
+            كثيرة أو صناديق بريد
+            ضخمة .
+        </p>
+
+        <p>
+            إذا كان جهازك محدود الموارد (2-4 جيجابايت
+            RAM)، فاختر Claws Mail أو
+            Geary. إذا كان لديك جهاز
+            حديث، فلن تشعر بفرق
+            كبير.
+        </p>
+
+        <h2 id="how-to-choose">كيف تختار العميل المناسب؟ دليل القرار</h2>
+
+        <ul>
+            <li>
+                <strong>تريد كل شيء في تطبيق واحد
+                (بريد، تقويم، مهام، Exchange):</strong>
+                ← Thunderbird أو Evolution.
+            </li>
+            <li>
+                <strong>تستخدم KDE Plasma:</strong>
+                ← KMail (مع Kontact).
+            </li>
+            <li>
+                <strong>تريد واجهة حديثة وبسيطة:</strong>
+                ← Geary.
+            </li>
+            <li>
+                <strong>جهازك قديم أو تريد أقصى
+                سرعة:</strong> ← Claws Mail.
+            </li>
+            <li>
+                <strong>تحتاج Exchange بشكل
+                أساسي:</strong> ← Evolution
+                (أو Thunderbird 153+).
+            </li>
+            <li>
+                <strong>تريد Thunderbird لكن
+                بتحسينات:</strong> ← Betterbird.
+            </li>
+            <li>
+                <strong>تريد تشفيرًا قويًا
+                ومدمجًا:</strong> ← Thunderbird
+                أو KMail.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في إعداد عميل البريد</h2>
+
+        <ul>
+            <li>
+                <strong>استخدم IMAP بدلًا من POP3:</strong>
+                حتى تبقى رسائلك متزامنة عبر
+                الأجهزة.
+            </li>
+            <li>
+                <strong>فعّل المصادقة الثنائية (2FA):</strong>
+                على حساب البريد نفسه، واستخدم
+                كلمة مرور تطبيقية إذا لزم
+                الأمر.
+            </li>
+            <li>
+                <strong>فعّل التشفير (OpenPGP/S/MIME):</strong>
+                للرسائل الحساسة.
+            </li>
+            <li>
+                <strong>احتفظ بنسخة احتياطية محلية:</strong>
+                لا تعتمد فقط على الخادم.
+            </li>
+            <li>
+                <strong>راجع إعدادات الخصوصية:</strong>
+                عطّل التليمترية إذا كنت
+                تستخدم Thunderbird
+                (أو استخدم Betterbird).
+            </li>
+            <li>
+                <strong>لا تفتح مرفقات مشبوهة:</strong>
+                حتى مع عميل آمن، المرفقات
+                могут تكون خطرة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف أي عميل يدعم مزود بريدك
+                (Gmail، Outlook، Exchange)؟ ←
+                <strong>نعم، تحقق قبل
+                التثبيت</strong>
+            </li>
+            <li>
+                هل تحتاج إلى تقويم مدمج؟ ←
+                <strong>Thunderbird، Evolution،
+                أو KMail</strong>
+            </li>
+            <li>
+                هل تحتاج إلى Exchange؟ ←
+                <strong>Evolution أو
+                Thunderbird 153+</strong>
+            </li>
+            <li>
+                هل جهازك محدود الموارد؟ ←
+                <strong>Claws Mail أو
+                Geary</strong>
+            </li>
+            <li>
+                هل تريد تشفيرًا مدمجًا؟ ←
+                <strong>Thunderbird أو
+                KMail</strong>
+            </li>
+            <li>
+                هل تهتم بالخصوصية؟ ←
+                <strong>Betterbird (بلا
+                تليمترية) أو Claws Mail</strong>
+            </li>
+            <li>
+                هل راجعت إعدادات التليمترية
+                في عميلك؟ ← <strong>نعم،
+                عطّلها إن أمكن</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://www.thunderbird.net/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Thunderbird — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://apps.kde.org/kmail/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    KMail — KDE Applications
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://wiki.gnome.org/Apps/Geary"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Geary — GNOME Wiki
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.claws-mail.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Claws Mail — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://wiki.gnome.org/Apps/Evolution"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Evolution — GNOME Wiki
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.betterbird.eu/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Betterbird — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.openpgp.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OpenPGP — Official Website
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما أفضل عميل بريد مفتوح المصدر في 2026؟</h3>
+        <p>
+            <strong>Thunderbird 153</strong> هو الأكثر
+            شمولًا، مع دعم Exchange أصلي
+            ومكتبة إضافات ضخمة. إذا كنت
+            تريد البساطة، فـ<strong>Geary</strong>.
+            إذا كنت على KDE، فـ<strong>KMail</strong>.
+            إذا كنت تحتاج Exchange
+            بشدة، فـ<strong>Evolution</strong>.
+        </p>
+
+        <h3>هل Thunderbird يدعم Exchange في 2026؟</h3>
+        <p>
+            نعم. Thunderbird 153 (يوليو 2026) أضاف
+            دعمًا أصليًا لـExchange عبر
+            EWS، دون إضافات. Thunderbird
+            162 (ديسمبر 2026) أضاف دعم
+            Microsoft Graph للصناديق
+            المشتركة .
+        </p>
+
+        <h3>هل Geary يدعم التشفير؟</h3>
+        <p>
+            Geary لا يدعم OpenPGP أو S/MIME
+            بشكل أصلي. إذا كنت تحتاج
+            تشفيرًا، فاستخدم Thunderbird
+            أو KMail أو Claws Mail.
+        </p>
+
+        <h3>ما الفرق بين Thunderbird وBetterbird؟</h3>
+        <p>
+            Betterbird هو شوكة من Thunderbird
+            تضيف تحسينات (تبويبات عمودية،
+            عرض متعدد الأسطر، عدم إرسال
+            تليمترية). إنه متوافق مع
+            إضافات Thunderbird، لكن
+            فريقه أصغر وقد يتأخر
+            قليلًا في التحديثات .
+        </p>
+
+        <h3>هل يمكنني استخدام عملاء البريد هؤلاء مع Gmail؟</h3>
+        <p>
+            نعم، جميعهم يدعمون IMAP وSMTP،
+            ويمكنهم الاتصال بـGmail.
+            قد تحتاج إلى تمكين
+            “الوصول إلى تطبيقات أقل
+            أمانًا” أو إنشاء كلمة
+            مرور تطبيقية، حسب
+            إعدادات حسابك.
+        </p>
+    </PostLayout>
+</BaseLayout>
