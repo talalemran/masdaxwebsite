@@ -1,0 +1,928 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "linux-network-management-complete-guide-2026",
+    title: "إدارة الشبكات في لينكس: دليل شامل من التكوين إلى التشخيص",
+    metaTitle: "إدارة الشبكات في لينكس 2026: دليل NetworkManager وsystemd-networkd",
+    description:
+        "دليل معمق لإدارة الشبكات في لينكس 2026: NetworkManager وsystemd-networkd وNetplan، أدوات ip وss، DNS مع systemd-resolved، جدران الحماية nftables وfirewalld، الربط (Bonding) والجسور (Bridges) وVLANs، ومنهجية تشخيص الأعطال.",
+    keywords: [
+        "إدارة الشبكات في لينكس",
+        "Linux networking 2026",
+        "NetworkManager",
+        "systemd-networkd",
+        "Netplan",
+        "nftables",
+        "firewalld",
+        "ip command",
+        "ss command",
+        "systemd-resolved",
+        "Linux bonding VLAN bridge",
+        "Linux network troubleshooting",
+        "إدارة شبكات لينكس",
+        "تشخيص شبكات لينكس",
+    ],
+    category: "لينكس",
+    author: "طلال عمران",
+    date: "10 ديسمبر 2026",
+    pubDate: new Date("2026-12-10"),
+    tags: ["لينكس", "شبكات", "NetworkManager", "nftables", "DNS", "VLAN", "SysAdmin"],
+    thumbnail: "/images/linux-network-management-complete-guide-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة إدارة الشبكات في لينكس" },
+    { id: "the-stack", label: "حزمة الشبكة في لينكس: من النواة إلى المستخدم" },
+    { id: "config-managers", label: "مديرو التكوين: NetworkManager وsystemd-networkd وNetplan" },
+    { id: "netplan", label: "Netplan: طبقة التوحيد في Ubuntu" },
+    { id: "ip-command", label: "أمر ip: الأداة الأساسية لكل شيء" },
+    { id: "ss-command", label: "أمر ss: بديل netstat الحديث" },
+    { id: "dns", label: "DNS في لينكس: systemd-resolved وresolv.conf" },
+    { id: "firewalls", label: "جدران الحماية: nftables وfirewalld وUFW" },
+    { id: "nftables", label: "nftables: المحرك الجديد للتصفية" },
+    { id: "firewalld", label: "firewalld: إدارة ديناميكية للمناطق والخدمات" },
+    { id: "advanced", label: "تكوينات متقدمة: Bonding وBridging وVLANs" },
+    { id: "troubleshooting", label: "تشخيص الأعطال: منهجية من الطبقة الأولى إلى السابعة" },
+    { id: "best-practices", label: "أفضل الممارسات في إدارة الشبكات" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم تعد إدارة الشبكات في لينكس مجرد تشغيل <code>ifconfig</code> أو
+            تعديل <code>/etc/network/interfaces</code>. المشهد انقسم إلى طبقات
+            متعددة: <strong>systemd-networkd</strong> يدير الخوادم،
+            و<strong>NetworkManager</strong> يدير سطح المكتب،
+            و<strong>Netplan</strong> يوحّد التكوين في Ubuntu،
+            و<strong>nftables</strong> يستبدل iptables في النواة،
+            و<strong>systemd-resolved</strong> يدير DNS. من لا يفهم هذه
+            الطبقات يجد نفسه تائهًا بين ملفات التكوين والأوامر
+            المتشابهة.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بسرد الأوامر. إنه يفكك النظام من الداخل:
+            <strong>كيف تنتقل الحزم من واجهة الشبكة إلى التطبيق؟</strong>،
+            و<strong>أي مدير تكوين يتحكم في أي طبقة؟</strong>،
+            و<strong>كيف تشخص عطلًا شبكيًا بمنهجية</strong> بدلًا من
+            التخمين. سنمر على <strong>Netplan</strong> و
+            <strong>NetworkManager</strong> و<strong>systemd-networkd</strong>،
+            وأدوات <code>ip</code> و<code>ss</code>، وDNS،
+            وجدران الحماية، والربط (Bonding) والجسور (Bridges)
+            وVLANs، مع أوامر جاهزة ومنهجية تشخيص عملية.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة إدارة الشبكات في لينكس</h2>
+
+        <p>
+            الجدول التالي يلخص المكونات الرئيسية، والمسؤولية التي يغطيها
+            كل منها، والأداة المناسبة لكل طبقة:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الطبقة / المكوّن</th>
+                            <th class="px-4 py-2 font-semibold">المسؤولية</th>
+                            <th class="px-4 py-2 font-semibold">الأداة الأساسية</th>
+                            <th class="px-4 py-2 font-semibold">ملاحظة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>مدير التكوين</strong></td>
+                            <td class="px-4 py-2">إدارة الاتصالات والواجهات</td>
+                            <td class="px-4 py-2">NetworkManager / systemd-networkd / Netplan</td>
+                            <td class="px-4 py-2">اختر حسب بيئتك (سطح مكتب أو خادم)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>عناوين IP والمسارات</strong></td>
+                            <td class="px-4 py-2">تعيين العناوين وإدارة جداول التوجيه</td>
+                            <td class="px-4 py-2"><code>ip addr</code>، <code>ip route</code></td>
+                            <td class="px-4 py-2">بديل ifconfig وroute</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>المقابس (Sockets)</strong></td>
+                            <td class="px-4 py-2">عرض الاتصالات والمنافذ المفتوحة</td>
+                            <td class="px-4 py-2"><code>ss</code></td>
+                            <td class="px-4 py-2">أسرع من netstat، معلومات أكثر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>DNS</strong></td>
+                            <td class="px-4 py-2">تحليل الأسماء إلى عناوين IP</td>
+                            <td class="px-4 py-2"><code>systemd-resolved</code> / <code>resolv.conf</code></td>
+                            <td class="px-4 py-2">يدعم DNSSEC وDNS over TLS</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>جدار الحماية</strong></td>
+                            <td class="px-4 py-2">تصفية الحزم والتحكم في الوصول</td>
+                            <td class="px-4 py-2"><code>nftables</code> / <code>firewalld</code> / <code>ufw</code></td>
+                            <td class="px-4 py-2">nftables هو المحرك الافتراضي في 2026</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التكوينات المتقدمة</strong></td>
+                            <td class="px-4 py-2">ربط NICs، VLANs، الجسور</td>
+                            <td class="px-4 py-2">Netplan YAML / <code>ip link</code></td>
+                            <td class="px-4 py-2">ضرورية للخوادم والافتراضية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التشخيص</strong></td>
+                            <td class="px-4 py-2">تحديد مكان العطل</td>
+                            <td class="px-4 py-2"><code>ping</code>، <code>traceroute</code>، <code>tcpdump</code>، <code>dig</code></td>
+                            <td class="px-4 py-2">ابدأ من الطبقة الأولى واصعد</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="the-stack">حزمة الشبكة في لينكس: من النواة إلى المستخدم</h2>
+
+        <p>
+            <img
+                src="/images/articles/linux-network-management-complete-guide-2026/01.webp"
+                alt="إدارة الشبكات في لينكس"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            قبل الغوص في الأدوات، يجب فهم الطبقات. حزمة الشبكة في لينكس
+            تمر عبر مستويات متعددة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>النواة (Kernel):</strong> تحتوي على
+                <strong>Netfilter</strong> (إطار تصفية الحزم)،
+                و<strong>بروتوكولات TCP/IP</strong>،
+                و<strong>برامج تشغيل بطاقات الشبكة</strong>.
+            </li>
+            <li>
+                <strong>مساحة المستخدم (Userspace):</strong> تحتوي
+                على <strong>مديري التكوين</strong>
+                (NetworkManager، systemd-networkd)،
+                و<strong>أدوات التحكم</strong>
+                (<code>ip</code>، <code>ss</code>،
+                <code>ethtool</code>)، و<strong>جدران
+                الحماية</strong> (nftables، firewalld).
+            </li>
+            <li>
+                <strong>الواجهات الافتراضية:</strong> مثل
+                <strong>loopback</strong> (<code>lo</code>)،
+                و<strong>VLANs</strong>، و<strong>الجسور</strong>
+                (<code>br0</code>)، و<strong>الأنفاق</strong>
+                (<code>tun0</code>، <code>wg0</code>).
+            </li>
+        </ul>
+
+        <p>
+            كل طبقة تعتمد على التي تحتها. إذا كانت الواجهة الفيزيائية
+            معطلة (<code>DOWN</code>)، فلن تعمل أي أداة في
+            الطبقات الأعلى. لهذا يبدأ التشخيص دائمًا من
+            الأسفل .
+        </p>
+
+        <h2 id="config-managers">مديرو التكوين: NetworkManager وsystemd-networkd وNetplan</h2>
+
+        <p>
+            في 2026، هناك ثلاثة مديري تكوين رئيسيين، واختيار أي منهم
+            يعتمد على بيئتك:
+        </p>
+
+        <h3>NetworkManager: لسطح المكتب</h3>
+
+        <p>
+            NetworkManager هو مدير التكوين الافتراضي على سطح مكتب
+            Ubuntu وFedora وGNOME. يوفر واجهة رسومية
+            (<code>nm-connection-editor</code>) وأداة سطر
+            أوامر (<code>nmcli</code>). ميزته أنه
+            <strong>يتكيف مع تغير الشبكات</strong> (Wi-Fi،
+            Ethernet، VPN) تلقائيًا. لكنه ليس الخيار
+            الأمثل للخوادم، لأنه يضيف طبقة تعقيد
+            لا تحتاجها .
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# عرض الاتصالات
+nmcli connection show
+
+# تعديل عنوان IP ثابت
+nmcli connection modify "Wired connection 1" \
+  ipv4.addresses 192.168.1.100/24 \
+  ipv4.gateway 192.168.1.1 \
+  ipv4.dns 1.1.1.1
+
+# إعادة تشغيل الاتصال
+nmcli connection up "Wired connection 1"`}</code></pre>
+
+        <h3>systemd-networkd: للخوادم والحاويات</h3>
+
+        <p>
+            systemd-networkd هو مدير التكوين المفضل للخوادم و
+            <strong>حاويات systemd-nspawn</strong>. إنه
+            خفيف، ويستخدم ملفات <code>.network</code> و
+            <code>.netdev</code> في <code>/etc/systemd/network/</code>.
+            يدعم التكوينات المعقدة (Bonding، Bridging،
+            VLANs) بشكل أصلي، ويقدم سجلات ممتازة
+            للتشخيص. أحد خبراء NANOG في 2026 وصفه
+            بأنه “آلية التكوين المستمر الأكثر شمولًا
+            وقدرة”، رغم أن صياغته قد تكون صعبة
+            في البداية .
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# /etc/systemd/network/20-wired.network
+[Match]
+Name=enp0s3
+
+[Network]
+DHCP=yes
+DNS=1.1.1.1
+
+# أو لتكوين ثابت:
+# Address=192.168.1.100/24
+# Gateway=192.168.1.1`}</code></pre>
+
+        <h3>Netplan: طبقة التوحيد في Ubuntu</h3>
+
+        <p>
+            Netplan هو <strong>طبقة تجريد</strong> في Ubuntu. يقرأ
+            ملفات YAML من <code>/etc/netplan/</code>،
+            وينتج تكوينًا لـ<strong>systemd-networkd</strong>
+            (على الخوادم) أو <strong>NetworkManager</strong>
+            (على سطح المكتب). هذا يمنحك <strong>صياغة
+            موحدة</strong> بغض النظر عن المدير الفعلي .
+        </p>
+
+        <p>
+            على Ubuntu Server، التكوين عبر Netplan هو
+            الطريقة الأساسية. على Ubuntu Desktop،
+            يمكنك استخدام Netplan، لكن NetworkManager
+            قد يتجاوز إعداداتك، لذا يُفضل استخدام
+            <code>nmcli</code> أو الإعدادات الرسومية .
+        </p>
+
+        <h2 id="netplan">Netplan: طبقة التوحيد في Ubuntu</h2>
+
+        <p>
+            ملفات Netplan موجودة في <code>/etc/netplan/</code>،
+            وتُكتب بصيغة YAML. مثال بسيط لتكوين
+            واجهة بعنوان ثابت:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# /etc/netplan/00-installer-config.yaml
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    enp0s3:
+      dhcp4: false
+      addresses:
+        - 192.168.1.100/24
+      routes:
+        - to: default
+          via: 192.168.1.1
+      nameservers:
+        addresses: [1.1.1.1, 8.8.8.8]`}</code></pre>
+
+        <p>
+            بعد تعديل الملف، اختبر التكوين أولًا:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# اختبار التكوين (يُعيد تلقائيًا إذا لم تؤكد)
+sudo netplan try
+
+# تطبيق دائم
+sudo netplan apply
+
+# عرض التكوين المدمج
+netplan get`}</code></pre>
+
+        <p>
+            <strong>تحذير:</strong> إذا أخطأت في YAML، فقد
+            تفقد الاتصال بالشبكة. استخدم
+            <code>netplan try</code> دائمًا قبل
+            <code>netplan apply</code>، أو تأكد
+            من أن لديك وصولًا محليًا (Console)
+            للخادم .
+        </p>
+
+        <h2 id="ip-command">أمر ip: الأداة الأساسية لكل شيء</h2>
+
+        <p>
+            <code>ip</code> من حزمة <strong>iproute2</strong> هو
+            الأداة الحديثة لإدارة عناوين IP والمسارات
+            والواجهات. لقد حل محل <code>ifconfig</code>
+            و<code>route</code> و<code>arp</code>.
+            أوامره الأساسية :
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# عرض العناوين
+ip addr show
+ip a
+
+# عرض المسارات
+ip route show
+ip r
+
+# عرض الجيران (ARP/NDP)
+ip neigh show
+
+# عرض الواجهات
+ip link show
+
+# تفعيل/تعطيل واجهة
+sudo ip link set enp0s3 up
+sudo ip link set enp0s3 down
+
+# إضافة عنوان IP
+sudo ip addr add 192.168.1.100/24 dev enp0s3
+
+# إضافة مسار افتراضي
+sudo ip route add default via 192.168.1.1`}</code></pre>
+
+        <p>
+            لاحظ أن أوامر <code>ip</code> <strong>مؤقتة</strong>
+            (لا تبقى بعد إعادة التشغيل). للتكوين الدائم،
+            استخدم Netplan أو systemd-networkd أو
+            NetworkManager.
+        </p>
+
+        <h2 id="ss-command">أمر ss: بديل netstat الحديث</h2>
+
+        <p>
+            <code>ss</code> (Socket Stat) هو بديل
+            <code>netstat</code>. أسرع، ويقدم معلومات
+            أكثر عن المقابس (Sockets). الأوامر
+            الأساسية :
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# عرض المنافذ المستمعة (TCP)
+ss -tlnp
+
+# عرض اتصالات TCP النشطة
+ss -tnp
+
+# عرض كل المقابس (TCP + UDP)
+ss -tulnp
+
+# عرض إحصاءات ملخصة
+ss -s
+
+# تصفية حسب المنفذ
+ss -tnp '( dport = :443 )'`}</code></pre>
+
+        <p>
+            الخيارات: <code>-t</code> لـTCP، <code>-u</code>
+            لـUDP، <code>-l</code> للمستمع فقط،
+            <code>-n</code> للأرقام بدلًا من
+            الأسماء، <code>-p</code> للعمليات.
+        </p>
+
+        <h2 id="dns">DNS في لينكس: systemd-resolved وresolv.conf</h2>
+
+        <p>
+            DNS هو نقطة الفشل الأكثر شيوعًا في الشبكات. في 2026،
+            يدير <strong>systemd-resolved</strong> عملية
+            تحليل الأسماء في معظم التوزيعات. يوفر
+            خدمات DNS (بما في ذلك DNSSEC وDNS over
+            TLS)، وmDNS، وLLMNR .
+        </p>
+
+        <p>
+            ملف التكوين الرئيسي هو <code>/etc/systemd/resolved.conf</code>،
+            لكن يُفضل استخدام <strong>ملفات Drop-in</strong>
+            في <code>/etc/systemd/resolved.conf.d/</code>
+            لتجنب تعديل الملف الأصلي :
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# /etc/systemd/resolved.conf.d/dns.conf
+[Resolve]
+DNS=1.1.1.1 8.8.8.8
+FallbackDNS=9.9.9.9
+DNSSEC=yes
+DNSOverTLS=yes`}</code></pre>
+
+        <p>
+            للتحقق من حالة DNS:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`resolvectl status
+resolvectl query example.com`}</code></pre>
+
+        <p>
+            <strong>تحذير:</strong> إذا كان <code>/etc/resolv.conf</code>
+            ملفًا عاديًا (وليس رابطًا رمزيًا إلى
+            <code>/run/systemd/resolve/stub-resolv.conf</code>)،
+            فقد يتعارض مع systemd-resolved. في هذه
+            الحالة، إما أن تجعل resolv.conf رابطًا
+            رمزيًا، أو تعطّل systemd-resolved
+            وتدير DNS يدويًا .
+        </p>
+
+        <h2 id="firewalls">جدران الحماية: nftables وfirewalld وUFW</h2>
+
+        <p>
+            جدار الحماية ليس “خيارًا”. في 2026، المشهد واضح:
+            <strong>nftables هو المحرك الأساسي</strong>،
+            و<strong>firewalld</strong> هو مدير
+            ديناميكي فوقه (خاصة في RHEL وSUSE)،
+            و<strong>UFW</strong> واجهة مبسطة
+            في Ubuntu .
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">الحالة في 2026</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>nftables</strong></td>
+                            <td class="px-4 py-2">المحرك الافتراضي في النواة</td>
+                            <td class="px-4 py-2">تحكم دقيق، أداء عالٍ، تكامل مع الحاويات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>firewalld</strong></td>
+                            <td class="px-4 py-2">الافتراضي في RHEL وSUSE</td>
+                            <td class="px-4 py-2">إدارة ديناميكية، مناطق (Zones)، خدمات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>UFW</strong></td>
+                            <td class="px-4 py-2">الافتراضي في Ubuntu (معطل افتراضيًا)</td>
+                            <td class="px-4 py-2">بساطة، خوادم صغيرة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>iptables</strong></td>
+                            <td class="px-4 py-2">قديم، لكنه لا يزال يعمل عبر iptables-nft</td>
+                            <td class="px-4 py-2">سكربتات قديمة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="nftables">nftables: المحرك الجديد للتصفية</h2>
+
+        <p>
+            nftables هو إطار تصفية الحزم في النواة، وقد حل
+            محل iptables. ميزاته: <strong>أداء أفضل</strong>
+            (حتى 30% أسرع مع 10000 قاعدة)،
+            <strong>دعم أصلي لـIPv4 وIPv6</strong>،
+            و<strong>صياغة موحدة</strong> .
+        </p>
+
+        <p>
+            أوامر أساسية:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# عرض كل القواعد
+sudo nft list ruleset
+
+# إنشاء جدول وسلسلة
+sudo nft add table inet filter
+sudo nft add chain inet filter input { type filter hook input priority 0 \; }
+
+# السماح بـSSH
+sudo nft add rule inet filter input tcp dport 22 accept
+
+# رفض كل شيء آخر
+sudo nft add rule inet filter input drop`}</code></pre>
+
+        <p>
+            <strong>ملاحظة:</strong> nftables لا يحفظ القواعد
+            تلقائيًا. لحفظها بشكل دائم، استخدم
+            <code>nft list ruleset > /etc/nftables.conf</code>
+            وفعّل خدمة <code>nftables</code>.
+        </p>
+
+        <h2 id="firewalld">firewalld: إدارة ديناميكية للمناطق والخدمات</h2>
+
+        <p>
+            firewalld هو مدير جدار حماية ديناميكي يستخدم
+            nftables كخلفية افتراضية. بدلًا من قائمة
+            مسطحة من القواعد، يستخدم <strong>مناطق
+            (Zones)</strong> بمستويات ثقة مختلفة،
+            و<strong>خدمات (Services)</strong> مسماة.
+            هذا يجعله مناسبًا للبيئات التي تتغير
+            فيها القواعد بشكل متكرر .
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# عرض الحالة
+sudo firewall-cmd --state
+
+# عرض المناطق
+sudo firewall-cmd --get-active-zones
+
+# السماح بخدمة SSH في المنطقة العامة
+sudo firewall-cmd --permanent --zone=public --add-service=ssh
+sudo firewall-cmd --reload
+
+# فتح منفذ محدد
+sudo firewall-cmd --permanent --add-port=8080/tcp
+sudo firewall-cmd --reload`}</code></pre>
+
+        <h2 id="advanced">تكوينات متقدمة: Bonding وBridging وVLANs</h2>
+
+        <p>
+            في الخوادم والبيئات الافتراضية، تحتاج إلى تكوينات
+            شبكية متقدمة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Bonding:</strong> دمج عدة بطاقات
+                شبكة في واجهة واحدة لزيادة النطاق
+                الترددي أو التوفّر العالي. الأوضاع
+                الشائعة: <code>802.3ad</code> (LACP)
+                و<code>active-backup</code> .
+            </li>
+            <li>
+                <strong>Bridging:</strong> إنشاء جسر
+                (Bridge) يربط عدة واجهات، ويُستخدم
+                في الافتراضية (KVM، VirtualBox)
+                لربط الأجهزة الافتراضية بالشبكة
+                الفيزيائية .
+            </li>
+            <li>
+                <strong>VLANs:</strong> تقسيم شبكة
+                فيزيائية واحدة إلى شبكات منطقية
+                معزولة (VLAN 100، VLAN 200،
+                إلخ) .
+            </li>
+        </ul>
+
+        <p>
+            Netplan يجعل تكوين هذه الطبقات معًا ممكنًا في
+            ملف YAML واحد. مثال لتكوين Bond مع VLANs
+            وجسور:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    eth0: {}
+    eth1: {}
+  bonds:
+    bond0:
+      interfaces: [eth0, eth1]
+      parameters:
+        mode: 802.3ad
+        lacp-rate: fast
+        mii-monitor-interval: 100
+  vlans:
+    bond0.100:
+      id: 100
+      link: bond0
+    bond0.200:
+      id: 200
+      link: bond0
+  bridges:
+    br-mgmt:
+      interfaces: [bond0.100]
+      addresses: [10.100.0.1/24]
+      routes:
+        - to: default
+          via: 10.100.0.254
+    br-vm:
+      interfaces: [bond0.200]`}</code></pre>
+
+        <p>
+            بعد التطبيق، تحقق من الحالة:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`cat /proc/net/bonding/bond0
+ip link show type vlan
+bridge link show`}</code></pre>
+
+        <h2 id="troubleshooting">تشخيص الأعطال: منهجية من الطبقة الأولى إلى السابعة</h2>
+
+        <p>
+            عندما يتعطل الاتصال، لا تبدأ بتغيير القواعد عشوائيًا.
+            اتبع منهجية من الأسفل إلى الأعلى :
+        </p>
+
+        <ol>
+            <li>
+                <strong>الطبقة الأولى (Link):</strong>
+                <code>ip link show</code> — هل الواجهة
+                <code>UP</code>؟ هل الكابل موصول؟
+            </li>
+            <li>
+                <strong>الطبقة الثانية (ARP/NDP):</strong>
+                <code>ip neigh show</code> — هل يرى
+                الجهاز عنوان MAC للبوابة؟
+            </li>
+            <li>
+                <strong>الطبقة الثالثة (IP/التوجيه):</strong>
+                <code>ip addr</code> و<code>ip route</code> —
+                هل هناك عنوان IP صحيح؟ هل المسار
+                الافتراضي موجود؟
+            </li>
+            <li>
+                <strong>الاتصال الأساسي:</strong>
+                <code>ping -c 4 1.1.1.1</code> —
+                هل يمكن الوصول إلى الإنترنت؟
+            </li>
+            <li>
+                <strong>DNS:</strong> <code>dig example.com</code> —
+                هل يتم تحليل الأسماء؟
+            </li>
+            <li>
+                <strong>المنافذ:</strong> <code>ss -tlnp</code> —
+                هل الخدمة تستمع على المنفذ الصحيح؟
+                <code>nc -vz host 443</code> — هل
+                المنفذ مفتوح؟
+            </li>
+            <li>
+                <strong>التطبيق:</strong> <code>curl -v https://example.com</code> —
+                هل يعمل HTTP/HTTPS؟
+            </li>
+        </ol>
+
+        <p>
+            أدوات إضافية للتشخيص المتقدم: <code>mtr</code>
+            (يجمع بين ping وtraceroute)،
+            <code>tcpdump</code> (التقاط الحزم)،
+            <code>ethtool</code> (حالة البطاقة
+            والسرعة).
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# التقاط حزم على الواجهة (باستثناء SSH)
+sudo tcpdump -i any -nn 'port not 22'
+
+# تتبع المسار مع إحصاءات
+mtr -wbz example.com
+
+# حالة بطاقة الشبكة
+ethtool eth0`}</code></pre>
+
+        <h2 id="best-practices">أفضل الممارسات في إدارة الشبكات</h2>
+
+        <ul>
+            <li>
+                <strong>لا تخلط بين مديري التكوين:</strong>
+                على الخادم، استخدم systemd-networkd
+                أو Netplan (مع renderer: networkd).
+                على سطح المكتب، استخدم NetworkManager.
+                لا تشغّل الاثنين معًا .
+            </li>
+            <li>
+                <strong>اختبر قبل التطبيق:</strong>
+                استخدم <code>netplan try</code> أو
+                <code>nmcli connection up</code> مع
+                التحقق من الاتصال.
+            </li>
+            <li>
+                <strong>احتفظ بنسخة احتياطية من
+                التكوين:</strong> قبل أي تغيير،
+                انسخ <code>/etc/netplan/</code>
+                أو <code>/etc/NetworkManager/</code>.
+            </li>
+            <li>
+                <strong>لا تعطّل جدار الحماية أبدًا:</strong>
+                استخدم <code>nftables</code> أو
+                <code>firewalld</code> مع سياسة
+                “رفض افتراضي، سماح صريح”.
+            </li>
+            <li>
+                <strong>راقب DNS:</strong> استخدم
+                <code>resolvectl status</code> للتحقق
+                من الخوادم المستخدمة.
+            </li>
+            <li>
+                <strong>استخدم VLANs للعزل:</strong>
+                في البيئات الافتراضية، لا تضع كل
+                شيء على شبكة واحدة مسطحة.
+            </li>
+            <li>
+                <strong>وثّق تكويناتك:</strong>
+                استخدم IaC (Ansible، Terraform)
+                لإدارة التكوين بشكل قابل للتكرار.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف أي مدير تكوين يتحكم في
+                شبكتك؟ ← <strong>NetworkManager
+                أو systemd-networkd أو Netplan</strong>
+            </li>
+            <li>
+                هل تستخدم <code>ip</code> بدلًا
+                من <code>ifconfig</code>؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تستخدم <code>ss</code> بدلًا
+                من <code>netstat</code>؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل DNS يعمل بشكل صحيح؟ ←
+                <strong>resolvectl status</strong>
+            </li>
+            <li>
+                هل جدار الحماية مفعّل ويستخدم
+                سياسة رفض افتراضي؟ ← <strong>nftables
+                أو firewalld</strong>
+            </li>
+            <li>
+                هل تعرف كيف تتحقق من Bonding
+                وVLANs؟ ← <strong>nعم،
+                <code>/proc/net/bonding/</code>
+                و<code>ip link show type vlan</code></strong>
+            </li>
+            <li>
+                هل تتبع منهجية من الأسفل إلى
+                الأعلى في التشخيص؟ ← <strong>نعم</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://networkmanager.dev/docs/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    NetworkManager — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.freedesktop.org/software/systemd/man/systemd.network.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    systemd.network — Official Manual
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://netplan.readthedocs.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Netplan — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://wiki.nftables.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    nftables — Official Wiki
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://firewalld.org/documentation/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    firewalld — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.freedesktop.org/software/systemd/man/systemd-resolved.service.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    systemd-resolved — Official Manual
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.kernel.org/doc/html/latest/networking/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Linux Kernel Networking Documentation
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما الفرق بين NetworkManager وsystemd-networkd؟</h3>
+        <p>
+            <strong>NetworkManager</strong> مصمم لسطح
+            المكتب، ويتكيف تلقائيًا مع تغير
+            الشبكات (Wi-Fi، VPN). يوفر
+            <code>nmcli</code> وواجهة رسومية.
+            <strong>systemd-networkd</strong> مصمم
+            للخوادم والحاويات، خفيف، ويستخدم
+            ملفات <code>.network</code>. لا
+            تشغّلهما معًا على نفس الواجهة .
+        </p>
+
+        <h3>هل iptables لا يزال مدعومًا في 2026؟</h3>
+        <p>
+            نعم، لكنه في وضع “الصيانة القديمة”.
+            التوزيعات الحديثة تستخدم
+            <strong>nftables</strong> كخلفية،
+            وأوامر <code>iptables</code> تُترجم
+            إلى nftables عبر <code>iptables-nft</code>.
+            للكود الجديد، استخدم nftables مباشرة
+            أو firewalld .
+        </p>
+
+        <h3>كيف أضيف عنوان IP ثابتًا في Ubuntu Server؟</h3>
+        <p>
+            عدّل ملف Netplan في <code>/etc/netplan/</code>،
+            وأضف <code>addresses</code> و<code>routes</code>
+            تحت الواجهة. ثم نفّذ
+            <code>sudo netplan try</code> للاختبار،
+            و<code>sudo netplan apply</code>
+            للتطبيق. لا تعدل
+            <code>/etc/network/interfaces</code>
+            في Ubuntu الحديث .
+        </p>
+
+        <h3>ما أفضل أداة لتشخيص مشاكل الشبكة؟</h3>
+        <p>
+            لا توجد أداة واحدة. ابدأ بـ<code>ip</code>
+            و<code>ping</code> للتحقق من
+            الاتصال الأساسي، ثم <code>dig</code>
+            لـDNS، ثم <code>ss</code> للمنافذ.
+            للتشخيص المتقدم، استخدم
+            <code>tcpdump</code> و<code>mtr</code>.
+            الأهم هو اتباع منهجية من الطبقة
+            الأولى إلى السابعة .
+        </p>
+
+        <h3>كيف أضيف VLAN إلى واجهة شبكة؟</h3>
+        <p>
+            في Netplan، أضف قسم <code>vlans</code>
+            تحت <code>network</code>، وحدد
+            <code>id</code> و<code>link</code>.
+            في systemd-networkd، أنشئ ملف
+            <code>.netdev</code> من نوع
+            <code>vlan</code> وملف
+            <code>.network</code> مطابق.
+            في NetworkManager، استخدم
+            <code>nmcli connection add type vlan</code> .
+        </p>
+    </PostLayout>
+</BaseLayout>
