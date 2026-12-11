@@ -1,0 +1,806 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "open-source-game-streaming-local-network-guide-2026",
+    title: "بث الألعاب محلياً وعبر الشبكة مفتوح المصدر: دليل شامل 2026",
+    metaTitle: "بث الألعاب مفتوح المصدر 2026: Sunshine وMoonlight وبدائل Steam Link",
+    description:
+        "دليل معمق لبث الألعاب محلياً وعبر الشبكة باستخدام أدوات مفتوحة المصدر في 2026: Sunshine + Moonlight، Steam Link، Wolf، Selkies، Rubylight، إعداد Tailscale للوصول الآمن، الأداء (4K 120fps)، الترميز (AV1/HEVC)، واستكشاف الأخطاء.",
+    keywords: [
+        "بث الألعاب مفتوح المصدر",
+        "Sunshine Moonlight",
+        "بث الألعاب لينكس",
+        "game streaming open source 2026",
+        "Steam Link vs Moonlight",
+        "Wolf game streaming Docker",
+        "Selkies HTML5 streaming",
+        "Tailscale game streaming",
+        "Moonlight 4K 120fps",
+        "AV1 game streaming",
+        "self-hosted game streaming",
+        "بث الألعاب محلياً",
+        "بث الألعاب عبر الشبكة",
+        "بديل Parsec مفتوح المصدر",
+    ],
+    category: "ألعاب وترفيه",
+    author: "طلال عمران",
+    date: "11 ديسمبر 2026",
+    pubDate: new Date("2026-12-11"),
+    tags: ["ألعاب", "بث", "مفتوح المصدر", "Sunshine", "Moonlight", "شبكات", "Tailscale"],
+    thumbnail: "/images/open-source-game-streaming-local-network-guide-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة بث الألعاب مفتوح المصدر" },
+    { id: "the-stack", label: "حزمة البث: من يلتقط، من يرمز، من يعرض؟" },
+    { id: "sunshine-moonlight", label: "Sunshine + Moonlight: المعيار الفعلي" },
+    { id: "sunshine-setup", label: "إعداد Sunshine: خطوة بخطوة" },
+    { id: "moonlight-setup", label: "إعداد Moonlight: الاقتران والتكوين" },
+    { id: "steam-link", label: "Steam Link: البساطة مقابل التحكم" },
+    { id: "alternatives", label: "بدائل مفتوحة المصدر: Wolf وSelkies وRubylight" },
+    { id: "remote-access", label: "البث عبر الإنترنت: Tailscale وZeroTier بدل فتح المنافذ" },
+    { id: "performance", label: "الأداء: 4K 120fps، الترميز، وزمن الوصول" },
+    { id: "codecs", label: "الترميزات: H.264 وHEVC وAV1" },
+    { id: "troubleshooting", label: "استكشاف الأخطاء: التقطيع، التأخير، والفشل في الاتصال" },
+    { id: "best-practices", label: "أفضل الممارسات في بث الألعاب" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2023، أوقفت NVIDIA بروتوكول GameStream، وتركت ملايين المستخدمين
+            الذين اعتادوا على بث ألعابهم من الكمبيوتر إلى التلفزيون أو
+            الهاتف دون حل رسمي. لكن المجتمع لم يقف مكتوف الأيدي.
+            <strong>Sunshine</strong> وُلد كبديل مفتوح المصدر لـGameStream،
+            و<strong>Moonlight</strong> كان العميل الجاهز. معًا، شكّلا
+            حزمة بث ألعاب لا تعتمد على شركة واحدة، ولا تفرض اشتراكًا
+            شهريًا، ولا تقيّدك ببطاقة رسوميات معينة[reference:0].
+        </p>
+
+        <p>
+            في 2026، أصبح هذا المزيج هو <strong>المعيار الفعلي</strong> لبث
+            الألعاب محليًا وعبر الشبكة. Sunshine يعمل على Windows
+            وLinux وmacOS وحتى FreeBSD، ويدعم الترميز العتادي من
+            AMD وIntel وNVIDIA. Moonlight يعمل على كل شيء تقريبًا:
+            الهواتف، وأجهزة التلفزيون، وRaspberry Pi، وحتى
+            المتصفح[reference:1]. لكن المشهد لا يقتصر عليهما.
+            <strong>Steam Link</strong> لا يزال الخيار الأسهل
+            لمستخدمي Steam، و<strong>Wolf</strong> و
+            <strong>Selkies</strong> يقدمان حلولًا للحاويات
+            والبث عبر HTML5. هذا الدليل يفكك كل خيار، ويشرح
+            كيف تبني حزمة بث تعمل، وكيف تؤمّنها، وكيف
+            تحصل على أفضل أداء.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة بث الألعاب مفتوح المصدر</h2>
+
+        <p>
+            الجدول التالي يلخص الأدوات الرئيسية، ودور كل منها، وأفضل
+            استخدام لكل خيار:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">الدور</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Sunshine</strong></td>
+                            <td class="px-4 py-2">مضيف البث (Host)</td>
+                            <td class="px-4 py-2">GPL-3.0</td>
+                            <td class="px-4 py-2">تحكم كامل، أي GPU، Windows/Linux/macOS</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Moonlight</strong></td>
+                            <td class="px-4 py-2">عميل البث (Client)</td>
+                            <td class="px-4 py-2">GPL-3.0</td>
+                            <td class="px-4 py-2">أي جهاز، 4K 120fps، HDR، AV1</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Steam Link</strong></td>
+                            <td class="px-4 py-2">حل متكامل</td>
+                            <td class="px-4 py-2">مغلق (مجاني)</td>
+                            <td class="px-4 py-2">البساطة، مستخدمو Steam</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Wolf</strong></td>
+                            <td class="px-4 py-2">مضيف في حاوية Docker</td>
+                            <td class="px-4 py-2">مفتوح المصدر</td>
+                            <td class="px-4 py-2">بث متعدد الجلسات، خوادم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Selkies</strong></td>
+                            <td class="px-4 py-2">بث عبر HTML5/WebRTC</td>
+                            <td class="px-4 py-2">مفتوح المصدر</td>
+                            <td class="px-4 py-2">متصفح، حاويات، Kubernetes</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Rubylight</strong></td>
+                            <td class="px-4 py-2">مضيف بديل لـMoonlight</td>
+                            <td class="px-4 py-2">مفتوح المصدر</td>
+                            <td class="px-4 py-2">Windows، AMD/NVIDIA</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Tailscale</strong></td>
+                            <td class="px-4 py-2">شبكة افتراضية (VPN)</td>
+                            <td class="px-4 py-2">مفتوح المصدر (مع خادم تنسيق)</td>
+                            <td class="px-4 py-2">بث آمن عبر الإنترنت دون فتح منافذ</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>ZeroTier</strong></td>
+                            <td class="px-4 py-2">شبكة افتراضية</td>
+                            <td class="px-4 py-2">مفتوح المصدر (BSL)</td>
+                            <td class="px-4 py-2">بديل Tailscale</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="the-stack">حزمة البث: من يلتقط، من يرمز، من يعرض؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/open-source-game-streaming-local-network-guide-2026/01.webp"
+                alt="بث الألعاب مفتوح المصدر"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            بث الألعاب ليس عملية واحدة. إنه سلسلة من الخطوات:
+        </p>
+
+        <ol>
+            <li>
+                <strong>الالتقاط (Capture):</strong> يأخذ المضيف
+                صورة الشاشة أو نافذة اللعبة.
+            </li>
+            <li>
+                <strong>الترميز (Encode):</strong> يحول الصور
+                إلى فيديو مضغوط باستخدام معالج الرسوميات
+                (GPU) عادةً.
+            </li>
+            <li>
+                <strong>النقل (Transport):</strong> يرسل
+                الفيديو المضغوط عبر الشبكة إلى العميل.
+            </li>
+            <li>
+                <strong>فك الترميز (Decode):</strong> يعيد
+                العميل تحويل الفيديو إلى صور.
+            </li>
+            <li>
+                <strong>الإدخال (Input):</strong> يرسل العميل
+                ضغطات لوحة المفاتيح والفأرة واليد
+                مرة أخرى إلى المضيف.
+            </li>
+        </ol>
+
+        <p>
+            Sunshine يتولى الخطوات 1 و2 و5 على المضيف. Moonlight
+            يتولى 4 و5 على العميل. النقل يتم عبر بروتوكول
+            GameStream (الذي أعاد المجتمع تنفيذه).
+            <strong>زمن الوصول الكلي</strong> هو مجموع
+            هذه الخطوات، ويُقاس عادةً بـ“من الزجاج إلى
+            الزجاج” (Glass-to-Glass). في شبكة محلية
+            سلكية، يمكن أن يصل إلى <strong>14-24
+            مللي ثانية</strong> مع Sunshine/Moonlight،
+            مقابل <strong>38-45 مللي ثانية</strong>
+            مع Steam Link[reference:2].
+        </p>
+
+        <h2 id="sunshine-moonlight">Sunshine + Moonlight: المعيار الفعلي</h2>
+
+        <p>
+            Sunshine وMoonlight هما الوجهان لعملة واحدة. Sunshine هو
+            <strong>المضيف</strong> الذي يلتقط ويشفر ويبث.
+            Moonlight هو <strong>العميل</strong> الذي
+            يفكك الترميز ويعرض ويتحكم. كلاهما مفتوح
+            المصدر (GPL-3.0)، ولا يحتاجان إلى اشتراك
+            أو حساب طرف ثالث[reference:3].
+        </p>
+
+        <p>
+            Sunshine ليس مجرد “بديل GameStream”. إنه أكثر
+            مرونة: يدعم <strong>AMD وIntel وNVIDIA</strong>
+            للترميز العتادي، ويعمل على Windows وLinux
+            وmacOS وFreeBSD، ويوفر <strong>واجهة ويب</strong>
+            للتكوين والاقتران[reference:4]. Moonlight
+            يدعم <strong>4K حتى 120fps</strong>،
+            و<strong>HDR</strong>، و<strong>AV1</strong>
+            (إذا كان المضيف يملك RTX 40-series أو
+            Intel Arc أو AMD RX 7000+)، و<strong>H.264
+            وHEVC</strong>[reference:5].
+        </p>
+
+        <h2 id="sunshine-setup">إعداد Sunshine: خطوة بخطوة</h2>
+
+        <p>
+            Sunshine متاح على GitHub، مع حزم لكل الأنظمة
+            الرئيسية. على Linux، يمكنك تثبيته من
+            المستودعات أو كحزمة Flatpak أو Docker.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# مثال: تثبيت Sunshine على Fedora
+sudo dnf install sunshine
+
+# أو عبر Flatpak
+flatpak install flathub dev.lizardbyte.app.Sunshine
+
+# أو Docker (للبث في حاوية)
+docker run -d \\
+  --name sunshine \\
+  --network host \\
+  -e PUID=1000 -e PGID=1000 \\
+  lizardbyte/sunshine:latest`}</code></pre>
+
+        <p>
+            بعد التثبيت، Sunshine يعمل كخدمة خلفية ويفتح
+            <strong>لوحة تحكم ويب</strong> على المنفذ
+            <code>47990</code>. من هناك يمكنك:
+        </p>
+
+        <ul>
+            <li>
+                <strong>اختيار الترميز:</strong> NVENC
+                (NVIDIA)، VAAPI (AMD/Intel)، أو
+                Software.
+            </li>
+            <li>
+                <strong>ضبط معدل البت:</strong> يبدأ
+                من 10 Mbps (1080p) وصولًا إلى
+                100+ Mbps (4K 120fps).
+            </li>
+            <li>
+                <strong>إضافة تطبيقات:</strong> ليس
+                فقط Steam؛ يمكنك بث سطح المكتب
+                كاملًا أو لعبة غير Steam.
+            </li>
+            <li>
+                <strong>إدارة الاقتران:</strong> سيطلب
+                منك Moonlight إدخال PIN في
+                لوحة التحكم.
+            </li>
+        </ul>
+
+        <h2 id="moonlight-setup">إعداد Moonlight: الاقتران والتكوين</h2>
+
+        <p>
+            Moonlight متاح على كل المنصات: Windows، macOS،
+            Linux، Android، iOS، tvOS، وRaspberry Pi.
+            على Linux، أفضل طريقة هي <code>moonlight-qt</code>
+            من مستودعات توزيعتك أو Flatpak.
+        </p>
+
+        <p>
+            بعد التثبيت:
+        </p>
+
+        <ol>
+            <li>
+                افتح Moonlight. سيبحث تلقائيًا عن Sunshine
+                على الشبكة المحلية.
+            </li>
+            <li>
+                اختر المضيف. سيظهر لك PIN.
+            </li>
+            <li>
+                أدخل PIN في لوحة تحكم Sunshine
+                (<code>https://host-ip:47990</code>).
+            </li>
+            <li>
+                اختر اللعبة أو سطح المكتب وابدأ
+                البث.
+            </li>
+        </ol>
+
+        <p>
+            في إعدادات Moonlight، يمكنك ضبط:
+            <strong>الدقة ومعدل الإطارات</strong>
+            (4K 120fps مدعوم)، <strong>معدل البت</strong>،
+            <strong>HDR</strong>، و<strong>تعطيل V-Sync</strong>
+            لتقليل زمن الوصول[reference:6].
+        </p>
+
+        <h2 id="steam-link">Steam Link: البساطة مقابل التحكم</h2>
+
+        <p>
+            Steam Link ليس مفتوح المصدر، لكنه الخيار الأسهل
+            لمستخدمي Steam. لا يحتاج إلى تثبيت مضيف
+            منفصل: يكفي تفعيل “Remote Play” في
+            Steam. يعمل على Android وiOS وApple TV
+            وبعض أجهزة التلفزيون الذكية[reference:7].
+        </p>
+
+        <p>
+            ميزته: <strong>الصفر إعداد</strong>. عيوبه:
+            <strong>يقتصر على ألعاب Steam</strong>
+            (وإن كان يمكن إضافة ألعاب غير Steam
+            يدويًا)، و<strong>يحد من الدقة ومعدل
+            الإطارات</strong> (4K 60fps في معظم
+            الأجهزة، و120fps فقط على Apple Vision
+            Pro)، و<strong>زمن وصول أعلى</strong>
+            (38-45ms مقابل 14-24ms لـMoonlight)
+            [reference:8].
+        </p>
+
+        <p>
+            إذا كنت تريد أقصى أداء، أو ألعابًا خارج Steam،
+            أو تحكمًا كاملًا في الترميز، فSunshine +
+            Moonlight أفضل. إذا كنت تريد “أن يعمل
+            الآن”، فSteam Link كافٍ.
+        </p>
+
+        <h2 id="alternatives">بدائل مفتوحة المصدر: Wolf وSelkies وRubylight</h2>
+
+        <p>
+            Sunshine + Moonlight ليسا الخيار الوحيدين.
+            هناك أدوات أخرى تخدم حالات استخدام
+            مختلفة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Wolf (games-on-whales):</strong>
+                مضيف بث يعمل في <strong>حاوية Docker</strong>،
+                ويدعم <strong>جلسات متعددة</strong>
+                على نفس GPU. إنه مناسب للخوادم
+                التي تريد بث ألعاب لعدة مستخدمين
+                في نفس الوقت[reference:9].
+            </li>
+            <li>
+                <strong>Selkies:</strong> منصة بث
+                <strong>HTML5</strong> تعمل في
+                المتصفح، دون الحاجة إلى عميل
+                منفصل. تستخدم <strong>WebRTC</strong>
+                أو WebSockets، وتدعم تسريع
+                GPU/CPU. إنها مثالية للبيئات
+                السحابية والحاويات وKubernetes
+                [reference:10].
+            </li>
+            <li>
+                <strong>Rubylight:</strong> مضيف
+                بديل لـMoonlight، مكتوب بلغة
+                Rust، ويدعم Windows مع AMD
+                وNVIDIA. إنه خيار جيد إذا
+                كنت تريد بديلًا لـSunshine
+                على Windows.
+            </li>
+            <li>
+                <strong>Apollo وArtemis:</strong>
+                شوكتان من Sunshine وMoonlight
+                تضيفان <strong>شاشات افتراضية</strong>
+                (Virtual Displays)، بحيث يحصل
+                كل عميل على دقته الأصلية بدلًا
+                من مطابقة شاشة المضيف[reference:12].
+            </li>
+        </ul>
+
+        <h2 id="remote-access">البث عبر الإنترنت: Tailscale وZeroTier بدل فتح المنافذ</h2>
+
+        <p>
+            البث عبر الإنترنت يتطلب طريقة للوصول إلى المضيف
+            من خارج الشبكة المحلية. الطريقة التقليدية
+            هي <strong>فتح المنافذ (Port Forwarding)</strong>
+            على الراوتر: TCP 47984 و47989 و48010،
+            وUDP 47998-48010[reference:13]. لكن هذا
+            يعرض عنوان IP الخاص بك للإنترنت، وقد
+            لا يعمل مع <strong>CGNAT</strong> (العديد
+            من مزودي الإنترنت يستخدمونه).
+        </p>
+
+        <p>
+            البديل الأفضل هو <strong>شبكة افتراضية
+            (Mesh VPN)</strong> مثل <strong>Tailscale</strong>
+            أو <strong>ZeroTier</strong>. تثبّت
+            Tailscale على المضيف والعميل، وكلاهما
+            يصبحان على نفس الشبكة الافتراضية،
+            بغض النظر عن مكانهما. لا تحتاج إلى
+            فتح منافذ، ولا إلى عنوان IP عام،
+            والاتصال مشفر تلقائيًا[reference:14].
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# على المضيف والعميل: تثبيت Tailscale
+curl -fsSL https://tailscale.com/install.sh | sh
+
+# تسجيل الدخول
+sudo tailscale up
+
+# معرفة عنوان IP الافتراضي
+tailscale ip -4`}</code></pre>
+
+        <p>
+            بعد ذلك، في Moonlight، أدخل عنوان Tailscale
+            الخاص بالمضيف بدلًا من عنوان الشبكة
+            المحلية. سيعمل البث عبر الإنترنت
+            بنفس سهولة الشبكة المحلية، مع
+            زمن وصول يعتمد على جودة اتصال
+            كلا الطرفين.
+        </p>
+
+        <h2 id="performance">الأداء: 4K 120fps، الترميز، وزمن الوصول</h2>
+
+        <p>
+            الأداء في بث الألعاب لا يعتمد على عرض النطاق
+            فقط، بل على <strong>ثبات الشبكة</strong>
+            (زمن وصول منخفض وتقلب منخفض) و<strong>قدرة
+            الترميز</strong>.
+        </p>
+
+        <p>
+            <strong>الشبكة:</strong> للألعاب التنافسية،
+            استخدم <strong>سلكًا</strong> على المضيف
+            والعميل إن أمكن. إذا كنت تستخدم Wi-Fi،
+            فاستخدم <strong>5GHz أو 6GHz</strong>
+            بإشارة قوية. للبث عبر الإنترنت،
+            تحتاج إلى <strong>رفع 15-25 Mbps</strong>
+            على الأقل لـ1080p 60fps، وأكثر
+            لـ4K[reference:15].
+        </p>
+
+        <p>
+            <strong>الترميز:</strong> Sunshine يدعم
+            NVENC (NVIDIA)، VAAPI (AMD/Intel)،
+            وSoftware. الترميز العتادي أسرع
+            وأخف على المعالج. لـ4K 120fps،
+            تحتاج إلى GPU حديث (RTX 40-series،
+            RX 7000-series، أو Arc).
+        </p>
+
+        <p>
+            <strong>زمن الوصول:</strong> في شبكة محلية
+            سلكية، يمكن أن يصل Sunshine/Moonlight
+            إلى <strong>14-24ms</strong>، وهو
+            أقل من عتبة الإدراك البشري
+            (حوالي 20-30ms)[reference:16].
+            Steam Link يتراوح بين
+            <strong>38-45ms</strong>، وهو
+            لا يزال مقبولًا لمعظم الألعاب
+            غير التنافسية.
+        </p>
+
+        <h2 id="codecs">الترميزات: H.264 وHEVC وAV1</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الترميز</th>
+                            <th class="px-4 py-2 font-semibold">الحجم النسبي</th>
+                            <th class="px-4 py-2 font-semibold">التوافق</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>H.264</strong></td>
+                            <td class="px-4 py-2">مرجعي</td>
+                            <td class="px-4 py-2">كل شيء</td>
+                            <td class="px-4 py-2">أقصى توافق</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>HEVC (H.265)</strong></td>
+                            <td class="px-4 py-2">~50% أصغر</td>
+                            <td class="px-4 py-2">جيد (حديث)</td>
+                            <td class="px-4 py-2">4K، أجهزة حديثة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>AV1</strong></td>
+                            <td class="px-4 py-2">~30% أصغر من HEVC</td>
+                            <td class="px-4 py-2">متزايد</td>
+                            <td class="px-4 py-2">RTX 40-series، Arc، RX 7000+</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p>
+            Moonlight يدعم AV1 فقط إذا كان المضيف يملك
+            مُرمِّز AV1 (RTX 40-series، Intel Arc،
+            أو AMD RX 7000-series). إذا لم يكن
+            لديك، فاستخدم HEVC أو H.264. AV1
+            يعطي جودة أفضل بنفس معدل البت،
+            لكنه قد يزيد من زمن الوصول قليلًا
+            على بعض الأجهزة[reference:17].
+        </p>
+
+        <h2 id="troubleshooting">استكشاف الأخطاء: التقطيع، التأخير، والفشل في الاتصال</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المشكلة</th>
+                            <th class="px-4 py-2 font-semibold">السبب المرجح</th>
+                            <th class="px-4 py-2 font-semibold">الحل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">تقطيع شديد عبر الإنترنت</td>
+                            <td class="px-4 py-2">رفع غير كافٍ أو CGNAT</td>
+                            <td class="px-4 py-2">قلل معدل البت، أو استخدم Tailscale</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">زمن ترميز مرتفع</td>
+                            <td class="px-4 py-2">مكتبات Mesa قديمة (&lt;24.2) أو ترميز برمجي</td>
+                            <td class="px-4 py-2">حدّث Mesa، استخدم الترميز العتادي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">Moonlight لا يجد المضيف</td>
+                            <td class="px-4 py-2">جدار حماية أو شبكة مختلفة</td>
+                            <td class="px-4 py-2">افتح المنافذ، أو استخدم Tailscale</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">شاشة سوداء بعد الاقتران</td>
+                            <td class="px-4 py-2">تعارض في الترميز أو الإخراج</td>
+                            <td class="px-4 py-2">جرّب ترميزًا آخر (H.264 بدلًا من HEVC)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p>
+            <strong>نصيحة تشخيصية:</strong> استخدم
+            <code>iperf3</code> لاختبار ثبات الشبكة،
+            وليس فقط عرض النطاق. راقب أداء الترميز
+            في لوحة تحكم Sunshine. وتأكد من أن
+            إصدارات Mesa حديثة (≥24.2) على
+            Linux، خاصة لـ4K[reference:18].
+        </p>
+
+        <h2 id="best-practices">أفضل الممارسات في بث الألعاب</h2>
+
+        <ul>
+            <li>
+                <strong>استخدم السلك حيث أمكن:</strong>
+                Ethernet على المضيف والعميل يقلل
+                زمن الوصول والتقطيع.
+            </li>
+            <li>
+                <strong>لا تفتح المنافذ للإنترنت:</strong>
+                استخدم Tailscale أو ZeroTier
+                بدلًا من Port Forwarding.
+            </li>
+            <li>
+                <strong>استخدم الترميز العتادي:</strong>
+                NVENC أو VAAPI بدلًا من
+                الترميز البرمجي.
+            </li>
+            <li>
+                <strong>اضبط معدل البت حسب الشبكة:</strong>
+                ابدأ منخفضًا وارفع تدريجيًا
+                حتى تجد التوازن بين الجودة
+                والثبات.
+            </li>
+            <li>
+                <strong>اختبر قبل الاعتماد:</strong>
+                جرّب لعبة على العميل قبل
+                أن تعتمد على الإعداد
+                في جلسة مهمة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل ثبّت Sunshine على المضيف؟ ←
+                <strong>نعم، مع الترميز العتادي</strong>
+            </li>
+            <li>
+                هل ثبّت Moonlight على العميل؟ ←
+                <strong>نعم، واقترن بنجاح</strong>
+            </li>
+            <li>
+                هل تستخدم شبكة سلكية أو Wi-Fi
+                5GHz/6GHz؟ ← <strong>نعم،
+                إن أمكن</strong>
+            </li>
+            <li>
+                هل تستخدم Tailscale للوصول عن
+                بعد؟ ← <strong>نعم، بدلًا
+                من فتح المنافذ</strong>
+            </li>
+            <li>
+                هل معدل البت مناسب لشبكتك؟ ←
+                <strong>نعم، بعد اختبار
+                iperf3</strong>
+            </li>
+            <li>
+                هل إصدارات Mesa حديثة؟ ←
+                <strong>نعم، خاصة لـ4K</strong>
+            </li>
+            <li>
+                هل جرّبت اللعبة على العميل
+                قبل الاعتماد؟ ← <strong>نعم</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://github.com/LizardByte/Sunshine"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Sunshine — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/moonlight-stream/moonlight-qt"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Moonlight — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.lizardbyte.dev/projects/sunshine/en/latest/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Sunshine — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/games-on-whales/wolf"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Wolf — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/selkies-project/selkies"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Selkies — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://tailscale.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Tailscale — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.zerotier.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    ZeroTier — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/RamazanKara/Rubylight"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Rubylight — GitHub
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل Sunshine + Moonlight أفضل من Steam Link؟</h3>
+        <p>
+            للأداء والتحكم، نعم. Sunshine + Moonlight
+            يدعم 4K 120fps، وزمن وصول أقل
+            (14-24ms مقابل 38-45ms)، وأي
+            لعبة (ليس فقط Steam). Steam Link
+            أسهل في الإعداد، لكنه محدود.
+        </p>
+
+        <h3>هل أحتاج إلى فتح منافذ للبث عبر الإنترنت؟</h3>
+        <p>
+            لا. استخدم <strong>Tailscale</strong>
+            أو <strong>ZeroTier</strong>. تثبّت
+            التطبيق على المضيف والعميل،
+            وكلاهما يصبحان على نفس الشبكة
+            الافتراضية. لا تحتاج إلى فتح
+            منافذ أو عنوان IP عام.
+        </p>
+
+        <h3>ما أفضل ترميز لـ4K 120fps؟</h3>
+        <p>
+            <strong>HEVC</strong> أو <strong>AV1</strong>
+            إذا كان لديك GPU يدعمه (RTX 40-series،
+            Arc، RX 7000+). AV1 يعطي جودة
+            أفضل بنفس معدل البت، لكن HEVC
+            أكثر توافقًا.
+        </p>
+
+        <h3>هل يمكنني بث الألعاب من Linux؟</h3>
+        <p>
+            نعم. Sunshine يعمل على Linux، ويدعم
+            الترميز العتادي عبر VAAPI (AMD/Intel)
+            أو NVENC (NVIDIA). تأكد من أن
+            إصدارات Mesa حديثة (≥24.2)
+            للحصول على أفضل أداء.
+        </p>
+
+        <h3>هل Wolf بديل جيد لـSunshine؟</h3>
+        <p>
+            Wolf مناسب للبيئات التي تريد
+            <strong>جلسات متعددة</strong>
+            على نفس GPU، أو تشغيل البث
+            في <strong>حاوية Docker</strong>.
+            لكنه أكثر تعقيدًا في الإعداد.
+            للمستخدم الفردي، Sunshine
+            أبسط وأكثر مباشرة.
+        </p>
+    </PostLayout>
+</BaseLayout>
