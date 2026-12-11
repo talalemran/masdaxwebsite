@@ -126,6 +126,10 @@ html, body {
   padding-right: 1.5rem;
 }
 
+.post-content ol {
+  list-style-type: decimal;
+}
+
 .post-content li {
   margin-bottom: 0.5rem;
 }
