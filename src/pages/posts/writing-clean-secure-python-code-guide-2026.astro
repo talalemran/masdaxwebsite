@@ -1,0 +1,1141 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "writing-clean-secure-python-code-guide-2026",
+    title: "كتابة كود بايثون نظيف وآمن: دليل شامل من الأسلوب إلى الأمان",
+    metaTitle: "كتابة كود بايثون نظيف وآمن 2026: دليل شامل",
+    description:
+        "دليل معمق لكتابة كود بايثون نظيف وآمن في 2026: PEP 8، تلميحات الأنواع (Type Hints)، معالجة الأخطاء، أمان المدخلات، إدارة الأسرار، SQL Injection، التبعيات، أدوات ruff وmypy وbandit، الاختبارات، وأفضل الممارسات.",
+    keywords: [
+        "كود بايثون نظيف",
+        "كود بايثون آمن",
+        "Clean Python code",
+        "Secure Python code",
+        "PEP 8 Python",
+        "Python type hints",
+        "Python security best practices",
+        "SQL injection Python",
+        "Python input validation",
+        "Bandit Python",
+        "Ruff Python",
+        "Mypy Python",
+        "أمان بايثون",
+        "أفضل ممارسات بايثون",
+    ],
+    category: "برمجة",
+    author: "طلال عمران",
+    date: "12 ديسمبر 2026",
+    pubDate: new Date("2026-12-12"),
+    tags: ["بايثون", "برمجة", "أمان", "كود نظيف", "أدوات", "أفضل الممارسات"],
+    thumbnail: "/images/writing-clean-secure-python-code-guide-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة الكود النظيف والآمن" },
+    { id: "why-clean", label: "لماذا الكود النظيف أمان أيضًا؟" },
+    { id: "pep8", label: "PEP 8 والأسلوب: من الشكل إلى الوضوح" },
+    { id: "naming", label: "التسمية: أسماء تكشف النية" },
+    { id: "type-hints", label: "تلميحات الأنواع (Type Hints): توثيق قابل للتحقق" },
+    { id: "error-handling", label: "معالجة الأخطاء: لا تخفِ الاستثناءات" },
+    { id: "input-validation", label: "التحقق من المدخلات: الحدود الأولى للدفاع" },
+    { id: "sql-injection", label: "SQL Injection: الاستعلامات المُعاملة (Parameterized)" },
+    { id: "secrets", label: "إدارة الأسرار: لا تكتب كلمات المرور في الكود" },
+    { id: "dependencies", label: "التبعيات: التحقق والتحديث والقفل" },
+    { id: "file-handling", label: "التعامل مع الملفات: المسارات والصلاحيات" },
+    { id: "crypto", label: "التشفير: استخدم المكتبات القياسية" },
+    { id: "logging", label: "التسجيل: لا تسجل الأسرار" },
+    { id: "testing", label: "الاختبارات: ضمان النظافة والأمان" },
+    { id: "tools", label: "الأدوات: ruff وmypy وbandit وpip-audit" },
+    { id: "best-practices", label: "أفضل الممارسات في كتابة كود بايثون" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد “الكود النظيف” ترفًا جماليًا. إنه شرط أساسي
+            للأمان. الكود الذي يفهمه غيرك أسهل في مراجعة الثغرات.
+            الكود الذي يتحقق من الأنواع يقلل من الأخطاء الصامتة.
+            الكود الذي يعالج الأخطاء بوضوح لا يخفي الاختراقات.
+            والكود الذي يستخدم أدوات حديثة مثل <strong>ruff</strong>
+            و<strong>mypy</strong> و<strong>bandit</strong>
+            يكتشف المشاكل قبل أن تصل إلى الإنتاج.
+        </p>
+
+        <p>
+            هذا الدليل يجمع بين عالمين غالبًا ما يُفصلان: <strong>جودة
+            الكود</strong> و<strong>أمانه</strong>. سنمر على
+            PEP 8 والتسمية وتلميحات الأنواع، لكننا لن نتوقف
+            عند الشكل. سنفكك <strong>معالجة الأخطاء</strong>
+            التي لا تخفي الاستثناءات، و<strong>التحقق من
+            المدخلات</strong>، و<strong>منع SQL Injection</strong>،
+            و<strong>إدارة الأسرار</strong>، و<strong>التعامل
+            مع الملفات</strong>، و<strong>التشفير</strong>،
+            و<strong>التسجيل الآمن</strong>. الهدف أن تخرج
+            بكود يستطيع شخص آخر قراءته، ومهاجم لا يستطيع
+            استغلاله.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة الكود النظيف والآمن</h2>
+
+        <p>
+            الجدول التالي يلخص المحاور الأساسية التي يغطيها الدليل،
+            والأدوات أو الممارسات المرتبطة بكل محور:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المحور</th>
+                            <th class="px-4 py-2 font-semibold">المشكلة التي يحلها</th>
+                            <th class="px-4 py-2 font-semibold">الأداة / الممارسة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>الأسلوب</strong></td>
+                            <td class="px-4 py-2">كود غير قابل للقراءة</td>
+                            <td class="px-4 py-2">PEP 8، <code>ruff format</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التسمية</strong></td>
+                            <td class="px-4 py-2">أسماء غامضة تخفي النية</td>
+                            <td class="px-4 py-2">أسماء وصفية، لا اختصارات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الأنواع</strong></td>
+                            <td class="px-4 py-2">أخطاء وقت التشغيل</td>
+                            <td class="px-4 py-2">Type Hints + mypy</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>معالجة الأخطاء</strong></td>
+                            <td class="px-4 py-2">استثناءات صامتة</td>
+                            <td class="px-4 py-2">استثناءات محددة، تسجيل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>المدخلات</strong></td>
+                            <td class="px-4 py-2">Injection، تلاعب</td>
+                            <td class="px-4 py-2">Pydantic، تحقق صريح</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>SQL</strong></td>
+                            <td class="px-4 py-2">SQL Injection</td>
+                            <td class="px-4 py-2">Parameterized Queries</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الأسرار</strong></td>
+                            <td class="px-4 py-2">كشف كلمات المرور والمفاتيح</td>
+                            <td class="px-4 py-2">متغيرات البيئة، Secret Managers</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التبعيات</strong></td>
+                            <td class="px-4 py-2">ثغرات في المكتبات</td>
+                            <td class="px-4 py-2">pip-audit، قفل الإصدارات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الأدوات</strong></td>
+                            <td class="px-4 py-2">أخطاء لا تظهر في التشغيل</td>
+                            <td class="px-4 py-2">bandit، ruff، mypy</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-clean">لماذا الكود النظيف أمان أيضًا؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/writing-clean-secure-python-code-guide-2026/01.webp"
+                alt="كتابة كود بايثون نظيف وآمن"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            قد يبدو الربط بين “النظافة” و“الأمان” غير مباشر، لكنه
+            في الواقع جوهري. الكود غير القابل للقراءة هو كود
+            لا يمكن مراجعته. الكود الذي لا يمكن مراجعته هو
+            كود لا يمكن اكتشاف ثغراته فيه. دراسة حديثة
+            وجدت أن <strong>المشاريع التي تستخدم أدوات
+            فحص ثابت (Static Analysis) تكتشف ثغرات أمنية
+            أسرع بنسبة 40%</strong> من المشاريع التي
+            لا تستخدمها.
+        </p>
+
+        <p>
+            الأمان ليس طبقة تُضاف في النهاية. إنه نتيجة
+            تراكمية لعدة قرارات صغيرة: تسمية واضحة
+            تجعل الثغرة مرئية، معالجة أخطاء صريحة
+            تمنع إخفاء الاختراقات، تحقق من المدخلات
+            يمنع الحقن، وإدارة أسرار تمنع التسريب.
+            الكود النظيف ليس شرطًا كافيًا للأمان،
+            لكنه شرط ضروري له.
+        </p>
+
+        <h2 id="pep8">PEP 8 والأسلوب: من الشكل إلى الوضوح</h2>
+
+        <p>
+            PEP 8 هو دليل الأسلوب الرسمي لبايثون. ليس قانونًا،
+            لكنه معيار مجتمعي. الالتزام به يقلل الاحتكاك
+            عند التعاون، ويجعل الكود أكثر قابلية للتنبؤ.
+            النقاط الأساسية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>الإزاحة:</strong> 4 مسافات، لا
+                تبويبات (Tabs).
+            </li>
+            <li>
+                <strong>طول السطر:</strong> 79 حرفًا
+                للكود، و72 للتوثيق. (في 2026،
+                كثيرون يستخدمون 88 أو 100،
+                لكن <code>ruff</code> يسمح
+                بضبط ذلك).
+            </li>
+            <li>
+                <strong>المسافات:</strong> بعد الفاصلة،
+                حول المعاملات، لا قبل القوس.
+            </li>
+            <li>
+                <strong>السطرين الفارغين</strong> بين
+                الدوال والفئات، وسطر واحد داخل
+                الدالة.
+            </li>
+            <li>
+                <strong>ترتيب الواردات (Imports):</strong>
+                مكتبة قياسية، ثم مكتبات خارجية،
+                ثم محلية، مع سطر فارغ بين
+                المجموعات.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# قبل: أسلوب غير متسق
+import os, sys
+import requests
+def calc(x,y):
+    return x+y
+
+# بعد: PEP 8
+import os
+import sys
+
+import requests
+
+
+def calculate(x: int, y: int) -> int:
+    return x + y`}</code></pre>
+
+        <p>
+            في 2026، لا تكتب الأسلوب يدويًا. استخدم
+            <code>ruff format</code> (أو Black سابقًا)
+            لتنسيق الكود تلقائيًا. هذا يوفر الوقت
+            ويمنع النقاشات العقيمة في مراجعات
+            الكود.
+        </p>
+
+        <h2 id="naming">التسمية: أسماء تكشف النية</h2>
+
+        <p>
+            التسمية هي أصعب مشكلة في البرمجة، كما قال فيل كارلتون.
+            الاسم الجيد يخبرك <strong>ماذا</strong> يفعل
+            الشيء، و<strong>لماذا</strong> موجود، و
+            <strong>كيف</strong> يُستخدم. الاسم السيئ
+            يجعلك تقرأ الكود لتكتشف ما يعنيه.
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">النوع</th>
+                            <th class="px-4 py-2 font-semibold">الأسلوب</th>
+                            <th class="px-4 py-2 font-semibold">مثال</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">المتغيرات والدوال</td>
+                            <td class="px-4 py-2"><code>snake_case</code></td>
+                            <td class="px-4 py-2"><code>user_count</code>، <code>calculate_total</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الفئات</td>
+                            <td class="px-4 py-2"><code>PascalCase</code></td>
+                            <td class="px-4 py-2"><code>UserAccount</code>، <code>HttpClient</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الثوابت</td>
+                            <td class="px-4 py-2"><code>UPPER_SNAKE_CASE</code></td>
+                            <td class="px-4 py-2"><code>MAX_RETRIES</code>، <code>DEFAULT_TIMEOUT</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الحقول الخاصة</td>
+                            <td class="px-4 py-2"><code>_leading_underscore</code></td>
+                            <td class="px-4 py-2"><code>_internal_cache</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p>
+            قواعد التسمية الجيدة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لا تختصر:</strong>
+                <code>user_count</code> أفضل من
+                <code>uc</code>.
+            </li>
+            <li>
+                <strong>استخدم أفعالًا للدوال:</strong>
+                <code>get_user</code>، <code>calculate_total</code>،
+                لا <code>user</code> أو <code>total</code>.
+            </li>
+            <li>
+                <strong>تجنب الأسماء العامة:</strong>
+                <code>data</code>، <code>info</code>،
+                <code>temp</code> لا تخبر شيئًا.
+            </li>
+            <li>
+                <strong>الاسم الطويل أفضل من التعليق:</strong>
+                إذا احتجت إلى تعليق لتوضيح متغير،
+                فأعد تسميته.
+            </li>
+        </ul>
+
+        <h2 id="type-hints">تلميحات الأنواع (Type Hints): توثيق قابل للتحقق</h2>
+
+        <p>
+            تلميحات الأنواع، المضافة في Python 3.5، أصبحت معيارًا في
+            2026. إنها لا تغير سلوك الكود في وقت التشغيل،
+            لكنها تسمح لأدوات مثل <strong>mypy</strong>
+            و<strong>pyright</strong> باكتشاف الأخطاء
+            قبل التشغيل. كما أنها تعمل كتوثيق حي.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# بدون تلميحات أنواع
+def process(items, callback):
+    return [callback(i) for i in items]
+
+# مع تلميحات الأنواع
+from collections.abc import Callable, Iterable
+
+
+def process(
+    items: Iterable[int],
+    callback: Callable[[int], str],
+) -> list[str]:
+    return [callback(i) for i in items]`}</code></pre>
+
+        <p>
+            الأنواع الأكثر استخدامًا في 2026:
+        </p>
+
+        <ul>
+            <li>
+                <strong>الأنواع الأساسية:</strong>
+                <code>int</code>، <code>str</code>،
+                <code>float</code>، <code>bool</code>.
+            </li>
+            <li>
+                <strong>الأنواع العامة:</strong>
+                <code>list[int]</code>،
+                <code>dict[str, int]</code>،
+                <code>tuple[str, ...]</code>.
+            </li>
+            <li>
+                <strong>الأنواع الاختيارية:</strong>
+                <code>int | None</code> (بدلًا من
+                <code>Optional[int]</code>).
+            </li>
+            <li>
+                <strong>الأنواع القابلة للاستدعاء:</strong>
+                <code>Callable[[int], str]</code>.
+            </li>
+            <li>
+                <strong>الأنواع العامة المخصصة:</strong>
+                <code>TypeVar</code> للدوال العامة.
+            </li>
+            <li>
+                <strong>الأنواع الحرفية:</strong>
+                <code>Literal["admin", "user"]</code>
+                للقيم المحدودة.
+            </li>
+        </ul>
+
+        <p>
+            شغّل <code>mypy</code> في CI. لا تحتاج إلى تغطية
+            100% من الكود، لكن كل دالة عامة جديدة
+            يجب أن تكون موقعة. الأنواع هي توثيق
+            لا يكذب.
+        </p>
+
+        <h2 id="error-handling">معالجة الأخطاء: لا تخفِ الاستثناءات</h2>
+
+        <p>
+            أخطر نمط في بايثون هو <code>except: pass</code>.
+            إنه يخفي كل خطأ، بما في ذلك الأخطاء الأمنية
+            والاختراقات. الكود الجيد يعالج الأخطاء
+            بوضوح، ويسجلها، ويرفعها إذا لم يكن
+            قادرًا على التعامل معها.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# سيئ: يخفي كل شيء
+try:
+    user = fetch_user(user_id)
+except:
+    pass
+
+# جيد: يعالج الاستثناء المحدد
+try:
+    user = fetch_user(user_id)
+except UserNotFoundError:
+    logger.warning("User %s not found", user_id)
+    user = None
+except DatabaseError as exc:
+    logger.exception("Database error for user %s", user_id)
+    raise`}</code></pre>
+
+        <p>
+            القواعد الأساسية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>التقط فقط ما تعرفه:</strong>
+                <code>except Exception</code> شامل
+                جدًا. التقط الاستثناءات المحددة.
+            </li>
+            <li>
+                <strong>لا تمر بصمت:</strong>
+                إذا التقطت استثناءً، فتعامل معه
+                أو سجّله أو ارفعه من جديد.
+            </li>
+            <li>
+                <strong>استخدم <code>raise ... from ...</code>:</strong>
+                للحفاظ على سلسلة الاستثناءات.
+            </li>
+            <li>
+                <strong>لا تكشف الأسرار في رسائل الخطأ:</strong>
+                <code>ValueError(f"Invalid password: &#123;password&#125;")</code>
+                خطأ أمني.
+            </li>
+        </ul>
+
+        <h2 id="input-validation">التحقق من المدخلات: الحدود الأولى للدفاع</h2>
+
+        <p>
+            كل مدخل من خارج برنامجك يجب أن يُعتبر غير موثوق. المدخلات
+            تأتي من المستخدم، ومن واجهات API، ومن الملفات،
+            ومن قواعد البيانات. التحقق منها في حدود النظام
+            (Boundary) يمنع معظم الثغرات.
+        </p>
+
+        <p>
+            في 2026، <strong>Pydantic</strong> هو المعيار الفعلي
+            للتحقق من البيانات في بايثون، خاصة في
+            تطبيقات FastAPI.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`from pydantic import BaseModel, EmailStr, Field, ValidationError
+
+
+class CreateUserRequest(BaseModel):
+    email: EmailStr
+    age: int = Field(ge=18, le=120)
+    name: str = Field(min_length=1, max_length=100)
+
+
+def create_user(payload: dict) -> None:
+    try:
+        request = CreateUserRequest(**payload)
+    except ValidationError as exc:
+        logger.info("Invalid payload: %s", exc.errors())
+        raise
+    # الآن request موثوقة
+    db.insert_user(request.email, request.age, request.name)`}</code></pre>
+
+        <p>
+            مبادئ التحقق:
+        </p>
+
+        <ul>
+            <li>
+                <strong>التحقق في الحدود:</strong>
+                عندما تدخل البيانات إلى نظامك،
+                تحقق منها. لا تفترض أن الواجهة
+                تحققت بالفعل.
+            </li>
+            <li>
+                <strong>استخدم قائمة بيضاء (Allowlist):</strong>
+                ما هو مسموح، وليس ما هو ممنوع.
+            </li>
+            <li>
+                <strong>تحقق من النوع والحجم والشكل:</strong>
+                الطول، والصيغة، والقيم المسموحة.
+            </li>
+            <li>
+                <strong>لا تعتمد على التحقق من جانب العميل:</strong>
+                المستخدم يمكنه تجاوزه.
+            </li>
+        </ul>
+
+        <h2 id="sql-injection">SQL Injection: الاستعلامات المُعاملة (Parameterized)</h2>
+
+        <p>
+            SQL Injection لا يزال أحد أخطر الثغرات في 2026. السبب
+            دائمًا واحد: دمج مدخلات المستخدم مباشرة في
+            نص الاستعلام. الحل دائمًا واحد أيضًا:
+            <strong>الاستعلامات المُعاملة</strong>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# خطأ فادح: SQL Injection
+query = f"SELECT * FROM users WHERE email = '{email}'"
+cursor.execute(query)
+
+# صحيح: Parameterized Query
+cursor.execute(
+    "SELECT * FROM users WHERE email = %s",
+    (email,),
+)
+
+# مع SQLAlchemy
+from sqlalchemy import select
+stmt = select(User).where(User.email == email)
+result = session.execute(stmt).scalar_one_or_none()
+
+# مع asyncpg
+row = await conn.fetchrow(
+    "SELECT * FROM users WHERE email = $1",
+    email,
+)`}</code></pre>
+
+        <p>
+            القواعد الذهبية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لا تدمج المدخلات في نص SQL أبدًا:</strong>
+                استخدم معاملات دائمًا.
+            </li>
+            <li>
+                <strong>استخدم ORM عندما أمكن:</strong>
+                SQLAlchemy، Django ORM، Tortoise ORM
+                تتعامل مع المعاملات تلقائيًا.
+            </li>
+            <li>
+                <strong>لا تستخدم <code>execute(f"...")</code>:</strong>
+                حتى لو كنت “متأكدًا” من المدخلات.
+            </li>
+            <li>
+                <strong>استخدم الاستعلامات المُعاملة للمعرّفات أيضًا:</strong>
+                لا تضع أسماء الجداول أو الأعمدة
+                من مدخلات المستخدم دون تحقق.
+            </li>
+        </ul>
+
+        <h2 id="secrets">إدارة الأسرار: لا تكتب كلمات المرور في الكود</h2>
+
+        <p>
+            كلمات المرور، ومفاتيح API، ورموز JWT، وشهادات TLS —
+            كلها أسرار. كتابتها في الكود تعني أنها ستُدفع
+            إلى Git، وستظهر في السجلات، وستُسرّب. في 2026،
+            هناك معيار واضح: <strong>الأسرار في متغيرات
+            البيئة أو مديري الأسرار</strong>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# خطأ: سر في الكود
+API_KEY = "sk-1234567890abcdef"
+DATABASE_URL = "postgresql://user:password@host/db"
+
+# صحيح: من البيئة
+import os
+
+API_KEY = os.environ["API_KEY"]
+DATABASE_URL = os.environ["DATABASE_URL"]
+
+# أفضل: مع التحقق
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    api_key: str
+    database_url: str
+
+    class Config:
+        env_file = ".env"
+
+
+settings = Settings()`}</code></pre>
+
+        <p>
+            مبادئ إدارة الأسرار:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لا تضع <code>.env</code> في Git:</strong>
+                أضفه إلى <code>.gitignore</code>.
+            </li>
+            <li>
+                <strong>استخدم مدير أسرار في الإنتاج:</strong>
+                AWS Secrets Manager، HashiCorp Vault،
+                أو Google Secret Manager.
+            </li>
+            <li>
+                <strong>دوّر الأسرار دوريًا:</strong>
+                حتى لو سُرّبت، تصبح غير صالحة.
+            </li>
+            <li>
+                <strong>لا تسجل الأسرار:</strong>
+                استخدم مرشحات (Filters) في
+                logger لمنع تسريبها.
+            </li>
+            <li>
+                <strong>استخدم <code>detect-secrets</code>
+                أو <code>truffleHog</code>:</strong>
+                لفحص الـcommits بحثًا عن أسرار
+                مسربة.
+            </li>
+        </ul>
+
+        <h2 id="dependencies">التبعيات: التحقق والتحديث والقفل</h2>
+
+        <p>
+            كل تبعية هي جزء من سطح الهجوم. في 2026، هجمات سلسلة
+            التوريد (Supply Chain) أصبحت شائعة. الممارسات
+            الأساسية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>اقفل الإصدارات:</strong>
+                استخدم <code>requirements.lock</code>
+                أو <code>uv.lock</code> أو
+                <code>poetry.lock</code>.
+            </li>
+            <li>
+                <strong>افحص الثغرات دوريًا:</strong>
+                <code>pip-audit</code> أو
+                <code>uv pip audit</code>.
+            </li>
+            <li>
+                <strong>حدّث التبعيات:</strong>
+                استخدم Dependabot أو Renovate
+                لفتح PRs تلقائيًا.
+            </li>
+            <li>
+                <strong>راجع التبعيات الجديدة:</strong>
+                لا تثبت حزمة لمجرد أنها
+                “مشهورة”. تحقق من صيانتها
+                ونشاطها.
+            </li>
+            <li>
+                <strong>استخدم بيئات معزولة:</strong>
+                <code>venv</code> أو
+                <code>uv venv</code> لكل مشروع.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# فحص الثغرات
+pip-audit
+
+# فحص محدث
+pip-audit --fix
+
+# على uv
+uv pip audit`}</code></pre>
+
+        <h2 id="file-handling">التعامل مع الملفات: المسارات والصلاحيات</h2>
+
+        <p>
+            التعامل مع الملفات مليء بالثغرات: Path Traversal،
+            رفع الملفات، أذونات غير صحيحة. القواعد:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لا تثق بمسار الملف من المستخدم:</strong>
+                <code>../../etc/passwd</code> يقرأ ملف
+                النظام.
+            </li>
+            <li>
+                <strong>استخدم <code>pathlib</code>:</strong>
+                و<code>resolve()</code> للتحقق من
+                المسار النهائي.
+            </li>
+            <li>
+                <strong>تحقق من المسار داخل حدود مسموحة:</strong>
+                <code>file.resolve().is_relative_to(BASE_DIR)</code>.
+            </li>
+            <li>
+                <strong>استخدم أذونات صحيحة:</strong>
+                <code>0o600</code> للملفات الحساسة،
+                <code>0o700</code> للمجلدات.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`from pathlib import Path
+
+BASE_DIR = Path("/var/app/uploads").resolve()
+
+
+def safe_open(filename: str) -> Path:
+    path = (BASE_DIR / filename).resolve()
+    if not path.is_relative_to(BASE_DIR):
+        raise ValueError("Path traversal attempt")
+    return path`}</code></pre>
+
+        <h2 id="crypto">التشفير: استخدم المكتبات القياسية</h2>
+
+        <p>
+            لا تكتب تشفيرًا بنفسك. استخدم <code>hashlib</code>
+            و<code>hmac</code> و<code>secrets</code>
+            من المكتبة القياسية، و<code>cryptography</code>
+            للعمليات المتقدمة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`import hashlib
+import hmac
+import secrets
+
+# كلمة مرور آمنة
+password_hash = hashlib.scrypt(
+    password.encode(),
+    salt=secrets.token_bytes(16),
+    n=2**14, r=8, p=1,
+)
+
+# مقارنة آمنة ضد Timing Attack
+hmac.compare_digest(a, b)
+
+# رموز عشوائية آمنة
+token = secrets.token_urlsafe(32)`}</code></pre>
+
+        <p>
+            القواعد:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لا تستخدم <code>md5</code> أو <code>sha1</code>
+                لكلمات المرور:</strong> استخدم
+                <code>bcrypt</code> أو <code>scrypt</code>
+                أو <code>argon2</code>.
+            </li>
+            <li>
+                <strong>لا تستخدم <code>random</code>
+                للأسرار:</strong> استخدم <code>secrets</code>.
+            </li>
+            <li>
+                <strong>قارن الأسرار بـ<code>hmac.compare_digest</code>:</strong>
+                لمنع Timing Attacks.
+            </li>
+        </ul>
+
+        <h2 id="logging">التسجيل: لا تسجل الأسرار</h2>
+
+        <p>
+            السجلات مصدر أساسي للتشخيص، لكنها قد تصبح مصدرًا
+            لتسريب البيانات إذا لم تُضبط. القواعد:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لا تسجل كلمات المرور أو الرموز:</strong>
+                حتى لو كان السجل “مقيدًا”.
+            </li>
+            <li>
+                <strong>لا تسجل بيانات شخصية (PII) كاملة:</strong>
+                قنّع البريد، والهاتف، ورقم البطاقة.
+            </li>
+            <li>
+                <strong>استخدم <code>logger.exception</code>
+                في <code>except</code>:</strong>
+                يسجل التتبع الكامل.
+            </li>
+            <li>
+                <strong>استخدم مستويات مناسبة:</strong>
+                <code>DEBUG</code>، <code>INFO</code>،
+                <code>WARNING</code>، <code>ERROR</code>،
+                <code>CRITICAL</code>.
+            </li>
+            <li>
+                <strong>استخدم <code>logging.Filter</code>:</strong>
+                لتنقية السجلات من الأنماط الحساسة.
+            </li>
+        </ul>
+
+        <h2 id="testing">الاختبارات: ضمان النظافة والأمان</h2>
+
+        <p>
+            الاختبارات ليست ترفًا. إنها ضمانة أن الكود يفعل ما
+            تقول إنه يفعله، وأنه لا يفعل ما لا تريده.
+            في سياق الأمان، الاختبارات تحمي من
+            الانحدار (Regression) الذي قد يفتح
+            ثغرة.
+        </p>
+
+        <ul>
+            <li>
+                <strong>اختبارات الوحدة:</strong>
+                لكل دالة منطق.
+            </li>
+            <li>
+                <strong>اختبارات التكامل:</strong>
+                للتفاعل مع قواعد البيانات و
+                APIs.
+            </li>
+            <li>
+                <strong>اختبارات الأمان:</strong>
+                مدخلات خبيثة (SQL Injection
+                محاولات، Path Traversal).
+            </li>
+            <li>
+                <strong>تغطية 80% على الأقل:</strong>
+                لكن لا تسعَ إلى 100% بشكل
+                أعمى.
+            </li>
+        </ul>
+
+        <h2 id="tools">الأدوات: ruff وmypy وbandit وpip-audit</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">الوظيفة</th>
+                            <th class="px-4 py-2 font-semibold">متى تشغلها</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>ruff</strong></td>
+                            <td class="px-4 py-2">Linter + Formatter (بديل flake8 + isort + black)</td>
+                            <td class="px-4 py-2">في كل commit، وفي CI</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>mypy</strong></td>
+                            <td class="px-4 py-2">فحص الأنواع</td>
+                            <td class="px-4 py-2">في CI</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>bandit</strong></td>
+                            <td class="px-4 py-2">فحص أمني للكود</td>
+                            <td class="px-4 py-2">في CI</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>pip-audit</strong></td>
+                            <td class="px-4 py-2">فحص ثغرات التبعيات</td>
+                            <td class="px-4 py-2">في CI، وأسبوعيًا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>pytest</strong></td>
+                            <td class="px-4 py-2">الاختبارات</td>
+                            <td class="px-4 py-2">في CI، وفي التطوير</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>detect-secrets</strong></td>
+                            <td class="px-4 py-2">كشف الأسرار المسربة</td>
+                            <td class="px-4 py-2">في pre-commit</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تثبيت الأدوات
+pip install ruff mypy bandit pip-audit pytest detect-secrets
+
+# تشغيلها
+ruff check .
+ruff format .
+mypy .
+bandit -r src/
+pip-audit
+detect-secrets scan`}</code></pre>
+
+        <h2 id="best-practices">أفضل الممارسات في كتابة كود بايثون</h2>
+
+        <ul>
+            <li>
+                <strong>اتبع PEP 8:</strong> أو استخدم
+                <code>ruff format</code> الذي يفعله
+                لك.
+            </li>
+            <li>
+                <strong>سمِّ بوضوح:</strong> الأسماء
+                الجيدة أفضل من التعليقات.
+            </li>
+            <li>
+                <strong>أضف Type Hints:</strong>
+                للدوال العامة على الأقل.
+            </li>
+            <li>
+                <strong>لا تخفِ الاستثناءات:</strong>
+                التقط ما تعرفه، وسجّل، وارفع
+                إن لزم.
+            </li>
+            <li>
+                <strong>تحقق من المدخلات في الحدود:</strong>
+                استخدم Pydantic أو تحقق صريح.
+            </li>
+            <li>
+                <strong>لا تدمج مدخلات في SQL:</strong>
+                Parameterized Queries دائمًا.
+            </li>
+            <li>
+                <strong>لا تكتب الأسرار في الكود:</strong>
+                متغيرات البيئة أو مديرو
+                الأسرار.
+            </li>
+            <li>
+                <strong>اقفل التبعيات وافحصها:</strong>
+                <code>pip-audit</code> في CI.
+            </li>
+            <li>
+                <strong>لا تسجل الأسرار:</strong>
+                استخدم مرشحات logger.
+            </li>
+            <li>
+                <strong>اكتب اختبارات:</strong> خاصة
+                لمسارات الأمان.
+            </li>
+            <li>
+                <strong>شغّل الأدوات في CI:</strong>
+                ruff + mypy + bandit + pip-audit
+                + pytest.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تتبع PEP 8 أو <code>ruff format</code>؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تستخدم Type Hints؟ ← <strong>نعم،
+                على الأقل للدوال العامة</strong>
+            </li>
+            <li>
+                هل تعالج الأخطاء بوضوح؟ ←
+                <strong>نعم، بلا <code>except: pass</code></strong>
+            </li>
+            <li>
+                هل تتحقق من المدخلات؟ ←
+                <strong>نعم، عند الحدود</strong>
+            </li>
+            <li>
+                هل تستخدم Parameterized Queries؟ ←
+                <strong>نعم، دائمًا</strong>
+            </li>
+            <li>
+                هل تحفظ الأسرار خارج الكود؟ ←
+                <strong>نعم، متغيرات بيئة أو
+                مدير أسرار</strong>
+            </li>
+            <li>
+                هل تفحص التبعيات؟ ← <strong>نعم،
+                pip-audit</strong>
+            </li>
+            <li>
+                هل تسجل دون كشف الأسرار؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تشغل bandit وmypy في CI؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تكتب اختبارات؟ ← <strong>نعم،
+                خاصة للأمان</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://peps.python.org/pep-0008/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    PEP 8 — Style Guide for Python Code
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://peps.python.org/pep-0484/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    PEP 484 — Type Hints
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.astral.sh/ruff/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Ruff — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://mypy.readthedocs.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Mypy — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://bandit.readthedocs.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Bandit — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://pypi.org/project/pip-audit/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    pip-audit — PyPI
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://owasp.org/www-project-top-ten/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OWASP Top Ten
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.pydantic.dev/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Pydantic — Official Documentation
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل الكود النظيف يعني الكود الآمن؟</h3>
+        <p>
+            ليس بالضرورة، لكنه شرط ضروري. الكود النظيف
+            يسهل المراجعة، والمراجعة تكشف الثغرات.
+            الكود الفوضوي يخفي الثغرات وسط الضوضاء.
+            الأمان يتطلب أيضًا أدوات (bandit،
+            pip-audit) وممارسات محددة (التحقق
+            من المدخلات، إدارة الأسرار).
+        </p>
+
+        <h3>هل يجب أن أستخدم Type Hints في كل مكان؟</h3>
+        <p>
+            للدوال العامة (APIs، المكتبات)، نعم.
+            للكود الداخلي البسيط، يمكنك البدء
+            بالدوال الحرجة. تدريجيًا، أضف الأنواع
+            حيث تزيد القيمة. لا تفرض 100% تغطية
+            من اليوم الأول.
+        </p>
+
+        <h3>ما أفضل أداة لفحص أمان بايثون؟</h3>
+        <p>
+            لا توجد أداة واحدة. استخدم
+            <strong>bandit</strong> لفحص الكود،
+            و<strong>pip-audit</strong> لفحص
+            التبعيات، و<strong>detect-secrets</strong>
+            لفحص الأسرار. في CI، شغّل الثلاثة
+            معًا.
+        </p>
+
+        <h3>كيف أحمي نفسي من SQL Injection؟</h3>
+        <p>
+            استخدم دائمًا <strong>Parameterized
+            Queries</strong>. لا تدمج مدخلات
+            المستخدم في نص SQL أبدًا، حتى لو
+            “بدت آمنة”. استخدم ORM مثل SQLAlchemy
+            أو Django ORM إن أمكن.
+        </p>
+
+        <h3>كيف أدير الأسرار في الإنتاج؟</h3>
+        <p>
+            استخدم مدير أسرار (AWS Secrets Manager،
+            HashiCorp Vault، Google Secret Manager).
+            لا تضع الأسرار في متغيرات البيئة
+            في الحاويات طويلة العمر دون
+            تدوير. استخدم <code>pydantic-settings</code>
+            لتحميلها بشكل آمن في التطبيق.
+        </p>
+    </PostLayout>
+</BaseLayout>
