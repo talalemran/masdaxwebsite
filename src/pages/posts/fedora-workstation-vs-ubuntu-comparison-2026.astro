@@ -1,0 +1,737 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "fedora-workstation-vs-ubuntu-comparison-2026",
+    title: "Fedora Workstation مقابل Ubuntu: أيهما تختار في 2026؟ مقارنة شاملة",
+    metaTitle: "Fedora Workstation أم Ubuntu؟ المقارنة الشاملة 2026",
+    description:
+        "مقارنة معمقة بين Fedora Workstation 44 وUbuntu 26.04 LTS في 2026: الفلسفة، دورة الإصدارات، GNOME، إدارة الحزم (DNF5 مقابل APT 3)، الأداء، الأمان (SELinux مقابل AppArmor)، دعم العتاد، ومنظومة البرامج، مع دليل قرار عملي.",
+    keywords: [
+        "Fedora Workstation vs Ubuntu",
+        "مقارنة Fedora وUbuntu",
+        "Fedora 44",
+        "Ubuntu 26.04 LTS",
+        "GNOME 50",
+        "DNF5 vs APT",
+        "SELinux vs AppArmor",
+        "أفضل توزيعة لينكس سطح مكتب 2026",
+        "Fedora Ubuntu comparison",
+        "Ubuntu LTS Fedora Workstation",
+        "توزيعات لينكس 2026",
+        "اختيار توزيعة لينكس",
+    ],
+    category: "لينكس",
+    author: "طلال عمران",
+    date: "13 ديسمبر 2026",
+    pubDate: new Date("2026-12-13"),
+    tags: ["لينكس", "فيدورا", "أوبونتو", "توزيعات", "مقارنات", "سطح المكتب"],
+    thumbnail: "/images/fedora-workstation-vs-ubuntu-comparison-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: أيهما يفوز في ماذا؟" },
+    { id: "philosophy", label: "الفلسفة: الابتكار مقابل الاستقرار" },
+    { id: "release-model", label: "دورة الإصدارات: كل ستة أشهر مقابل LTS" },
+    { id: "desktop", label: "سطح المكتب: GNOME الخالص مقابل GNOME المُخصَّص" },
+    { id: "package-management", label: "إدارة الحزم: DNF5 وFlatpak مقابل APT وSnap" },
+    { id: "performance", label: "الأداء: من الأسرع فعلاً؟" },
+    { id: "security", label: "الأمان: SELinux مقابل AppArmor" },
+    { id: "hardware", label: "دعم العتاد: من يدعم جهازك بشكل أفضل؟" },
+    { id: "software", label: "منظومة البرامج والتوافق" },
+    { id: "who-should-use", label: "من يستخدم ماذا؟ دليل القرار" },
+    { id: "best-practices", label: "أفضل الممارسات قبل الاختيار" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد السؤال “Fedora أم Ubuntu؟” سؤالًا عن توزيعتين
+            متشابهتين. إنه سؤال عن <strong>فلسفتين مختلفتين</strong>
+            لإدارة سطح مكتب لينكس. Fedora Workstation 44 تمثل
+            <strong>الابتكار</strong>: أحدث النواة، وأحدث GNOME،
+            وأحدث الأدوات، مع دورة إصدارات سريعة كل ستة أشهر.
+            Ubuntu 26.04 LTS تمثل <strong>الاستقرار طويل
+            الأمد</strong>: دعم حتى 2031، وبيئة GNOME مخصصة
+            يعرفها ملايين المستخدمين، ومنظومة برامج هائلة.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بالقول “كلاهما جيد”. إنه يفكك
+            الفروق الجوهرية: <strong>كيف تختلف فلسفتهما؟</strong>،
+            و<strong>ماذا يعني أن Fedora تستخدم DNF5 وFlatpak
+            بينما Ubuntu تستخدم APT 3 وSnap؟</strong>،
+            و<strong>أيهما أسرع فعلاً على العتاد الحقيقي؟</strong>،
+            و<strong>أيهما أكثر أمانًا؟</strong>، و<strong>من
+            يستخدم ماذا؟</strong>. سنمر على أبحاث الأداء
+            (Phoronix)، وتجارب المستخدمين (ZDNET،
+            XDA)، ووثائق الإصدارات الرسمية، حتى تخرج
+            بقرار تعرف بالضبط لماذا اتخذته.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: أيهما يفوز في ماذا؟</h2>
+
+        <p>
+            الجدول التالي يلخص الفروق الجوهرية كما تظهر في نهاية
+            2026، استنادًا إلى الإصدارات الحالية (Fedora 44
+            وUbuntu 26.04 LTS) والاختبارات المستقلة:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Fedora Workstation 44</th>
+                            <th class="px-4 py-2 font-semibold">Ubuntu 26.04 LTS</th>
+                            <th class="px-4 py-2 font-semibold">الفائز</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">حداثة البرامج</td>
+                            <td class="px-4 py-2">GNOME 50، نواة 7.1، GCC 16</td>
+                            <td class="px-4 py-2">GNOME 50، نواة 7.0، GCC 15</td>
+                            <td class="px-4 py-2">Fedora</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">طول الدعم</td>
+                            <td class="px-4 py-2">~13 شهرًا لكل إصدار</td>
+                            <td class="px-4 py-2">5 سنوات (10 مع Pro)</td>
+                            <td class="px-4 py-2">Ubuntu</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">سطح المكتب الافتراضي</td>
+                            <td class="px-4 py-2">GNOME خالص</td>
+                            <td class="px-4 py-2">GNOME مخصص (Dock، ثيم Yaru)</td>
+                            <td class="px-4 py-2">تعادل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">إدارة الحزم</td>
+                            <td class="px-4 py-2">DNF5 + Flatpak</td>
+                            <td class="px-4 py-2">APT 3 + Snap + Flatpak</td>
+                            <td class="px-4 py-2">Fedora (اتساق)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الأداء (Llama.cpp)</td>
+                            <td class="px-4 py-2">أسرع من Ubuntu 26.04</td>
+                            <td class="px-4 py-2">أبطأ من Fedora في هذا الاختبار</td>
+                            <td class="px-4 py-2">Fedora</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">استهلاك الذاكرة (خمول)</td>
+                            <td class="px-4 py-2">1.57 GiB</td>
+                            <td class="px-4 py-2">1.29 GiB</td>
+                            <td class="px-4 py-2">Ubuntu</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الأمان الافتراضي</td>
+                            <td class="px-4 py-2">SELinux (تحكم إلزامي)</td>
+                            <td class="px-4 py-2">AppArmor + sudo-rs + post-quantum</td>
+                            <td class="px-4 py-2">تعادل تقريبي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">دعم العتاد الجديد</td>
+                            <td class="px-4 py-2">أسرع (نواة أحدث)</td>
+                            <td class="px-4 py-2">جيد، لكن أبطأ في تبنّي النواة</td>
+                            <td class="px-4 py-2">Fedora</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">المجتمع والتوثيق</td>
+                            <td class="px-4 py-2">جيد، لكنه أصغر</td>
+                            <td class="px-4 py-2">ضخم، كل سؤال له إجابة</td>
+                            <td class="px-4 py-2">Ubuntu</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="philosophy">الفلسفة: الابتكار مقابل الاستقرار</h2>
+
+        <p>
+            <img
+                src="/images/articles/fedora-workstation-vs-ubuntu-comparison-2026/01.webp"
+                alt="Fedora Workstation مقابل Ubuntu"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            Fedora هي <strong>مختبر Red Hat</strong>. كل تقنية جديدة
+            تدخل عالم لينكس المؤسسي تمر عبرها أولًا: Wayland،
+            وPipeWire، وsystemd، وDNF5، وRust في النواة.
+            هذا يعني أنك تحصل على <strong>أحدث ما توصل إليه
+            المجتمع</strong>، لكنك أيضًا تتحمل مخاطر
+            التغيير المستمر. Fedora لا تخشى كسر الأشياء
+            إذا كان ذلك ضروريًا للتقدم.
+        </p>
+
+        <p>
+            Ubuntu، في المقابل، هي <strong>منتج Canonical</strong>.
+            فلسفتها: “لينكس للجميع، يعمل من اليوم الأول”.
+            لهذا تختار Ubuntu تقنيات ناضجة، وتخصصها، وتقدمها
+            في دورة LTS طويلة. لا تحصل على أحدث نواة، لكنك
+            تحصل على نظام <strong>مستقر ومتوقع</strong>
+            يعمل لسنوات دون مفاجآت.
+        </p>
+
+        <p>
+            الفرق يظهر في كل شيء: Fedora تطلق GNOME خالصًا،
+            وUbuntu تضيف Dock وثيم Yaru وSnap. Fedora
+            تستخدم Flatpak افتراضيًا، وUbuntu تدفع Snap.
+            Fedora تقبل أن يُكسر شيء في الإصدار التالي،
+            وUbuntu تعدك بأن كل شيء سيعمل كما هو
+            لخمس سنوات.
+        </p>
+
+        <h2 id="release-model">دورة الإصدارات: كل ستة أشهر مقابل LTS</h2>
+
+        <p>
+            Fedora Workstation تتبع <strong>دورة إصدارات كل ستة
+            أشهر</strong> (أبريل وأكتوبر تقريبًا). كل إصدار
+            مدعوم لمدة <strong>13 شهرًا</strong> تقريبًا،
+            مما يعني أنك بحاجة إلى الترقية مرة كل عام
+            على الأقل. الترقية عبر <code>dnf system-upgrade</code>
+            أصبحت سلسة جدًا، لكنها تظل تغييرًا كبيرًا.
+        </p>
+
+        <p>
+            Ubuntu 26.04 LTS مدعومة لمدة <strong>خمس
+            سنوات</strong> (حتى أبريل 2031)، ويمكن
+            تمديدها إلى عشر سنوات مع Ubuntu Pro
+            . هذا يعني أنك تثبتها مرة واحدة،
+            وتحصل على تحديثات أمنية دون تغييرات
+            كبيرة في النظام. للشركات التي لا
+            تريد إعادة تثبيت كل عام، هذا فرق
+            حاسم.
+        </p>
+
+        <p>
+            لكن “LTS” لا تعني “قديم”. Ubuntu 26.04 LTS
+            يأتي بـGNOME 50، ونواة 7.0، وAPT 3.1
+            (مع سجل معاملات وإمكانية تراجع).
+            إنه ليس متأخرًا كثيرًا عن Fedora،
+            لكنه يختار الاستقرار على الحافة.
+        </p>
+
+        <h2 id="desktop">سطح المكتب: GNOME الخالص مقابل GNOME المُخصَّص</h2>
+
+        <p>
+            كلاهما يستخدم GNOME 50، لكن التجربة مختلفة:
+        </p>
+
+        <p>
+            <strong>Fedora Workstation 44:</strong> GNOME
+            خالص. لا Dock إضافي، لا ثيم مخصص، لا
+            امتدادات افتراضية. هذا يعني أنك
+            تحصل على <strong>تجربة GNOME كما
+            صممها فريق GNOME</strong>، مع كل
+            التحديثات والتحسينات التي تأتي
+            من المنبع. إذا كنت تحب GNOME
+            الأصلي، فهذا هو الخيار الأنظف
+            .
+        </p>
+
+        <p>
+            <strong>Ubuntu 26.04 LTS:</strong> GNOME
+            مخصص. Dock على اليسار (يمكن
+            نقله)، ثيم Yaru، أيقونات
+            مميزة، وامتدادات مثل
+            Ubuntu Dock وAppIndicators.
+            التجربة أكثر “رأيًا”، لكنها
+            أيضًا <strong>مألوفة لملايين
+            المستخدمين</strong> الذين
+            اعتادوا على Ubuntu. إذا كنت
+            قادمًا من Windows أو macOS،
+            فقد تجد Ubuntu أسهل في
+            البداية لأنها تقدم
+            تخطيطًا أكثر تقليدية
+            .
+        </p>
+
+        <p>
+            في 2026، GNOME 50 نفسه جلب تحسينات
+            كبيرة: دعم HDR، وتحسين Fractional
+            Scaling، وتحسين أداء Wayland مع
+            بطاقات NVIDIA . Ubuntu
+            استفادت من هذه التحسينات
+            أيضًا، لكنها أضافت طبقتها
+            الخاصة.
+        </p>
+
+        <h2 id="package-management">إدارة الحزم: DNF5 وFlatpak مقابل APT وSnap</h2>
+
+        <p>
+            هذا هو أحد أكبر الفروق العملية. كلاهما يدير الحزم،
+            لكن الفلسفة مختلفة:
+        </p>
+
+        <h3>Fedora: DNF5 + Flatpak</h3>
+
+        <p>
+            Fedora 44 يستخدم <strong>DNF5</strong>، الجيل
+            الجديد من مدير الحزم الذي حل محل DNF4.
+            DNF5 أسرع، وأكثر اتساقًا، ويدعم
+            PackageKit بشكل أفضل . Fedora
+            تشجع <strong>Flatpak</strong> لتطبيقات
+            سطح المكتب، مما يعني أنك تحصل على
+            تطبيقات حديثة دون الاعتماد على
+            مستودعات التوزيعة. النتيجة:
+            <strong>نظامان واضحان</strong> —
+            حزم النظام عبر DNF، وتطبيقات
+            المستخدم عبر Flatpak. لا
+            التباس .
+        </p>
+
+        <h3>Ubuntu: APT 3 + Snap + Flatpak</h3>
+
+        <p>
+            Ubuntu تستخدم <strong>APT 3.x</strong>، الذي
+            أضاف سجل معاملات (Transaction History)
+            وإمكانية التراجع عن تغييرات الحزم.
+            لكنها تدفع بقوة نحو <strong>Snap</strong>.
+            بعض الحزم في مستودعات APT تؤدي
+            إلى تثبيت نسخة Snap تلقائيًا، مما
+            يخلق تجربة غير متسقة: بعض
+            التطبيقات Snap، وبعضها APT،
+            وبعضها Flatpak. هذا
+            <strong>التشتت</strong> هو أكبر
+            شكوى من مستخدمي Ubuntu في
+            2026 .
+        </p>
+
+        <p>
+            Fedora أكثر اتساقًا هنا. إذا كنت تريد
+            نظامًا تعرف فيه بالضبط من أين تأتي
+            كل حزمة، فFedora أنظف. إذا كنت
+            لا تمانع Snap (أو تريد Ubuntu
+            Pro)، فUbuntu مقبولة.
+        </p>
+
+        <h2 id="performance">الأداء: من الأسرع فعلاً؟</h2>
+
+        <p>
+            الأداء يعتمد على الحمل (Workload) والعتاد.
+            اختبارات Phoronix في 2026 تعطي صورة
+            مختلطة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Llama.cpp (ذكاء اصطناعي):</strong>
+                Fedora Workstation 44 كان أسرع من
+                Ubuntu 26.04 LTS في بعض الاختبارات،
+                بينما كان Ubuntu أبطأ من Windows 11
+                Pro في حالات أخرى .
+            </li>
+            <li>
+                <strong>الشبكات (32 خيطًا):</strong>
+                Fedora Workstation 45 تفوق على
+                Ubuntu 26.10 في اختبار xfr localhost
+                .
+            </li>
+            <li>
+                <strong>الحوسبة العلمية:</strong>
+                Ubuntu 26.10 كان أسرع من Fedora 45
+                في بعض التطبيقات .
+            </li>
+            <li>
+                <strong>الأداء العام:</strong> في معظم
+                التطبيقات، الفرق بين التوزيعتين
+                <strong>ليس كبيرًا</strong>. كلاهما
+                يستخدم نفس النواة تقريبًا، ونفس
+                GCC، ونفس مكتبات النظام .
+            </li>
+        </ul>
+
+        <p>
+            <strong>استهلاك الذاكرة:</strong> Ubuntu
+            أخف قليلًا. على ThinkPad T480،
+            استهلاك الخمول كان 1.29 GiB
+            لـUbuntu مقابل 1.57 GiB
+            لـFedora . هذا الفرق
+            (~280 MiB) قد يهم على
+            الأجهزة القديمة، لكنه
+            غير ملحوظ على
+            الأجهزة الحديثة.
+        </p>
+
+        <p>
+            <strong>زمن الإقلاع:</strong> أيضًا
+            متقارب. على نفس الجهاز،
+            Fedora أقلع في 35.9 ثانية
+            مقابل 39.1 ثانية لـUbuntu
+            . لكن الفرق يعتمد
+            على العتاد وإعدادات
+            النظام.
+        </p>
+
+        <h2 id="security">الأمان: SELinux مقابل AppArmor</h2>
+
+        <p>
+            كلاهما آمن، لكن النهج مختلف:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Fedora:</strong> يستخدم
+                <strong>SELinux</strong> افتراضيًا.
+                إنه تحكم إلزامي في الوصول (MAC)
+                قوي جدًا، لكنه معقد. إذا لم
+                تتعامل معه بشكل صحيح، فقد
+                يمنع تطبيقًا من العمل. لكنه
+                يوفر <strong>أمانًا أعمق</strong>
+                إذا ضبطته .
+            </li>
+            <li>
+                <strong>Ubuntu:</strong> يستخدم
+                <strong>AppArmor</strong>. أبسط
+                من SELinux، ويعتمد على مسارات
+                الملفات بدلًا من التصنيفات.
+                Ubuntu 26.04 أضاف طبقات
+                إضافية: <strong>sudo-rs</strong>
+                (بديل Rust لـsudo) و
+                <strong>rust-coreutils</strong>،
+                مما يقلل فئات كاملة من
+                أخطاء الذاكرة في الكود
+                ذي الصلاحيات . كما
+                أضاف دعمًا افتراضيًا
+                للتشفير ما بعد الكمي
+                (Post-Quantum) في
+                OpenSSH وOpenSSL .
+            </li>
+        </ul>
+
+        <p>
+            في 2026، Ubuntu قد تكون <strong>أكثر أمانًا
+            افتراضيًا</strong> بسبب هذه الإضافات
+            (sudo-rs، rust-coreutils،
+            post-quantum). لكن Fedora تمنحك
+            <strong>تحكمًا أعمق</strong> عبر
+            SELinux إذا كنت مستعدًا لتعلمه.
+            لكل منهما جمهوره.
+        </p>
+
+        <h2 id="hardware">دعم العتاد: من يدعم جهازك بشكل أفضل؟</h2>
+
+        <p>
+            Fedora تستخدم نواة أحدث (7.1 في Fedora 44 مقابل
+            7.0 في Ubuntu 26.04 LTS). هذا يعني أن
+            <strong>العتاد الجديد جدًا</strong> (بطاقات
+            الرسوميات، الشرائح اللاسلكية، أجهزة
+            اللابتوب الحديثة) غالبًا يعمل بشكل
+            أفضل على Fedora قبل Ubuntu. إذا
+            اشتريت جهازًا في 2026 بشرائح
+            Panther Lake أو Zen 6، فقد
+            تحتاج إلى Fedora للحصول على
+            أفضل دعم .
+        </p>
+
+        <p>
+            لكن Ubuntu ليست سيئة. Ubuntu 26.04 LTS
+            مع نواة 7.0 تدعم معظم العتاد
+            الحديث. وإذا كنت على عتاد
+            أقدم (ThinkPad T480، على
+            سبيل المثال)، فكلاهما
+            يعمل بشكل ممتاز.
+        </p>
+
+        <h2 id="software">منظومة البرامج والتوافق</h2>
+
+        <p>
+            Ubuntu لديها <strong>أكبر مجتمع</strong> وأكبر
+            قاعدة من البرامج التعليمية والحلول.
+            أي مشكلة تواجهها، ستجد لها إجابة
+            على منتديات Ubuntu أو Ask Ubuntu.
+            هذا مكسب لا يقدّر بثمن للمبتدئين.
+        </p>
+
+        <p>
+            Fedora ليست صغيرة، لكنها أصغر. مجتمعها
+            نشط، لكن عدد الإجابات المتاحة أقل.
+            إذا كنت من النوع الذي يحب حل
+            المشاكل بنفسه، فهذا لا يزعجك.
+            إذا كنت تريد “اسأل وستجد
+            إجابة”، فUbuntu أفضل.
+        </p>
+
+        <p>
+            من ناحية البرامج، كلاهما يدعم Flatpak،
+            وكلاهما لديه مستودعات ضخمة. Ubuntu
+            قد يكون أسهل في تثبيت برامج
+            الطرف الثالث (مثل Google Chrome،
+            VS Code) لأنها توفر ملفات
+            <code>.deb</code> رسمية. Fedora
+            تعتمد على Flatpak أو
+            COPR.
+        </p>
+
+        <h2 id="who-should-use">من يستخدم ماذا؟ دليل القرار</h2>
+
+        <ul>
+            <li>
+                <strong>اختر Fedora Workstation إذا:</strong>
+                كنت مطورًا أو مستخدمًا متقدمًا
+                يريد أحدث التقنيات، أو لديك
+                عتاد جديد جدًا، أو تفضل
+                GNOME الخالص، أو تريد
+                نظامًا نظيفًا بلا Snap،
+                أو لا تمانع الترقية كل
+                عام .
+            </li>
+            <li>
+                <strong>اختر Ubuntu 26.04 LTS إذا:</strong>
+                كنت مبتدئًا أو تريد استقرارًا
+                طويل الأمد، أو تدير خوادم
+                أو أنظمة إنتاج، أو تحتاج
+                إلى أكبر مجتمع وتوثيق،
+                أو تفضل تجربة سطح مكتب
+                مألوفة، أو تريد دعمًا
+                لمدة خمس سنوات .
+            </li>
+            <li>
+                <strong>استخدم كليهما:</strong> إذا
+                كنت محترفًا، فقد تجرب
+                Fedora على جهازك الشخصي
+                وUbuntu على الخوادم.
+                هذا شائع جدًا.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات قبل الاختيار</h2>
+
+        <ul>
+            <li>
+                <strong>جرّب Live USB أولًا:</strong>
+                لا تثبت أيًا منهما قبل أن
+                تجربهما على جهازك.
+            </li>
+            <li>
+                <strong>فكر في عمر الجهاز:</strong>
+                إذا كان جهازك جديدًا،
+                فFedora قد تدعمه بشكل
+                أفضل. إذا كان قديمًا،
+                فكلاهما سيعمل، لكن
+                Ubuntu قد تكون أخف
+                قليلًا.
+            </li>
+            <li>
+                <strong>فكر في تفضيلاتك:</strong>
+                هل تريد GNOME خالصًا
+                أم مخصصًا؟ هل تريد
+                DNF أم APT؟ هل
+                تريد Snap أم لا؟
+            </li>
+            <li>
+                <strong>فكر في الدعم:</strong>
+                إذا كنت تدير أنظمة
+                إنتاج، فUbuntu LTS
+                هي الخيار المنطقي.
+                إذا كنت على جهازك
+                الشخصي، فFedora
+                قد تكون أكثر
+                متعة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تحتاج إلى دعم طويل الأمد؟ ←
+                <strong>Ubuntu LTS</strong>
+            </li>
+            <li>
+                هل تريد أحدث النواة والبرامج؟ ←
+                <strong>Fedora</strong>
+            </li>
+            <li>
+                هل تفضل GNOME الخالص؟ ←
+                <strong>Fedora</strong>
+            </li>
+            <li>
+                هل تريد تجربة مألوفة؟ ←
+                <strong>Ubuntu</strong>
+            </li>
+            <li>
+                هل تكره Snap؟ ← <strong>Fedora</strong>
+            </li>
+            <li>
+                هل تحتاج إلى أكبر مجتمع؟ ←
+                <strong>Ubuntu</strong>
+            </li>
+            <li>
+                هل جهازك جديد جدًا؟ ←
+                <strong>Fedora</strong>
+            </li>
+            <li>
+                هل تدير خوادم إنتاج؟ ←
+                <strong>Ubuntu LTS</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://fedoraproject.org/workstation/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Fedora Workstation — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://ubuntu.com/download/desktop"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Ubuntu Desktop — Official Download
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.fedoraproject.org/en-US/fedora/latest/release-notes/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Fedora 44 — Release Notes
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://documentation.ubuntu.com/release-notes/26.04/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Ubuntu 26.04 LTS — Release Notes
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.phoronix.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Phoronix — Linux Hardware Reviews & Benchmarks
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://askubuntu.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Ask Ubuntu — Community Q&A
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://ask.fedoraproject.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Ask Fedora — Community Support
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>أيهما أفضل للمبتدئين؟</h3>
+        <p>
+            <strong>Ubuntu</strong> عمومًا أسهل للمبتدئين.
+            لديها مجتمع أكبر، وتوثيق أوفر،
+            وتجربة سطح مكتب مألوفة. Fedora
+            ليست صعبة، لكنها قد تتطلب
+            تعلمًا أكثر بقليل.
+        </p>
+
+        <h3>أيهما أكثر استقرارًا؟</h3>
+        <p>
+            Ubuntu LTS مصممة للاستقرار. Fedora
+            مستقرة أيضًا، لكنها تتغير
+            بسرعة أكبر. إذا كان “عدم
+            التغيير” أولوية، فUbuntu.
+        </p>
+
+        <h3>أيهما أفضل للألعاب؟</h3>
+        <p>
+            كلاهما جيد. Fedora 44 أضاف دعم
+            NTSYNC الذي يحسن توافق ألعاب
+            Windows . لكن Ubuntu
+            أيضًا تدعم Steam وProton
+            بشكل ممتاز. الفرق ضئيل.
+        </p>
+
+        <h3>هل يمكنني التبديل بينهما؟</h3>
+        <p>
+            نعم. كثيرون يجرّبون Fedora ثم
+            يعودون إلى Ubuntu، أو العكس.
+            لا يوجد “قرار نهائي”. جرّب
+            كليهما على Live USB قبل
+            أن تثبت.
+        </p>
+
+        <h3>أيهما أفضل للمطورين؟</h3>
+        <p>
+            Fedora غالبًا مفضلة لدى المطورين
+            لأنها تقدم أدوات أحدث (GCC 16،
+            Python 3.14، إلخ). لكن Ubuntu
+            LTS توفر بيئة مستقرة يمكن
+            الاعتماد عليها لسنوات.
+            يعتمد على نوع التطوير.
+        </p>
+    </PostLayout>
+</BaseLayout>
