@@ -1,0 +1,1032 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-open-source-ai-search-engines-2026",
+    title: "أفضل بدائل محركات البحث بالذكاء الاصطناعي مفتوحة المصدر في 2026",
+    metaTitle: "أفضل محركات البحث بالذكاء الاصطناعي مفتوحة المصدر 2026",
+    description:
+        "دليل معمق لأفضل بدائل محركات البحث بالذكاء الاصطناعي مفتوحة المصدر في 2026: Vane (Perplexica) وMorphic وSearXNG وKhoj وFarfalle وVerity وLepton وAnythingLLM وRAGFlow، مع مقارنة في الميزات والتراخيص ومتطلبات العتاد.",
+    keywords: [
+        "محركات بحث بالذكاء الاصطناعي مفتوحة المصدر",
+        "بدائل Perplexity مفتوحة المصدر",
+        "Vane AI search",
+        "Perplexica",
+        "Morphic AI search",
+        "SearXNG",
+        "Khoj",
+        "Farfalle",
+        "Verity AI search",
+        "Lepton search",
+        "AnythingLLM",
+        "RAGFlow",
+        "open source AI search engine 2026",
+        "self-hosted AI search",
+        "محرك بحث محلي",
+    ],
+    category: "ذكاء اصطناعي",
+    author: "طلال عمران",
+    date: "14 ديسمبر 2026",
+    pubDate: new Date("2026-12-14"),
+    tags: ["ذكاء اصطناعي", "محركات بحث", "مفتوح المصدر", "SearXNG", "Perplexica", "RAG"],
+    thumbnail: "/images/best-open-source-ai-search-engines-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة محركات البحث مفتوحة المصدر" },
+    { id: "why-open-source-search", label: "لماذا محرك بحث مفتوح المصدر؟" },
+    { id: "vane", label: "Vane (Perplexica): المعيار الفعلي لبديل Perplexity" },
+    { id: "morphic", label: "Morphic: البحث التوليدي بواجهة ذكية" },
+    { id: "searxng", label: "SearXNG: المحرك الذي يقف خلف الجميع" },
+    { id: "khoj", label: "Khoj: الدماغ الثاني الشخصي" },
+    { id: "farfalle", label: "Farfalle: المرونة والانفتاح" },
+    { id: "verity", label: "Verity: البحث المحلي على أجهزة AI PC" },
+    { id: "lepton", label: "Lepton: البساطة في 500 سطر" },
+    { id: "anythingllm", label: "AnythingLLM وOpen WebUI: RAG أكثر من البحث" },
+    { id: "ragflow", label: "RAGFlow: محرك RAG للمؤسسات" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "how-to-choose", label: "كيف تختار المحرك المناسب؟" },
+    { id: "best-practices", label: "أفضل الممارسات في نشر محرك بحث AI" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، أصبحت محركات البحث المدعومة بالذكاء الاصطناعي مثل
+            <strong>Perplexity</strong> و<strong>ChatGPT Search</strong>
+            الطريقة التي يبحث بها كثيرون عن المعلومات. لكن هذه الخدمات
+            تأتي بثمن: <strong>استعلاماتك تُسجَّل</strong>،
+            و<strong>النماذج تُختار نيابة عنك</strong>،
+            و<strong>الاشتراكات تتراكم</strong>. البدائل مفتوحة المصدر
+            تقلب المعادلة: <strong>أنت تتحكم في النموذج</strong>،
+            و<strong>البيانات تبقى على جهازك</strong>،
+            و<strong>البحث الحي عبر SearXNG</strong> يمنحك نتائج
+            من محركات متعددة دون تتبع.
+        </p>
+
+        <p>
+            المشهد في 2026 غني ومتنوع. <strong>Vane</strong> (المعروف
+            سابقًا بـPerplexica) هو الأشهر، مع أكثر من 20 ألف نجمة
+            على GitHub. <strong>Morphic</strong> يقدم واجهة توليدية
+            ذكية. <strong>Khoj</strong> يتحول إلى “دماغ ثانٍ”
+            شخصي. <strong>Farfalle</strong> و<strong>Verity</strong>
+            يقدمان مرونة أكبر. <strong>SearXNG</strong> هو المحرك
+            الذي تعتمد عليه معظم هذه الأدوات. و<strong>AnythingLLM</strong>
+            و<strong>RAGFlow</strong> يقدمان RAG أكثر عمقًا. هذا
+            الدليل يفكك كل خيار، ويقارن بينها، ويقدم دليل قرار
+            عمليًا.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة محركات البحث مفتوحة المصدر</h2>
+
+        <p>
+            الجدول التالي يلخص الأدوات الرئيسية، وتراخيصها، وأفضل
+            استخدام لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                            <th class="px-4 py-2 font-semibold">البحث الحي</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Vane (Perplexica)</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">SearXNG مدمج</td>
+                            <td class="px-4 py-2">بديل Perplexity كامل الميزات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Morphic</strong></td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                            <td class="px-4 py-2">SearXNG/Tavily/Brave/Exa</td>
+                            <td class="px-4 py-2">واجهة توليدية، أوضاع بحث متعددة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>SearXNG</strong></td>
+                            <td class="px-4 py-2">AGPL</td>
+                            <td class="px-4 py-2">هو المحرك</td>
+                            <td class="px-4 py-2">البنية التحتية للبحث الخاص</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Khoj</strong></td>
+                            <td class="px-4 py-2">AGPL</td>
+                            <td class="px-4 py-2">SearXNG (اختياري)</td>
+                            <td class="px-4 py-2">دماغ ثانٍ، بحث في المستندات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Farfalle</strong></td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                            <td class="px-4 py-2">SearXNG</td>
+                            <td class="px-4 py-2">نموذج محلي، مرونة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Verity</strong></td>
+                            <td class="px-4 py-2">مفتوح المصدر</td>
+                            <td class="px-4 py-2">SearXNG</td>
+                            <td class="px-4 py-2">أجهزة AI PC، CPU/GPU/NPU</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Lepton</strong></td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                            <td class="px-4 py-2">Bing/Google</td>
+                            <td class="px-4 py-2">تعلم البناء، 500 سطر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>AnythingLLM</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">ويب سكرابينج</td>
+                            <td class="px-4 py-2">RAG للمستندات، مساحات عمل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>RAGFlow</strong></td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                            <td class="px-4 py-2">RAG عميق</td>
+                            <td class="px-4 py-2">مؤسسات، تحليل مستندات معقد</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-open-source-search">لماذا محرك بحث مفتوح المصدر؟</h2>
+
+        <p>
+            محرك البحث المدعوم بالذكاء الاصطناعي يرى كل سؤال تطرحه. إذا
+            استخدمت خدمة مغلقة، فأنت تثق في الشركة التي تديرها
+            بأنها لا تخزن استعلاماتك، ولا تبني عنك ملفًا
+            شخصيًا، ولا تستخدم أسئلتك لتدريب نماذجها. محرك
+            البحث المفتوح المصدر يقدم بديلًا: <strong>الكود
+            يمكنك تدقيقه</strong>، و<strong>النماذج يمكنك
+            اختيارها</strong>، و<strong>البيانات تبقى على
+            جهازك</strong>.
+        </p>
+
+        <p>
+            هذا لا يعني أن كل الأدوات المفتوحة خاصة تلقائيًا. إذا
+            استخدمت نموذجًا سحابيًا (مثل OpenAI أو Anthropic)
+            عبر أداة مفتوحة، فإن الاستعلامات تذهب إلى
+            خوادم تلك الشركات. لكن <strong>طبقة البحث
+            نفسها</strong> (SearXNG) تبقى محلية، و<strong>سجل
+            المحادثات</strong> يبقى على جهازك. الخصوصية
+            هنا <strong>درجة</strong>، وليست ثنائية.
+        </p>
+
+        <p>
+            الميزة الثانية هي <strong>التحكم في النموذج</strong>.
+            لا تُقيَّد بنموذج واحد. يمكنك استخدام
+            <strong>Ollama</strong> لتشغيل نموذج محلي
+            (مثل Llama أو Qwen أو Gemma)، أو ربط
+            <strong>OpenAI</strong> أو <strong>Anthropic</strong>
+            أو <strong>Gemini</strong> إذا كنت تريد
+            جودة أعلى. هذا يمنحك المرونة لاختيار
+            التوازن بين الخصوصية والتكلفة
+            والجودة.
+        </p>
+
+        <h2 id="vane">Vane (Perplexica): المعيار الفعلي لبديل Perplexity</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-open-source-ai-search-engines-2026/01.webp"
+                alt="محركات البحث بالذكاء الاصطناعي مفتوحة المصدر"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            <strong>Vane</strong> هو الاسم الجديد لـ<strong>Perplexica</strong>،
+            الذي أُعيد تسميته في مارس 2026. إنه الأشهر بين
+            بدائل Perplexity مفتوحة المصدر، بأكثر من
+            <strong>20 ألف نجمة على GitHub</strong>.
+            الفكرة بسيطة: اطرح سؤالًا، وسيبحث
+            Vane في الويب عبر <strong>SearXNG</strong>
+            الخاص به، ثم يعيد ترتيب النتائج
+            ويعرض إجابة موثقة مع صور
+            ومقاطع فيديو من المصادر.
+        </p>
+
+        <p>
+            الميزة الأبرز هي <strong>البساطة في النشر</strong>.
+            Vane يأتي كـ<strong>صورة Docker واحدة</strong>
+            تضم الواجهة الأمامية (Next.js)،
+            وخادم API، وSearXNG مدمج.
+            لا تحتاج إلى إعداد
+            Postgres أو Redis أو
+            خدمات إضافية. تشغيل
+            واحد، وتبدأ البحث.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# نشر Vane محليًا عبر Docker
+docker run -d \\
+  --name vane \\
+  -p 3000:3000 \\
+  -v vane-data:/home/vane/data \\
+  itzcrazykns1337/vane:latest`}</code></pre>
+
+        <p>
+            Vane يدعم <strong>ستة أوضاع تركيز</strong>: الكل،
+            أكاديمي، يوتيوب، Reddit، مساعد الكتابة،
+            وWolfram Alpha. يمكنك أيضًا رفع
+            ملفات PDF أو DOCX والدردشة
+            معها. النماذج المدعومة
+            تشمل OpenAI وAnthropic
+            وGemini وGroq وOllama
+            وLM Studio.
+        </p>
+
+        <p>
+            <strong>الترخيص:</strong> MIT. <strong>متطلبات
+            العتاد:</strong> 4 جيجابايت RAM
+            على الأقل (بسبب Chromium
+            المدمج لتصيير الصفحات).
+            <strong>التكلفة:</strong> إذا
+            استضفته على Railway،
+            فالتكلفة حوالي 10
+            دولارات شهريًا،
+            مقابل 20 دولارًا
+            لـPerplexity Pro.
+        </p>
+
+        <h2 id="morphic">Morphic: البحث التوليدي بواجهة ذكية</h2>
+
+        <p>
+            <strong>Morphic</strong> هو محرك بحث مفتوح
+            المصدر (Apache 2.0) لا يكتفي
+            بإرجاع الروابط، بل <strong>يفهم
+            سؤالك ويولد إجابة كاملة
+            موثقة</strong>. واجهته
+            “توليدية” (Generative UI)،
+            مما يعني أن طريقة عرض
+            النتائج تتكيف مع نوع
+            السؤال.
+        </p>
+
+        <p>
+            الميزة الأبرز هي <strong>وضعا البحث</strong>:
+            <strong>Quick</strong> للإجابات
+            السريعة، و<strong>Adaptive</strong>
+            للبحث متعدد الخطوات
+            والتحقيق الأعمق. كما
+            يدعم <strong>مزودي بحث
+            متعددين</strong>: SearXNG
+            (المفضل للخصوصية)،
+            Tavily، Brave، وExa.
+        </p>
+
+        <p>
+            Morphic يدعم <strong>نماذج متعددة</strong>:
+            OpenAI، Anthropic، Google،
+            Ollama (محلي)، Vercel AI
+            Gateway، وأي مزود متوافق
+            مع OpenAI. يمكنك التبديل
+            بين النماذج من الواجهة
+            نفسها.
+        </p>
+
+        <p>
+            <strong>الترخيص:</strong> Apache 2.0.
+            <strong>النشر:</strong> Docker
+            أو Vercel. <strong>النجوم
+            على GitHub:</strong> حوالي
+            6 آلاف. <strong>أفضل
+            استخدام:</strong> إذا كنت
+            تريد بحثًا توليديًا
+            بواجهة حديثة ومرونة
+            في اختيار مزود البحث
+            والنموذج.
+        </p>
+
+        <h2 id="searxng">SearXNG: المحرك الذي يقف خلف الجميع</h2>
+
+        <p>
+            <strong>SearXNG</strong> ليس محرك بحث
+            بالذكاء الاصطناعي. إنه
+            <strong>محرك بحث وصفي (Metasearch)</strong>
+            يجمع النتائج من مئات
+            المحركات (Google، Bing،
+            DuckDuckGo، Wolfram Alpha،
+            YouTube، إلخ) دون تتبع
+            المستخدم. لكنه أصبح
+            <strong>البنية التحتية
+            الفعلية</strong> لمعظم
+            أدوات البحث بالذكاء
+            الاصطناعي المفتوحة.
+        </p>
+
+        <p>
+            Vane وMorphic وFarfalle وVerity
+            وKhoj وOpen WebUI كلها
+            تستخدم SearXNG كمصدر
+            للبحث الحي. السبب:
+            SearXNG <strong>لا يحتاج
+            إلى مفاتيح API</strong>،
+            و<strong>لا يتتبع
+            المستخدمين</strong>،
+            و<strong>يعمل محليًا</strong>.
+            يمكنك تشغيله بأمر
+            Docker واحد.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تشغيل SearXNG محليًا
+docker run -d -p 8080:8080 searxng/searxng`}</code></pre>
+
+        <p>
+            <strong>الترخيص:</strong> AGPL.
+            <strong>النجوم على GitHub:</strong>
+            أكثر من 32 ألفًا.
+            <strong>ملاحظة:</strong> إذا كنت
+            تبني أداة بحث بالذكاء
+            الاصطناعي، فSearXNG هو
+            نقطة البداية المنطقية.
+        </p>
+
+        <h2 id="khoj">Khoj: الدماغ الثاني الشخصي</h2>
+
+        <p>
+            <strong>Khoj</strong> يختلف عن البقية.
+            إنه ليس مجرد محرك بحث
+            في الويب، بل <strong>مساعد
+            شخصي وبحث في مستنداتك
+            الخاصة</strong>. يمكنك
+            ربطه بـObsidian أو
+            Emacs أو WhatsApp،
+            وسيبحث في ملاحظاتك
+            وملفاتك (PDF، Markdown،
+            Word، Notion) وفي
+            الويب معًا.
+        </p>
+
+        <p>
+            Khoj يستخدم <strong>RAG (Retrieval-Augmented
+            Generation)</strong> للإجابة
+            على أسئلتك مع الاستشهاد
+            بالمصادر. كما يدعم
+            <strong>الأتمتة</strong>:
+            يمكنك جدولة استعلامات
+            دورية وإرسال النتائج
+            إلى بريدك الإلكتروني.
+            ويدعم <strong>تنفيذ كود
+            Python</strong> لتحليل
+            البيانات.
+        </p>
+
+        <p>
+            <strong>الترخيص:</strong> AGPL.
+            <strong>النشر:</strong> Docker
+            أو pip. <strong>النماذج:</strong>
+            Ollama (محلي) أو
+            LiteLLM (سحابي).
+            <strong>أفضل استخدام:</strong>
+            إذا كنت تريد “دماغًا
+            ثانيًا” يبحث في
+            معرفتك الشخصية
+            والويب معًا.
+        </p>
+
+        <h2 id="farfalle">Farfalle: المرونة والانفتاح</h2>
+
+        <p>
+            <strong>Farfalle</strong> هو محرك
+            بحث بالذكاء الاصطناعي
+            مفتوح المصدر (Apache 2.0)
+            يركز على <strong>النماذج
+            المحلية</strong>. يعمل مع
+            <strong>Ollama</strong> و
+            <strong>LiteLLM</strong>
+            وأي نقطة نهاية متوافقة
+            مع OpenAI. يستخدم
+            SearXNG للبحث الحي.
+        </p>
+
+        <p>
+            Farfalle ليس مشهورًا
+            مثل Vane أو Morphic،
+            لكنه خيار جيد إذا
+            كنت تريد <strong>تحكمًا
+            كاملًا في النموذج</strong>
+            دون الاعتماد على
+            السحابة. يمكنك
+            تشغيله محليًا
+            بالكامل.
+        </p>
+
+        <h2 id="verity">Verity: البحث المحلي على أجهزة AI PC</h2>
+
+        <p>
+            <strong>Verity</strong> هو محرك
+            بحث بالذكاء الاصطناعي
+            مفتوح المصدر مصمم
+            خصيصًا لـ<strong>أجهزة
+            AI PC</strong>. يدعم
+            <strong>CPU وGPU وNPU</strong>،
+            ويستخدم SearXNG
+            للبحث وOllama أو
+            llama.cpp أو أي
+            خادم LLM متوافق
+            مع OpenAI للاستدلال
+            المحلي. يوفر
+            <strong>CLI وواجهة
+            ويب</strong>، ويدعم
+            Docker.
+        </p>
+
+        <p>
+            إذا كان جهازك
+            يحتوي على NPU
+            (مثل أجهزة
+            Snapdragon X
+            أو Intel Core
+            Ultra)، فقد
+            يكون Verity
+            أسرع وأكثر
+            كفاءة من
+            الأدوات
+            التي تعتمد
+            على GPU
+            فقط.
+        </p>
+
+        <h2 id="lepton">Lepton: البساطة في 500 سطر</h2>
+
+        <p>
+            <strong>Lepton</strong> (search_with_lepton)
+            هو مشروع من
+            Lepton AI
+            يهدف إلى
+            إظهار كيف
+            يمكن بناء
+            محرك بحث
+            حواري
+            بأقل من
+            <strong>500 سطر
+            من الكود</strong>.
+            إنه ليس
+            أداة
+            إنتاجية
+            كاملة،
+            لكنه
+            <strong>مرجع
+            تعليمي
+            ممتاز</strong>
+            لمن يريد
+            فهم
+            البنية
+            التحتية
+            لمحرك
+            بحث
+            بالذكاء
+            الاصطناعي.
+        </p>
+
+        <p>
+            Lepton يدعم
+            <strong>Bing</strong>
+            و<strong>Google</strong>
+            كمحركات
+            بحث،
+            ويمكنه
+            استخدام
+            نماذج
+            متعددة.
+            لكن
+            المشروع
+            <strong>أُرشف
+            (Archived)</strong>
+            في
+            ديسمبر
+            2025،
+            مما
+            يعني
+            أنه
+            لم
+            يعد
+            يتلقى
+            تحديثات.
+            استخدمه
+            للتعلم،
+            لا
+            للإنتاج.
+        </p>
+
+        <h2 id="anythingllm">AnythingLLM وOpen WebUI: RAG أكثر من البحث</h2>
+
+        <p>
+            <strong>AnythingLLM</strong> و<strong>Open WebUI</strong>
+            ليسا محركات بحث
+            بالمعنى الدقيق،
+            لكنهما يقدمان
+            <strong>قدرات
+            RAG قوية</strong>
+            تجعلهما
+            بدائل
+            عملية
+            لمن
+            يريد
+            البحث
+            في
+            مستنداته
+            الخاصة
+            مع
+            إمكانية
+            البحث
+            في
+            الويب.
+        </p>
+
+        <p>
+            <strong>AnythingLLM</strong>
+            (MIT) يدعم
+            <strong>مساحات
+            عمل متعددة</strong>،
+            ورفع
+            جميع
+            صيغ
+            المستندات،
+            و<strong>13
+            قاعدة
+            بيانات
+            متجهية</strong>.
+            إنه
+            “مساعد
+            مستندات”
+            ممتاز،
+            مع
+            بحث
+            ويب
+            اختياري.
+        </p>
+
+        <p>
+            <strong>Open WebUI</strong>
+            هو
+            واجهة
+            أمامية
+            لـOllama
+            (وأي
+            API
+            متوافق
+            مع
+            OpenAI)،
+            مع
+            دعم
+            <strong>RAG
+            مدمج</strong>،
+            و<strong>بحث
+            ويب
+            عبر
+            SearXNG</strong>،
+            و<strong>13
+            قاعدة
+            بيانات
+            متجهية</strong>.
+            إنه
+            أكثر
+            من
+            مجرد
+            محرك
+            بحث؛
+            إنه
+            “مساحة
+            عمل
+            ذكاء
+            اصطناعي”
+            كاملة.
+        </p>
+
+        <h2 id="ragflow">RAGFlow: محرك RAG للمؤسسات</h2>
+
+        <p>
+            <strong>RAGFlow</strong> هو
+            محرك
+            <strong>Retrieval-Augmented
+            Generation</strong>
+            مفتوح
+            المصدر
+            (Apache
+            2.0)
+            موجه
+            للمؤسسات.
+            يركز
+            على
+            <strong>تحليل
+            المستندات
+            المعقدة</strong>
+            (PDF
+            بجداول،
+            صور،
+            مخططات)
+            و<strong>سير
+            عمل
+            RAG
+            قابل
+            للتخصيص</strong>.
+        </p>
+
+        <p>
+            RAGFlow ليس
+            محرك
+            بحث
+            ويب
+            بالمعنى
+            التقليدي.
+            إنه
+            <strong>طبقة
+            سياق
+            للـLLMs</strong>،
+            تجعل
+            النماذج
+            تفهم
+            مستنداتك
+            بدقة.
+            إذا
+            كنت
+            تبني
+            نظام
+            بحث
+            داخلي
+            لمؤسسة،
+            فهو
+            خيار
+            قوي.
+        </p>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Vane</th>
+                            <th class="px-4 py-2 font-semibold">Morphic</th>
+                            <th class="px-4 py-2 font-semibold">Khoj</th>
+                            <th class="px-4 py-2 font-semibold">Verity</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>الترخيص</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                            <td class="px-4 py-2">AGPL</td>
+                            <td class="px-4 py-2">مفتوح</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>البحث الحي</strong></td>
+                            <td class="px-4 py-2">SearXNG مدمج</td>
+                            <td class="px-4 py-2">SearXNG/Tavily/Brave/Exa</td>
+                            <td class="px-4 py-2">SearXNG (اختياري)</td>
+                            <td class="px-4 py-2">SearXNG</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>النماذج المحلية</strong></td>
+                            <td class="px-4 py-2">Ollama, LM Studio</td>
+                            <td class="px-4 py-2">Ollama</td>
+                            <td class="px-4 py-2">Ollama, LiteLLM</td>
+                            <td class="px-4 py-2">Ollama, llama.cpp</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>رفع الملفات</strong></td>
+                            <td class="px-4 py-2">نعم (PDF/DOCX)</td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">نعم (PDF/MD/Notion)</td>
+                            <td class="px-4 py-2">لا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>أوضاع البحث</strong></td>
+                            <td class="px-4 py-2">6 أوضاع تركيز</td>
+                            <td class="px-4 py-2">Quick/Adaptive</td>
+                            <td class="px-4 py-2">بحث دلالي</td>
+                            <td class="px-4 py-2">قياسي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>سهولة النشر</strong></td>
+                            <td class="px-4 py-2">Docker واحد</td>
+                            <td class="px-4 py-2">Docker/Vercel</td>
+                            <td class="px-4 py-2">Docker/pip</td>
+                            <td class="px-4 py-2">Docker/CLI</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>النجوم على GitHub</strong></td>
+                            <td class="px-4 py-2">20k+</td>
+                            <td class="px-4 py-2">~6k</td>
+                            <td class="px-4 py-2">~20k</td>
+                            <td class="px-4 py-2">أقل</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="how-to-choose">كيف تختار المحرك المناسب؟</h2>
+
+        <ul>
+            <li>
+                <strong>تريد بديلًا كاملًا لـPerplexity:</strong>
+                <strong>Vane</strong> هو الخيار الأكثر
+                نضجًا.
+            </li>
+            <li>
+                <strong>تريد واجهة توليدية ومرونة في مزودي
+                البحث:</strong> <strong>Morphic</strong>.
+            </li>
+            <li>
+                <strong>تريد البحث في ملاحظاتك ومستنداتك
+                الخاصة:</strong> <strong>Khoj</strong>
+                أو <strong>AnythingLLM</strong>.
+            </li>
+            <li>
+                <strong>تريد تحكمًا كاملًا في النموذج
+                المحلي:</strong> <strong>Farfalle</strong>
+                أو <strong>Verity</strong>.
+            </li>
+            <li>
+                <strong>تريد البحث على جهاز AI PC
+                بمعالج NPU:</strong> <strong>Verity</strong>.
+            </li>
+            <li>
+                <strong>تريد تعلم البناء من الصفر:</strong>
+                <strong>Lepton</strong>.
+            </li>
+            <li>
+                <strong>تريد RAG عميقًا للمؤسسات:</strong>
+                <strong>RAGFlow</strong>.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في نشر محرك بحث AI</h2>
+
+        <ul>
+            <li>
+                <strong>ابدأ بـSearXNG:</strong> شغّل
+                SearXNG محليًا أولًا. إنه أساس
+                معظم الأدوات.
+            </li>
+            <li>
+                <strong>اختر النموذج حسب الخصوصية:</strong>
+                إذا كنت تريد خصوصية كاملة، فاستخدم
+                <strong>Ollama</strong> مع نموذج
+                محلي. إذا كنت تقبل بعض
+                المخاطرة، فاستخدم API سحابيًا.
+            </li>
+            <li>
+                <strong>راقب استهلاك الذاكرة:</strong>
+                أدوات مثل Vane تدمج
+                Chromium، مما يستهلك
+                4 جيجابايت RAM على الأقل.
+            </li>
+            <li>
+                <strong>لا تفترض أن “المفتوح” يعني
+                “خاص”:</strong> إذا استخدمت نموذجًا
+                سحابيًا، فاستعلاماتك تذهب إلى
+                تلك الشركة. اقرأ سياسة كل
+                مكون.
+            </li>
+            <li>
+                <strong>استخدم Docker Compose:</strong>
+                لتشغيل SearXNG والأداة والنموذج
+                المحلي معًا بشكل منظم.
+            </li>
+            <li>
+                <strong>حدّث الأدوات بانتظام:</strong>
+                المشهد يتغير بسرعة، والأدوات
+                تتلقى تحديثات مهمة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف الفرق بين محرك البحث
+                الوصفي (SearXNG) ومحرك
+                البحث التوليدي (Vane)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل اخترت الأداة حسب حاجتك
+                (ويب، مستندات، RAG)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تعرف ترخيص الأداة؟ ←
+                <strong>MIT أو Apache
+                أو AGPL</strong>
+            </li>
+            <li>
+                هل تعرف متطلبات العتاد؟ ←
+                <strong>4 جيجابايت RAM
+                على الأقل لـVane</strong>
+            </li>
+            <li>
+                هل تفهم أن “المفتوح” لا يعني
+                “خاصًا” إذا استخدمت نموذجًا
+                سحابيًا؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل تريد نشر Vane أو Morphic
+                أولًا؟ ← <strong>Vane
+                الأسهل</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://github.com/ItzCrazyKns/Perplexica"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Vane (Perplexica) — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/miurla/morphic"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Morphic — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/searxng/searxng"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    SearXNG — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/khoj-ai/khoj"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Khoj — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/rupeshs/verity"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Verity — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/leptonai/search_with_lepton"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Lepton Search — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/Mintplex-Labs/anything-llm"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    AnythingLLM — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/open-webui/open-webui"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Open WebUI — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/infiniflow/ragflow"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    RAGFlow — GitHub
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما أفضل بديل مفتوح المصدر لـPerplexity؟</h3>
+        <p>
+            <strong>Vane</strong> (Perplexica سابقًا) هو
+            الأشهر والأكثر نضجًا. يقدم تجربة
+            مشابهة لـPerplexity مع تحكم
+            كامل في النموذج والبيانات.
+        </p>
+
+        <h3>هل أحتاج إلى GPU لتشغيل محرك بحث AI؟</h3>
+        <p>
+            ليس بالضرورة. إذا استخدمت نموذجًا
+            سحابيًا (API)، فيمكنك تشغيل الأداة
+            على جهاز بسيط. إذا أردت نموذجًا
+            محليًا عبر Ollama، فقد تحتاج
+            إلى GPU أو ذاكرة كافية (8-16
+            جيجابايت RAM).
+        </p>
+
+        <h3>ما الفرق بين Vane وMorphic؟</h3>
+        <p>
+            <strong>Vane</strong> يركز على
+            تجربة “Perplexity كاملة” مع
+            SearXNG مدمج وأوضاع تركيز.
+            <strong>Morphic</strong> يقدم
+            واجهة توليدية ومرونة
+            أكبر في مزودي البحث
+            (SearXNG، Tavily، Brave،
+            Exa) والنماذج.
+        </p>
+
+        <h3>هل SearXNG آمن؟</h3>
+        <p>
+            SearXNG <strong>لا يتتبع
+            المستخدمين</strong>، ولا
+            يخزن استعلاماتك. لكنه
+            يرسل الاستعلامات إلى
+            محركات خارجية (Google،
+            Bing، إلخ) للحصول على
+            النتائج. الخصوصية هنا
+            أفضل من استخدام
+            Google مباشرة، لكنها
+            ليست مطلقة.
+        </p>
+
+        <h3>هل يمكنني استخدام هذه الأدوات دون إنترنت؟</h3>
+        <p>
+            ليس للبحث في الويب. لكن
+            <strong>Khoj</strong>
+            و<strong>AnythingLLM</strong>
+            يمكنهما البحث في
+            مستنداتك المحلية
+            دون إنترنت (إذا
+            استخدمت نموذجًا
+            محليًا).
+        </p>
+    </PostLayout>
+</BaseLayout>
