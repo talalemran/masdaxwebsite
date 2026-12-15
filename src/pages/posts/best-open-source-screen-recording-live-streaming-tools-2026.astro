@@ -1,0 +1,862 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-open-source-screen-recording-live-streaming-tools-2026",
+    title: "أفضل برامج تسجيل الشاشة والبث المباشر مفتوحة المصدر في 2026",
+    metaTitle: "أفضل برامج تسجيل الشاشة والبث المباشر مفتوحة المصدر 2026",
+    description:
+        "دليل معمق لأفضل برامج تسجيل الشاشة والبث المباشر مفتوحة المصدر في 2026: OBS Studio 33، Kooha، SimpleScreenRecorder، vokoscreenNG، GPU Screen Recorder، Owncast، Restreamer، Isocast، مع مقارنة Wayland وX11 والأداء والاستخدام.",
+    keywords: [
+        "أفضل برامج تسجيل الشاشة مفتوحة المصدر",
+        "OBS Studio 2026",
+        "Kooha",
+        "SimpleScreenRecorder",
+        "vokoscreenNG",
+        "GPU Screen Recorder",
+        "Owncast",
+        "Restreamer",
+        "Isocast",
+        "Linux screen recorder Wayland",
+        "open source live streaming 2026",
+        "تسجيل الشاشة لينكس",
+        "بث مباشر مفتوح المصدر",
+        "OBS بدائل",
+    ],
+    category: "برامج",
+    author: "طلال عمران",
+    date: "15 ديسمبر 2026",
+    pubDate: new Date("2026-12-15"),
+    tags: ["تسجيل الشاشة", "بث مباشر", "OBS Studio", "مفتوح المصدر", "لينكس", "Wayland", "Owncast"],
+    thumbnail: "/images/best-open-source-screen-recording-live-streaming-tools-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة أدوات التسجيل والبث" },
+    { id: "the-stack", label: "كيف يعمل تسجيل الشاشة والبث؟" },
+    { id: "obs-studio", label: "OBS Studio 33: المعيار الذي لا يُنافَس" },
+    { id: "kooha", label: "Kooha: البساطة الحديثة على Wayland" },
+    { id: "simplescreenrecorder", label: "SimpleScreenRecorder: الخيار التقليدي على X11" },
+    { id: "vokoscreenng", label: "vokoscreenNG: أدوات تعليمية متكاملة" },
+    { id: "gpu-screen-recorder", label: "GPU Screen Recorder: أداء عالٍ للألعاب" },
+    { id: "isocast", label: "Isocast: البديل الخفيف لـOBS" },
+    { id: "streaming-servers", label: "خوادم البث المباشر: Owncast وRestreamer" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "how-to-choose", label: "كيف تختار الأداة المناسبة؟" },
+    { id: "best-practices", label: "أفضل الممارسات في التسجيل والبث" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد تسجيل الشاشة والبث المباشر حكرًا على البرامج
+            الاحترافية المغلقة. أدوات مفتوحة المصدر مثل
+            <strong>OBS Studio</strong> و<strong>Kooha</strong>
+            و<strong>SimpleScreenRecorder</strong> و
+            <strong>Owncast</strong> و<strong>Restreamer</strong>
+            تقدم بدائل جادة، بل أصبحت في كثير من الحالات
+            <strong>المعيار الفعلي</strong> الذي يعتمد عليه
+            صنّاع المحتوى والمطورون. لكن كل أداة لها
+            فلسفة مختلفة: بعضها يريد “أن يعمل فورًا”،
+            وبعضها يريد “تحكمًا كاملًا”، وبعضها يريد
+            “بثًا مستقلاً عن المنصات”.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بقائمة أسماء. إنه يفكك الفرق بين
+            <strong>Wayland وX11</strong>، ويشرح لماذا
+            يعمل بعض المسجلات بشكل أفضل على بيئات
+            محددة، ويقارن <strong>OBS Studio 33</strong>
+            بأحدث البدائل مثل <strong>Isocast</strong>
+            و<strong>GPU Screen Recorder</strong>،
+            ويقدم خوادم البث المباشر التي تجعلك
+            مستقلاً عن YouTube وTwitch. الهدف أن
+            تختار الأداة المناسبة لمهمتك، سواء
+            كنت تسجل فيديو تعليميًا، أو تبث
+            لعبة، أو تدير بثًا مباشرًا
+            لمجتمعك.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة أدوات التسجيل والبث</h2>
+
+        <p>
+            الجدول التالي يلخص الأدوات الرئيسية التي يغطيها الدليل،
+            مع الفئة التي تنتمي إليها والاستخدام الأمثل لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">الفئة</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>OBS Studio 33</strong></td>
+                            <td class="px-4 py-2">تسجيل + بث متكامل</td>
+                            <td class="px-4 py-2">البث الاحترافي، المشاهد المتعددة، التسجيل</td>
+                            <td class="px-4 py-2">GPL-2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Kooha</strong></td>
+                            <td class="px-4 py-2">تسجيل بسيط (Wayland)</td>
+                            <td class="px-4 py-2">مقاطع سريعة، فيديوهات تعليمية قصيرة</td>
+                            <td class="px-4 py-2">GPL-3.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>SimpleScreenRecorder</strong></td>
+                            <td class="px-4 py-2">تسجيل تقليدي (X11)</td>
+                            <td class="px-4 py-2">تسجيل محلي على X11، تحكم في الصوت</td>
+                            <td class="px-4 py-2">GPL-3.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>vokoscreenNG</strong></td>
+                            <td class="px-4 py-2">تسجيل تعليمي</td>
+                            <td class="px-4 py-2">دروس، عروض تقديمية، كاميرا ويب</td>
+                            <td class="px-4 py-2">GPL-3.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>GPU Screen Recorder</strong></td>
+                            <td class="px-4 py-2">تسجيل ألعاب</td>
+                            <td class="px-4 py-2">ألعاب، تسجيل عتادي، أداء عالٍ</td>
+                            <td class="px-4 py-2">GPL-3.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Isocast</strong></td>
+                            <td class="px-4 py-2">بديل خفيف لـOBS</td>
+                            <td class="px-4 py-2">macOS/Linux، استهلاك أقل للموارد</td>
+                            <td class="px-4 py-2">MIT / Apache 2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Owncast</strong></td>
+                            <td class="px-4 py-2">خادم بث مباشر</td>
+                            <td class="px-4 py-2">بث مستقل، مجتمع، بث بدون منصات</td>
+                            <td class="px-4 py-2">MIT</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Restreamer</strong></td>
+                            <td class="px-4 py-2">خادم إعادة بث</td>
+                            <td class="px-4 py-2">بث متعدد المنصات، RTMP/SRT</td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="the-stack">كيف يعمل تسجيل الشاشة والبث؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-open-source-screen-recording-live-streaming-tools-2026/01.webp"
+                alt="أفضل برامج تسجيل الشاشة والبث المباشر مفتوحة المصدر"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            تسجيل الشاشة والبث المباشر ليسا نفس العملية. التسجيل يلتقط
+            الفيديو ويحفظه محليًا. البث المباشر يلتقط الفيديو
+            ويرمزه ويرسله عبر الشبكة إلى خادم يوزعه على
+            المشاهدين. كلاهما يتطلب <strong>التقاط</strong>
+            الصورة، <strong>الترميز</strong>، و<strong>الكتابة
+            أو النقل</strong>.
+        </p>
+
+        <p>
+            على Linux، هناك طبقة إضافية: <strong>خادم العرض</strong>.
+            على <strong>X11</strong>، يمكن لأي تطبيق قراءة
+            الشاشة مباشرة. على <strong>Wayland</strong>،
+            يجب أن يطلب التطبيق الإذن عبر <strong>بوابة سطح
+            المكتب (XDG Desktop Portal)</strong>، الذي
+            يستخدم <strong>PipeWire</strong> لتسليم
+            الإطارات. هذا يعني أن بعض المسجلات
+            القديمة التي تعتمد على X11 فقط
+            لا تعمل على Wayland، وبعض
+            المسجلات الحديثة تعمل على
+            Wayland فقط .
+        </p>
+
+        <h2 id="obs-studio">OBS Studio 33: المعيار الذي لا يُنافَس</h2>
+
+        <p>
+            OBS Studio هو <strong>المعيار الفعلي</strong> لتسجيل
+            الشاشة والبث المباشر على Linux (وWindows
+            وmacOS). لا يوجد بديل مفتوح المصدر يجمع
+            بين <strong>المشاهد (Scenes)</strong>،
+            و<strong>المصادر (Sources)</strong>،
+            و<strong>الانتقالات</strong>،
+            و<strong>مازج الصوت</strong>،
+            و<strong>واجهة الإضافات</strong>،
+            و<strong>دعم البث إلى منصات متعددة</strong>
+            بنفس العمق.
+        </p>
+
+        <p>
+            في 2026، وصل OBS إلى الإصدار <strong>33.0.3</strong>
+            (نوفمبر 2026). أهم التغييرات في 33.x:
+        </p>
+
+        <ul>
+            <li>
+                <strong>تحديث CEF (Chromium Embedded
+                Framework):</strong> من 127 إلى 150،
+                مما يحسّن أداء مصادر المتصفح
+                والـdocks .
+            </li>
+            <li>
+                <strong>NVENC على Arm64:</strong> أصبح
+                الترميز العتادي من NVIDIA متاحًا
+                على أجهزة Arm64 .
+            </li>
+            <li>
+                <strong>دعم أحدث NVIDIA Broadcast
+                SDKs:</strong> لمؤثرات الصوت والفيديو
+                .
+            </li>
+            <li>
+                <strong>نظام إضافات مُعاد تصميمه:</strong>
+                مدير إضافات (Plugin Manager) جديد
+                مع تحسينات في التثبيت والتحديث .
+            </li>
+            <li>
+                <strong>دعم ديناميكي لمعدل البت:</strong>
+                في الفيديو متعدد المسارات .
+            </li>
+            <li>
+                <strong>تحسينات في Wayland:</strong>
+                دعم PipeWire capture منذ OBS 27،
+                لكن الإصدارات الحديثة حسّنت
+                الاستقرار والأداء .
+            </li>
+        </ul>
+
+        <p>
+            OBS ليس “خفيفًا”. هو يستهلك موارد أكثر من البدائل
+            البسيطة، لكنه يقدم <strong>تحكمًا لا يضاهى</strong>.
+            إذا كنت تبث لعبة، أو تسجل فيديو تعليميًا
+            بمصادر متعددة (شاشة، كاميرا، ميكروفون،
+            نافذة متصفح)، فهو الخيار الأول بلا
+            منافس .
+        </p>
+
+        <h2 id="kooha">Kooha: البساطة الحديثة على Wayland</h2>
+
+        <p>
+            Kooha هو مسجل شاشة بسيط وحديث، مبني خصيصًا
+            لـ<strong>GNOME وWayland</strong>. لا يحتوي
+            على مشاهد أو مصادر متعددة أو بث مباشر.
+            إنه يفعل شيئًا واحدًا: <strong>يسجل الشاشة
+            أو نافذة أو منطقة</strong>، مع الصوت
+            (الميكروفون وصوت النظام)، ويحفظ
+            الفيديو. واجهته نظيفة، وإعداده شبه
+            صفري .
+        </p>
+
+        <p>
+            ميزته أنه <strong>يعمل على Wayland</strong> عبر
+            بوابة سطح المكتب وPipeWire، مما يجعله
+            مناسبًا للتوزيعات الحديثة التي تعتمد
+            على Wayland افتراضيًا (Fedora،
+            Ubuntu 26.04، GNOME 50). إذا كنت
+            تريد “تسجيل مقطع سريع” دون تعقيد
+            OBS، فهو الخيار الأول .
+        </p>
+
+        <p>
+            القيود: لا بث مباشر، لا مشاهد، لا
+            مصادر متعددة، ولا كاميرا ويب
+            كطبقة منفصلة. إنه “مسجل
+            مقاطع”، وليس “استوديو بث” .
+        </p>
+
+        <h2 id="simplescreenrecorder">SimpleScreenRecorder: الخيار التقليدي على X11</h2>
+
+        <p>
+            SimpleScreenRecorder هو مسجل شاشة تقليدي،
+            صُمم في عصر X11. لا يزال يعمل بشكل
+            ممتاز على X11، ويوفر <strong>تحكمًا
+            دقيقًا في الصوت</strong> (ميكروفون
+            وصوت النظام)، وخيارات ترميز
+            متعددة (FFmpeg)، وتحديد
+            المنطقة المراد تسجيلها.
+        </p>
+
+        <p>
+            لكنه <strong>ليس حلًا شاملًا لـWayland</strong>.
+            على Wayland، قد لا يعمل أو يعمل
+            بشكل محدود، لأن Wayland يمنع
+            التطبيقات من قراءة الشاشة
+            مباشرة دون بوابة. إذا كنت
+            على X11 (أو تستخدم
+            XWayland)، فهو خيار
+            موثوق . آخر
+            إصدار له كان 0.4.4 (آخر
+            commit في أغسطس 2026)،
+            مما يعني أنه لا يزال
+            يتلقى تحديثات .
+        </p>
+
+        <h2 id="vokoscreenng">vokoscreenNG: أدوات تعليمية متكاملة</h2>
+
+        <p>
+            vokoscreenNG هو مسجل شاشة موجه
+            <strong>للدروس والعروض التقديمية</strong>.
+            يدعم <strong>كاميرا الويب</strong>
+            كطبقة، و<strong>ميكروفون</strong>،
+            و<strong>صوت النظام</strong>،
+            و<strong>عدة مصادر صوتية</strong>.
+            واجهته تشبه OBS بشكل مبسط،
+            لكنه أخف وأسهل في الإعداد
+            .
+        </p>
+
+        <p>
+            يعمل على X11 وWayland (عبر
+            PipeWire/GStreamer والبوابة)،
+            لكن دعم Wayland يعتمد على
+            البيئة . إذا كنت
+            تسجل دروسًا برمجية أو
+            شروحات، وتريد كاميرا
+            ويب وصوتًا واضحًا دون
+            تعقيد OBS، فهو خيار
+            جيد.
+        </p>
+
+        <h2 id="gpu-screen-recorder">GPU Screen Recorder: أداء عالٍ للألعاب</h2>
+
+        <p>
+            GPU Screen Recorder هو مسجل شاشة
+            متخصص في <strong>الألعاب</strong>.
+            يستخدم <strong>الترميز العتادي</strong>
+            (NVENC، VAAPI، AMF) لتحقيق
+            <strong>أداء عالٍ واستهلاك منخفض
+            للمعالج</strong>. يدعم
+            <strong>Wayland وX11</strong>،
+            ويعمل على بطاقات
+            NVIDIA وAMD وIntel.
+        </p>
+
+        <p>
+            ميزته أنه <strong>لا يستهلك CPU</strong>
+            تقريبًا، لأن الترميز يتم على
+            GPU. إذا كنت تسجل لعبًا
+            وتريد أقصى عدد إطارات
+            دون تأثير على الأداء،
+            فهو الخيار الأول .
+        </p>
+
+        <p>
+            القيود: ليس أداة بث مباشر (يمكنه
+            التسجيل فقط)، وليس له واجهة
+            رسومية غنية مثل OBS. إنه
+            “مسجل ألعاب”، وليس
+            “استوديو”.
+        </p>
+
+        <h2 id="isocast">Isocast: البديل الخفيف لـOBS</h2>
+
+        <p>
+            Isocast هو مشروع جديد (2026) يهدف إلى
+            تقديم <strong>بديل خفيف لـOBS</strong>.
+            مكتوب بلغة Rust، ويعمل على macOS
+            (Apple Silicon) وLinux (Ubuntu 24.04
+            وDebian 12). الفكرة: <strong>نفس
+            مفهوم OBS</strong> (مشاهد، مصادر،
+            انتقالات، مازج صوت)، لكن
+            <strong>باستهلاك أقل للموارد</strong>.
+        </p>
+
+        <p>
+            في اختبارات المشروع، استخدم Isocast
+            <strong>25-29% من نواة معالج
+            واحدة</strong> حيث استخدم OBS
+            <strong>58-71%</strong>، و
+            <strong>88-356 MiB من الذاكرة</strong>
+            حيث استخدم OBS <strong>619-1344
+            MiB</strong> .
+        </p>
+
+        <p>
+            ميزته الإضافية: <strong>تسجيل ISO</strong>
+            (كل مصدر يُحفظ كملف منفصل بجودة
+            كاملة، على نفس الساعة)، مما
+            يسهل التحرير لاحقًا. كما
+            أنه <strong>يستورد مجموعات
+            مشاهد OBS</strong> ويتوافق
+            مع أدوات obs-websocket .
+        </p>
+
+        <p>
+            لكنه <strong>جديد</strong>، ومجتمعه
+            أصغر، ودعم Linux قد لا
+            يغطي كل التوزيعات. إنه
+            خيار مثير للاهتمام لمن
+            يريد OBS أخف، لكنه ليس
+            بديلًا ناضجًا بعد .
+        </p>
+
+        <h2 id="streaming-servers">خوادم البث المباشر: Owncast وRestreamer</h2>
+
+        <p>
+            إذا كنت تريد <strong>بثًا مباشرًا مستقلًا</strong>
+            (بدون الاعتماد على YouTube أو Twitch)، فهناك
+            خادمان مفتوحا المصدر:
+        </p>
+
+        <h3>Owncast: بث مباشر بمجتمع</h3>
+
+        <p>
+            Owncast هو <strong>خادم بث مباشر
+            مستضاف ذاتيًا</strong>، مفتوح
+            المصدر (MIT). تستقبل بثًا
+            عبر RTMP من OBS أو أي
+            برنامج بث، وتقدمه
+            لمشاهديك عبر
+            صفحة ويب مع
+            دردشة مدمجة .
+        </p>
+
+        <p>
+            في 2026، وصل Owncast إلى الإصدار
+            <strong>0.3.0</strong> (سبتمبر
+            2026)، الذي أضاف:
+        </p>
+
+        <ul>
+            <li>
+                <strong>البث المميز (Featured
+                Streams):</strong> يمكن
+                للخادم أن يعرض بثوث
+                خوادم Owncast أخرى،
+                مما يخلق “دليلًا
+                مصغرًا” للمجتمعات .
+            </li>
+            <li>
+                <strong>نظام إضافات (Plugins):</strong>
+                يمكنك تثبيت إضافات
+                للدردشة، والتوثيق،
+                والثيمات، والتدفق .
+            </li>
+            <li>
+                <strong>دعم ActivityPub:</strong>
+                للتواصل مع Fediverse
+                .
+            </li>
+        </ul>
+
+        <p>
+            Owncast مثالي لـ<strong>مجتمعات
+            صغيرة</strong> تريد بثًا
+            خاصًا بها، أو لصناع
+            محتوى يريدون التحكم
+            الكامل في بياناتهم
+            وتجربة المشاهدين.
+        </p>
+
+        <h3>Restreamer: إعادة البث إلى منصات متعددة</h3>
+
+        <p>
+            Restreamer من datarhei هو
+            <strong>خادم إعادة بث (Restreaming
+            Server)</strong>. يستقبل
+            بثًا من OBS (أو أي مصدر
+            RTMP/SRT)، ويعيد
+            بثه إلى <strong>YouTube
+            وTwitch وFacebook
+            وVimeo</strong> في
+            نفس الوقت .
+        </p>
+
+        <p>
+            إنه حل مثالي إذا كنت تريد
+            <strong>بثًا متعدد المنصات</strong>
+            دون الاعتماد على خدمة
+            سحابية مثل Restream.io.
+            يدعم <strong>RTMP وSRT
+            وHLS</strong>، ويعمل
+            في <strong>Docker</strong>،
+            ويدعم <strong>Raspberry
+            Pi وNVIDIA CUDA وIntel
+            VAAPI</strong> .
+        </p>
+
+        <p>
+            Restreamer ليس منصة بث
+            للمشاهدين (مثل Owncast)،
+            بل <strong>موزع بث</strong>.
+            إنه مكمل لـOBS، وليس
+            بديلًا عنه.
+        </p>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">Wayland</th>
+                            <th class="px-4 py-2 font-semibold">X11</th>
+                            <th class="px-4 py-2 font-semibold">بث مباشر</th>
+                            <th class="px-4 py-2 font-semibold">كاميرا ويب</th>
+                            <th class="px-4 py-2 font-semibold">أفضل لـ</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>OBS Studio</strong></td>
+                            <td class="px-4 py-2">نعم (PipeWire)</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">البث الاحترافي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Kooha</strong></td>
+                            <td class="px-4 py-2">نعم (أساسي)</td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">مقاطع سريعة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>SimpleScreenRecorder</strong></td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">تسجيل X11</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>vokoscreenNG</strong></td>
+                            <td class="px-4 py-2">جزئي</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">دروس</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>GPU Screen Recorder</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">ألعاب</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Isocast</strong></td>
+                            <td class="px-4 py-2">نعم (حديث)</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">OBS أخف</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Owncast</strong></td>
+                            <td class="px-4 py-2">خادم</td>
+                            <td class="px-4 py-2">خادم</td>
+                            <td class="px-4 py-2">نعم (استقبال)</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">بث مستقل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Restreamer</strong></td>
+                            <td class="px-4 py-2">خادم</td>
+                            <td class="px-4 py-2">خادم</td>
+                            <td class="px-4 py-2">نعم (إعادة)</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">تعدد المنصات</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="how-to-choose">كيف تختار الأداة المناسبة؟</h2>
+
+        <ul>
+            <li>
+                <strong>تريد بثًا احترافيًا أو
+                مشاهد متعددة:</strong> OBS Studio.
+            </li>
+            <li>
+                <strong>تريد تسجيل مقطع سريع
+                على Wayland:</strong> Kooha.
+            </li>
+            <li>
+                <strong>تريد تسجيلًا محليًا
+                على X11:</strong> SimpleScreenRecorder.
+            </li>
+            <li>
+                <strong>تسجل دروسًا مع كاميرا
+                ويب:</strong> vokoscreenNG.
+            </li>
+            <li>
+                <strong>تسجل ألعابًا وتريد
+                أداءً عاليًا:</strong> GPU Screen
+                Recorder.
+            </li>
+            <li>
+                <strong>تريد OBS أخف:</strong>
+                Isocast (تجريبي).
+            </li>
+            <li>
+                <strong>تريد بثًا مستقلًا
+                بمجتمع:</strong> Owncast.
+            </li>
+            <li>
+                <strong>تريد بثًا متعدد
+                المنصات:</strong> Restreamer.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في التسجيل والبث</h2>
+
+        <ul>
+            <li>
+                <strong>اختبر على جهازك أولًا:</strong>
+                لا تعتمد على إعداد لم تجربه.
+            </li>
+            <li>
+                <strong>استخدم الترميز العتادي:</strong>
+                NVENC أو VAAPI أو AMF لتقليل
+                استهلاك المعالج.
+            </li>
+            <li>
+                <strong>على Wayland، تأكد من
+                البوابة:</strong> بعض المسجلات
+                تحتاج إلى إذن من بوابة
+                سطح المكتب.
+            </li>
+            <li>
+                <strong>للألعاب، استخدم GPU
+                Screen Recorder:</strong> أقل
+                تأثير على الأداء.
+            </li>
+            <li>
+                <strong>للبث المستقل، استخدم
+                Owncast:</strong> تحكم كامل
+                في البيانات.
+            </li>
+            <li>
+                <strong>للبث المتعدد، استخدم
+                Restreamer:</strong> بديل
+                مستضاف ذاتيًا لـRestream.io.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف الفرق بين Wayland
+                وX11؟ ← <strong>نعم،
+                يؤثر على اختيار
+                المسجل</strong>
+            </li>
+            <li>
+                هل تحتاج إلى بث مباشر
+                أم تسجيل فقط؟ ←
+                <strong>OBS للبث، Kooha/SSR
+                للتسجيل</strong>
+            </li>
+            <li>
+                هل جهازك على Wayland؟ ←
+                <strong>اختر Kooha أو
+                OBS أو GPU Screen
+                Recorder</strong>
+            </li>
+            <li>
+                هل تريد التحكم في
+                بياناتك؟ ← <strong>Owncast
+                أو Restreamer</strong>
+            </li>
+            <li>
+                هل تسجل ألعابًا؟ ←
+                <strong>GPU Screen
+                Recorder</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://obsproject.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OBS Studio — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/SeaDve/Kooha"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Kooha — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.maartenbaert.be/simplescreenrecorder/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    SimpleScreenRecorder — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://linuxecke.volkoh.de/vokoscreen/vokoscreen.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    vokoscreenNG — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/dec05eba/gpu-screen-recorder"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    GPU Screen Recorder — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/anomalyco/isocast"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Isocast — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://owncast.online/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Owncast — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/datarhei/restreamer"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Restreamer — GitHub
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما أفضل برنامج لتسجيل الشاشة على لينكس؟</h3>
+        <p>
+            يعتمد على استخدامك. <strong>OBS Studio</strong>
+            هو الأكثر شمولًا للبث والتسجيل.
+            <strong>Kooha</strong> أفضل
+            للمقاطع السريعة على
+            Wayland. <strong>SimpleScreenRecorder</strong>
+            أفضل على X11.
+        </p>
+
+        <h3>هل OBS يعمل على Wayland؟</h3>
+        <p>
+            نعم، OBS يدعم Wayland عبر PipeWire
+            منذ الإصدار 27. الإصدارات
+            الحديثة (33.x) حسّنت
+            الاستقرار والأداء.
+        </p>
+
+        <h3>ما الفرق بين Owncast وRestreamer؟</h3>
+        <p>
+            <strong>Owncast</strong> خادم
+            بث مباشر للمشاهدين (مثل
+            منصة بث مصغرة).
+            <strong>Restreamer</strong>
+            خادم إعادة بث يوزع
+            بثك إلى منصات
+            متعددة.
+        </p>
+
+        <h3>هل GPU Screen Recorder بديل جيد لـOBS؟</h3>
+        <p>
+            للألعاب، نعم. إنه أخف
+            وأسرع. لكنه ليس أداة
+            بث مباشر، ولا يحتوي
+            على مشاهد أو مصادر
+            متعددة.
+        </p>
+
+        <h3>هل Isocast جاهز للاستخدام اليومي؟</h3>
+        <p>
+            <strong>Isocast</strong> جديد
+            (2026) ومجتمعه صغير.
+            إنه مثير للاهتمام
+            كبديل خفيف لـOBS،
+            لكنه ليس ناضجًا
+            مثل OBS بعد.
+        </p>
+    </PostLayout>
+</BaseLayout>
