@@ -1,0 +1,854 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "share-files-android-pc-without-cable-cloud-2026",
+    title: "مشاركة الملفات بين أندرويد والحاسوب دون كابل أو سحابة: دليل شامل 2026",
+    metaTitle: "نقل الملفات بين أندرويد والحاسوب بدون كابل 2026",
+    description:
+        "دليل معمق لمشاركة الملفات بين أندرويد والحاسوب عبر الشبكة المحلية دون كابل أو سحابة في 2026: LocalSend، KDE Connect، Warpinator، Syncthing، Copyparty، وبدائل Quick Share، مع مقارنة وأمان واستكشاف أخطاء.",
+    keywords: [
+        "مشاركة الملفات بين أندرويد والحاسوب",
+        "نقل ملفات بدون كابل",
+        "LocalSend",
+        "KDE Connect",
+        "Warpinator",
+        "Syncthing",
+        "Copyparty",
+        "WebDAV Android",
+        "Quick Share open source",
+        "rquickshare",
+        "file transfer Android PC no cloud",
+        "LAN file sharing 2026",
+        "بدون سحابة",
+        "بدون كابل",
+    ],
+    category: "أندرويد",
+    author: "طلال عمران",
+    date: "17 ديسمبر 2026",
+    pubDate: new Date("2026-12-17"),
+    tags: ["أندرويد", "لينكس", "مشاركة ملفات", "شبكات محلية", "مفتوح المصدر", "خصوصية"],
+    thumbnail: "/images/share-files-android-pc-without-cable-cloud-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة طرق النقل دون كابل أو سحابة" },
+    { id: "the-problem", label: "لماذا نتخلى عن الكابل والسحابة؟" },
+    { id: "localsend", label: "LocalSend: المعيار الجديد للنقل المحلي" },
+    { id: "kde-connect", label: "KDE Connect: أكثر من مجرد نقل ملفات" },
+    { id: "warpinator", label: "Warpinator: بساطة Linux Mint" },
+    { id: "syncthing", label: "Syncthing: المزامنة المستمرة دون سحابة" },
+    { id: "copyparty", label: "Copyparty: حوّل هاتفك إلى خادم ملفات" },
+    { id: "quick-share", label: "بدائل Quick Share مفتوحة المصدر" },
+    { id: "cli-tools", label: "أدوات سطر الأوامر: croc وHostDrop" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "security", label: "الأمان: كيف تحمي النقل على الشبكة المحلية؟" },
+    { id: "troubleshooting", label: "استكشاف الأخطاء: لماذا لا تظهر الأجهزة؟" },
+    { id: "how-to-choose", label: "كيف تختار الطريقة المناسبة؟" },
+    { id: "best-practices", label: "أفضل الممارسات" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد نقل ملف من الهاتف إلى الحاسوب يستدعي البحث عن
+            كابل USB. الشبكة المحلية (Wi-Fi) أسرع من USB 2.0 في كثير
+            من الحالات، ولا تحتاج إلى رفع الملفات إلى Google Drive أو
+            iCloud ثم تنزيلها. الأدوات مفتوحة المصدر التي تعمل عبر
+            الشبكة المحلية أصبحت ناضجة، وسريعة، وآمنة، ولا تترك
+            بياناتك تغادر منزلك.
+        </p>
+
+        <p>
+            لكن المشهد ليس أداة واحدة. <strong>LocalSend</strong>
+            يقدم تجربة “AirDrop للجميع”، و<strong>KDE Connect</strong>
+            يدمج الهاتف في سطح المكتب، و<strong>Warpinator</strong>
+            يبسط النقل على Linux Mint، و<strong>Syncthing</strong>
+            يزامن المجلدات باستمرار دون سحابة، و<strong>Copyparty</strong>
+            يحوّل هاتفك إلى خادم ملفات صغير. هذا الدليل يفكك كل
+            خيار، ويشرح الفرق بين النقل لمرة واحدة والمزامنة
+            المستمرة، ويقدم دليل قرار عمليًا، مع أفضل الممارسات
+            الأمنية واستكشاف الأخطاء.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة طرق النقل دون كابل أو سحابة</h2>
+
+        <p>
+            الجدول التالي يلخص الأدوات الرئيسية، ونمط عملها، والاستخدام
+            الأمثل لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الأداة</th>
+                            <th class="px-4 py-2 font-semibold">النمط</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>LocalSend</strong></td>
+                            <td class="px-4 py-2">نقل لمرة واحدة (P2P)</td>
+                            <td class="px-4 py-2">ملفات كبيرة، صور، فيديو، نصوص</td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>KDE Connect</strong></td>
+                            <td class="px-4 py-2">تكامل مستمر + نقل</td>
+                            <td class="px-4 py-2">إشعارات، حافظة، تحكم، ملفات</td>
+                            <td class="px-4 py-2">GPL</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Warpinator</strong></td>
+                            <td class="px-4 py-2">نقل لمرة واحدة</td>
+                            <td class="px-4 py-2">بساطة، Linux Mint، مجلدات</td>
+                            <td class="px-4 py-2">GPL-3.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Syncthing</strong></td>
+                            <td class="px-4 py-2">مزامنة مستمرة</td>
+                            <td class="px-4 py-2">مجلدات مشتركة، نسخ احتياطي محلي</td>
+                            <td class="px-4 py-2">MPL 2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Copyparty</strong></td>
+                            <td class="px-4 py-2">خادم ملفات (WebDAV/FTP)</td>
+                            <td class="px-4 py-2">هاتف كـNAS، متصفح، SMB</td>
+                            <td class="px-4 py-2">MIT</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>rquickshare</strong></td>
+                            <td class="px-4 py-2">Quick Share على لينكس</td>
+                            <td class="px-4 py-2">مستخدمو Quick Share، نقل سريع</td>
+                            <td class="px-4 py-2">Apache 2.0</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>croc</strong></td>
+                            <td class="px-4 py-2">سطر أوامر (P2P/Relay)</td>
+                            <td class="px-4 py-2">متقدمون، سكربتات، عبر الإنترنت</td>
+                            <td class="px-4 py-2">MIT</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>HostDrop</strong></td>
+                            <td class="px-4 py-2">خادم ويب محلي (Python)</td>
+                            <td class="px-4 py-2">بدون تطبيق عميل، متصفح فقط</td>
+                            <td class="px-4 py-2">مفتوح المصدر</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="the-problem">لماذا نتخلى عن الكابل والسحابة؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/share-files-android-pc-without-cable-cloud-2026/01.webp"
+                alt="مشاركة الملفات بين أندرويد والحاسوب دون كابل أو سحابة"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            الكابل ليس سيئًا، لكنه غير عملي. إذا كان الهاتف في غرفة أخرى،
+            أو كنت تريد إرسال ملف من الهاتف إلى حاسوب صديق على نفس
+            الشبكة، فالكابل يصبح عقبة. السحابة ليست سيئة أيضًا،
+            لكنها تفرض حدودًا: مساحة مجانية محدودة، وسرعة رفع
+            تعتمد على مزود الإنترنت، وبياناتك تمر عبر خوادم
+            شركة قد لا تثق بها. وفي 2026، أصبحت خدمات
+            السحابة أغلى وأكثر تقييدًا.
+        </p>
+
+        <p>
+            الشبكة المحلية تحل المشكلتين معًا. النقل يتم مباشرة بين
+            الجهازين، بسرعة الشبكة (غالبًا 20-100 ميجابايت في
+            الثانية على Wi-Fi 5/6)، دون رفع إلى الإنترنت. لا
+            حدود حجم، لا حساب، لا تتبع. الأدوات مفتوحة
+            المصدر تجعل هذا ممكنًا دون الحاجة إلى إعداد
+            خادم معقد.
+        </p>
+
+        <p>
+            الفرق الأساسي بين الأدوات هو <strong>النمط</strong>:
+            بعضها ينقل ملفًا لمرة واحدة (LocalSend، Warpinator)،
+            وبعضها يزامن مجلدًا باستمرار (Syncthing)، وبعضها
+            يدمج الهاتف في سطح المكتب (KDE Connect)، وبعضها
+            يحوّل الهاتف إلى خادم ملفات يمكن الوصول إليه من
+            أي جهاز (Copyparty).
+        </p>
+
+        <h2 id="localsend">LocalSend: المعيار الجديد للنقل المحلي</h2>
+
+        <p>
+            LocalSend هو <strong>الخيار الأول لمعظم الناس</strong>.
+            إنه مفتوح المصدر (Apache 2.0)، ويعمل على Windows
+            وmacOS وLinux وAndroid وiOS. لا يحتاج إلى حساب
+            ولا اتصال بالإنترنت ولا خادم خارجي. يكتشف
+            الأجهزة على نفس شبكة Wi-Fi، وينقل الملفات
+            مباشرة عبر HTTPS مشفر .
+        </p>
+
+        <p>
+            الميزة الأهم: <strong>لا حدود لحجم الملف</strong>.
+            يمكنك إرسال فيديو بحجم 10 جيجابايت بسرعة الشبكة
+            الكاملة. الواجهة بسيطة: اختر الملف، اختر
+            الجهاز، أرسل. الطرف الآخر يتلقى إشعارًا
+            ويقبل أو يرفض. الإعداد صفري تقريبًا .
+        </p>
+
+        <p>
+            LocalSend تجاوز <strong>5 ملايين تحميل</strong> و70
+            ألف نجمة على GitHub، مما يجعله أنجح أداة نقل
+            محلية مفتوحة المصدر . إذا كنت تريد “AirDrop
+            لأندرويد وويندوز ولينكس”، فهذا هو.
+        </p>
+
+        <h2 id="kde-connect">KDE Connect: أكثر من مجرد نقل ملفات</h2>
+
+        <p>
+            KDE Connect ليس مجرد أداة نقل. إنه <strong>جسر بين
+            الهاتف وسطح المكتب</strong>. يمكنه:
+        </p>
+
+        <ul>
+            <li>
+                <strong>إرسال الملفات</strong> في الاتجاهين،
+                مع إشعار قبول على الطرف الآخر .
+            </li>
+            <li>
+                <strong>مشاركة الحافظة (Clipboard)</strong>:
+                انسخ نصًا على الهاتف، والصقه على الحاسوب،
+                والعكس.
+            </li>
+            <li>
+                <strong>استعراض ملفات الهاتف</strong> من
+                مدير الملفات على الحاسوب عبر SFTP
+                (يظهر الهاتف كموقع شبكي).
+            </li>
+            <li>
+                <strong>استقبال إشعارات الهاتف</strong> على
+                سطح المكتب، والرد على الرسائل.
+            </li>
+            <li>
+                <strong>استخدام الهاتف كجهاز تحكم</strong>
+                (فأرة، لوحة مفاتيح، مشغل وسائط).
+            </li>
+        </ul>
+
+        <p>
+            يعمل على جميع بيئات سطح المكتب (ليس KDE فقط)،
+            وعلى Android عبر Google Play أو F-Droid. الاتصال
+            مشفر بـTLS من الطرف إلى الطرف . إذا كنت
+            تريد أكثر من نقل الملفات، فهو الخيار الأغنى.
+        </p>
+
+        <h2 id="warpinator">Warpinator: بساطة Linux Mint</h2>
+
+        <p>
+            Warpinator هو أداة النقل الرسمية في Linux Mint.
+            هناك نسخة غير رسمية لأندرويد متوافقة مع نفس
+            البروتوكول . الميزة: <strong>البساطة
+            المطلقة</strong>. تفتح التطبيق على الجهازين،
+            يكتشفان بعضهما تلقائيًا، ترسل الملف،
+            ويقبله الطرف الآخر. لا إعدادات، لا
+            حسابات، لا إقران .
+        </p>
+
+        <p>
+            يعمل على Wi-Fi أو نقطة اتصال (Hotspot) دون
+            إنترنت. يمكنه نقل مجلدات كاملة، وتشغيل
+            نقلات متعددة بالتوازي، وتحديد من يمكنه
+            الاتصال عبر “رمز المجموعة” (Group Code) .
+            إذا كنت على Linux Mint أو تريد أداة
+            “تعمل فورًا”، فهو خيار ممتاز.
+        </p>
+
+        <h2 id="syncthing">Syncthing: المزامنة المستمرة دون سحابة</h2>
+
+        <p>
+            Syncthing ليس أداة “نقل لمرة واحدة”. إنه
+            <strong>محرك مزامنة مستمر</strong>. تختار
+            مجلدًا على الهاتف ومجلدًا على الحاسوب،
+            وSyncthing يزامنهما تلقائيًا: أي ملف
+            جديد أو معدل أو محذوف على أحد
+            الطرفين ينتقل إلى الآخر .
+        </p>
+
+        <p>
+            المزامنة تتم <strong>ندًا لند (P2P)</strong>
+            عبر الشبكة المحلية أو الإنترنت، دون خادم
+            مركزي. البيانات مشفرة، ولا تمر عبر
+            سحابة. هذا يجعله مثاليًا لـ:
+        </p>
+
+        <ul>
+            <li>
+                <strong>مجلد الكاميرا:</strong> نقل
+                الصور تلقائيًا إلى الحاسوب.
+            </li>
+            <li>
+                <strong>مجلد المستندات:</strong> مزامنة
+                ملفات العمل بين الهاتف والحاسوب.
+            </li>
+            <li>
+                <strong>النسخ الاحتياطي المحلي:</strong>
+                نسخة من ملفات الهاتف على الحاسوب
+                دون سحابة .
+            </li>
+        </ul>
+
+        <p>
+            ملاحظة: تطبيق Syncthing الرسمي على Google Play
+            توقف عن التحديث في 2024، لكن هناك
+            نسخًا محدثة (مثل Syncthing-Fork) على
+            F-Droid. إذا كنت تريد المزامنة
+            المستمرة، فهذا هو الخيار .
+        </p>
+
+        <h2 id="copyparty">Copyparty: حوّل هاتفك إلى خادم ملفات</h2>
+
+        <p>
+            Copyparty هو <strong>خادم ملفات محمول</strong>
+            مكتوب بلغة Python، يعمل كملف واحد دون
+            اعتماديات إجبارية. يمكن تشغيله على
+            الحاسوب أو على الهاتف عبر Termux،
+            ويقدم الملفات عبر:
+        </p>
+
+        <ul>
+            <li>
+                <strong>المتصفح (HTTP/HTTPS):</strong>
+                واجهة ويب للتصفح والرفع
+                والتنزيل .
+            </li>
+            <li>
+                <strong>WebDAV:</strong> يمكن تركيبه
+                كقرص شبكي على Windows أو Linux
+                أو macOS.
+            </li>
+            <li>
+                <strong>SFTP وFTP:</strong> لعملاء
+                نقل الملفات التقليديين.
+            </li>
+            <li>
+                <strong>SMB/CIFS:</strong> يظهر
+                كوحدة شبكة على Windows .
+            </li>
+        </ul>
+
+        <p>
+            الميزة الكبيرة: <strong>الاستئناف بعد
+            انقطاع الاتصال</strong> (Resumable
+            Transfers). إذا انقطع Wi-Fi في منتصف
+            ملف كبير، يمكنك المتابعة من حيث
+            توقفت. كما يدعم الرفع المتسارع
+            والبحث والصور المصغرة .
+        </p>
+
+        <p>
+            Copyparty مثالي إذا كنت تريد <strong>هاتفك
+            كخادم NAS صغير</strong>، أو تريد
+            مشاركة مجلد مع أجهزة متعددة
+            عبر بروتوكولات مختلفة. الإعداد
+            أسهل مما يبدو: ملف Python واحد
+            وأمر تشغيل .
+        </p>
+
+        <h2 id="quick-share">بدائل Quick Share مفتوحة المصدر</h2>
+
+        <p>
+            Quick Share (سابقًا Nearby Share) هو حل جوجل
+            للنقل السريع بين أندرويد وWindows
+            وChromebook. لكنه ليس مفتوح المصدر
+            بالكامل، ولا يعمل على Linux. هناك
+            بدائل مفتوحة المصدر تحاكي
+            البروتوكول:
+        </p>
+
+        <ul>
+            <li>
+                <strong>rquickshare:</strong> تنفيذ
+                بلغة Rust لبروتوكول Nearby
+                Share/Quick Share، يعمل على
+                Linux وmacOS. يكتشف أجهزة
+                أندرويد ويتصل بها دون
+                تطبيق على الهاتف .
+            </li>
+            <li>
+                <strong>NearShare:</strong> عميل
+                مستقل لبروتوكول Quick Share
+                على Linux وAndroid وWindows
+                وmacOS، مع تشفير UKEY2
+                واكتشاف mDNS .
+            </li>
+        </ul>
+
+        <p>
+            هذه الأدوات مفيدة إذا كان لديك أجهزة أندرويد
+            تستخدم Quick Share بالفعل، وتريد
+            التواصل معها من Linux دون
+            تثبيت تطبيق إضافي على
+            الهاتف. لكنها أقل
+            نضجًا من LocalSend .
+        </p>
+
+        <h2 id="cli-tools">أدوات سطر الأوامر: croc وHostDrop</h2>
+
+        <p>
+            إذا كنت من محبي الطرفية، فهناك أدوات قوية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>croc:</strong> أداة سطر أوامر
+                لنقل الملفات بين أي جهازين.
+                تستخدم اتصالًا ندًا لند مع
+                خادم تنسيق (Relay) عند
+                الحاجة، وتشفيرًا من الطرف
+                إلى الطرف (PAKE). تدعم
+                استئناف النقل، وتعمل عبر
+                الإنترنت دون فتح منافذ .
+            </li>
+            <li>
+                <strong>HostDrop:</strong> خادم
+                ملفات محلي مكتوب بلغة Python.
+                تشغّله على الحاسوب، وتفتح
+                المتصفح على الهاتف، وترفع
+                أو تنزل الملفات. لا يحتاج
+                إلى تطبيق على الهاتف .
+            </li>
+        </ul>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">LocalSend</th>
+                            <th class="px-4 py-2 font-semibold">KDE Connect</th>
+                            <th class="px-4 py-2 font-semibold">Warpinator</th>
+                            <th class="px-4 py-2 font-semibold">Syncthing</th>
+                            <th class="px-4 py-2 font-semibold">Copyparty</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>النمط</strong></td>
+                            <td class="px-4 py-2">نقل لمرة واحدة</td>
+                            <td class="px-4 py-2">تكامل + نقل</td>
+                            <td class="px-4 py-2">نقل لمرة واحدة</td>
+                            <td class="px-4 py-2">مزامنة مستمرة</td>
+                            <td class="px-4 py-2">خادم ملفات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>يحتاج تطبيق على الهاتف؟</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا (متصفح أو عميل)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>يعمل عبر الإنترنت؟</strong></td>
+                            <td class="px-4 py-2">لا (شبكة محلية)</td>
+                            <td class="px-4 py-2">لا (شبكة محلية)</td>
+                            <td class="px-4 py-2">لا (شبكة محلية)</td>
+                            <td class="px-4 py-2">نعم (اختياري)</td>
+                            <td class="px-4 py-2">حسب الإعداد</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التشفير</strong></td>
+                            <td class="px-4 py-2">HTTPS</td>
+                            <td class="px-4 py-2">TLS</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">TLS</td>
+                            <td class="px-4 py-2">HTTPS/SSH</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>حد حجم الملف</strong></td>
+                            <td class="px-4 py-2">لا حد</td>
+                            <td class="px-4 py-2">لا حد</td>
+                            <td class="px-4 py-2">لا حد</td>
+                            <td class="px-4 py-2">لا حد</td>
+                            <td class="px-4 py-2">لا حد</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>سهولة الإعداد</strong></td>
+                            <td class="px-4 py-2">عالية</td>
+                            <td class="px-4 py-2">متوسطة</td>
+                            <td class="px-4 py-2">عالية</td>
+                            <td class="px-4 py-2">متوسطة</td>
+                            <td class="px-4 py-2">متوسطة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="security">الأمان: كيف تحمي النقل على الشبكة المحلية؟</h2>
+
+        <p>
+            معظم هذه الأدوات تشفر النقل (HTTPS أو TLS)، لكن
+            الأمان لا يتوقف على التشفير. القواعد:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لا تستخدم شبكات Wi-Fi عامة:</strong>
+                شبكة المقهى قد تسمح لأجهزة أخرى
+                باكتشاف جهازك. استخدم شبكة
+                منزلية موثوقة أو نقطة اتصال
+                خاصة.
+            </li>
+            <li>
+                <strong>اقبل الأجهزة المعروفة فقط:</strong>
+                LocalSend وWarpinator وKDE
+                Connect تعرض اسم الجهاز
+                المرسل. لا تقبل من جهاز
+                لا تعرفه.
+            </li>
+            <li>
+                <strong>فعّل رمز المجموعة (Group Code)
+                في Warpinator:</strong> يمنع
+                الأجهزة غير المصرح بها
+                من الاتصال .
+            </li>
+            <li>
+                <strong>لا تفتح المنافذ على
+                الراوتر:</strong> هذه الأدوات
+                تعمل على الشبكة المحلية
+                فقط. لا تحتاج إلى Port
+                Forwarding.
+            </li>
+            <li>
+                <strong>حدّث الأدوات:</strong> ثغرات
+                في بروتوكولات الاكتشاف أو
+                النقل قد تُستغل. التحديثات
+                مهمة.
+            </li>
+        </ul>
+
+        <h2 id="troubleshooting">استكشاف الأخطاء: لماذا لا تظهر الأجهزة؟</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المشكلة</th>
+                            <th class="px-4 py-2 font-semibold">السبب المرجح</th>
+                            <th class="px-4 py-2 font-semibold">الحل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">الأجهزة لا ترى بعضها</td>
+                            <td class="px-4 py-2">شبكات مختلفة أو عزل العملاء (AP Isolation)</td>
+                            <td class="px-4 py-2">تأكد من نفس Wi-Fi، وعطّل AP Isolation في الراوتر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الاتصال يفشل رغم الظهور</td>
+                            <td class="px-4 py-2">جدار ناري يحجب المنفذ</td>
+                            <td class="px-4 py-2">افتح المنفذ (عادة 53317 لـLocalSend) أو اسمح للتطبيق</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">Warpinator لا يتصل على أندرويد</td>
+                            <td class="px-4 py-2">مشكلة اكتشاف (Discovery)</td>
+                            <td class="px-4 py-2">جرّب الاتصال اليدوي بعنوان IP، أو أعد تشغيل التطبيق</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">Syncthing يزامن ببطء</td>
+                            <td class="px-4 py-2">Relay بدل الاتصال المباشر</td>
+                            <td class="px-4 py-2">افتح المنافذ 22000/TCP وUDP، أو استخدم عنوانًا محليًا</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="how-to-choose">كيف تختار الطريقة المناسبة؟</h2>
+
+        <ul>
+            <li>
+                <strong>تريد نقل ملف لمرة واحدة بسهولة:</strong>
+                LocalSend.
+            </li>
+            <li>
+                <strong>تريد تكاملًا كاملًا بين الهاتف
+                والحاسوب:</strong> KDE Connect.
+            </li>
+            <li>
+                <strong>تريد أداة بسيطة على Linux
+                Mint:</strong> Warpinator.
+            </li>
+            <li>
+                <strong>تريد مزامنة مجلد باستمرار:</strong>
+                Syncthing.
+            </li>
+            <li>
+                <strong>تريد هاتفك كخادم ملفات:</strong>
+                Copyparty.
+            </li>
+            <li>
+                <strong>تريد استخدام Quick Share من
+                Linux:</strong> rquickshare.
+            </li>
+            <li>
+                <strong>تريد أداة سطر أوامر:</strong>
+                croc أو HostDrop.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات</h2>
+
+        <ul>
+            <li>
+                <strong>استخدم شبكة Wi-Fi 5GHz أو
+                Ethernet:</strong> سرعة أعلى
+                واستقرار أفضل.
+            </li>
+            <li>
+                <strong>لا تستخدم شبكات عامة
+                للنقل الحساس:</strong> استخدم
+                شبكة منزلية أو نقطة اتصال
+                خاصة.
+            </li>
+            <li>
+                <strong>اقبل الأجهزة المعروفة
+                فقط:</strong> ولا تفعّل
+                “القبول التلقائي” إلا
+                لأجهزة تثق بها.
+            </li>
+            <li>
+                <strong>راقب التخزين:</strong> نقل
+                الملفات الكبيرة يحتاج مساحة
+                كافية على الطرف المستقبل.
+            </li>
+            <li>
+                <strong>استخدم Syncthing للنسخ
+                الاحتياطي المحلي:</strong>
+                وليس للسحابة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل الجهازان على نفس الشبكة
+                المحلية؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل التطبيق مثبت على
+                الطرفين؟ ← <strong>نعم،
+                أو المتصفح يكفي</strong>
+            </li>
+            <li>
+                هل الجدار الناري يسمح
+                بالاتصال؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل تقبل الأجهزة
+                المعروفة فقط؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تحتاج إلى نقل لمرة
+                واحدة أم مزامنة؟ ←
+                <strong>LocalSend مقابل
+                Syncthing</strong>
+            </li>
+            <li>
+                هل الشبكة موثوقة؟ ←
+                <strong>لا تستخدم Wi-Fi
+                عام</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://localsend.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    LocalSend — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://kdeconnect.kde.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    KDE Connect — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/linuxmint/warpinator"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Warpinator — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://syncthing.net/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Syncthing — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://copyparty.eu/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Copyparty — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/Martichou/rquickshare"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    rquickshare — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/schollz/croc"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    croc — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://pypi.org/project/hostdrop/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    HostDrop — PyPI
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما أفضل أداة لنقل الملفات بين أندرويد
+        والحاسوب دون كابل؟</h3>
+        <p>
+            <strong>LocalSend</strong> هو الخيار
+            الأفضل لمعظم الناس: سهل، سريع،
+            مفتوح المصدر، ويعمل على كل
+            المنصات دون حساب أو
+            إنترنت.
+        </p>
+
+        <h3>هل أحتاج إلى إنترنت للنقل عبر
+        الشبكة المحلية؟</h3>
+        <p>
+            لا. الأدوات مثل LocalSend
+            وWarpinator وKDE Connect تعمل
+            على الشبكة المحلية فقط. حتى
+            إذا انقطع الإنترنت، يبقى
+            الراوتر يربط الأجهزة
+            ويمكن النقل .
+        </p>
+
+        <h3>هل KDE Connect يعمل على GNOME؟</h3>
+        <p>
+            نعم، KDE Connect يعمل على
+            جميع بيئات سطح المكتب.
+            على GNOME، يمكنك استخدام
+            إضافة <strong>GSConnect</strong>
+            لتجربة أفضل .
+        </p>
+
+        <h3>هل Syncthing يحتاج إلى خادم؟</h3>
+        <p>
+            لا. Syncthing يعمل ندًا لند
+            (P2P) دون خادم مركزي.
+            الأجهزة تتصل ببعضها
+            مباشرة عبر الشبكة المحلية
+            أو الإنترنت .
+        </p>
+
+        <h3>كيف أشارك ملفات كبيرة دون
+        كابل؟</h3>
+        <p>
+            استخدم <strong>LocalSend</strong>
+            أو <strong>Copyparty</strong>.
+            كلاهما يدعم ملفات بحجم
+            جيجابايتات دون حدود،
+            وبسرعة الشبكة المحلية.
+            LocalSend أسهل للمستخدم
+            العادي، وCopyparty أفضل
+            إذا كنت تريد خادمًا
+            دائمًا .
+        </p>
+    </PostLayout>
+</BaseLayout>
