@@ -1,0 +1,860 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "x11-to-wayland-transition-linux-2026",
+    title: "الانتقال من X11 إلى Wayland في 2026: نهاية عصر وبداية آخر",
+    metaTitle: "X11 إلى Wayland 2026: دليل الانتقال الكامل",
+    description:
+        "دليل معمق للانتقال من X11 إلى Wayland في 2026: GNOME 50 وPlasma 6.8 ينهيان جلسات X11، XWayland، تحسينات NVIDIA، المشاكل المتبقية (الوصولية، تسجيل الشاشة، البعد عن النافذة)، وإطار قرار للمستخدمين والمطورين.",
+    keywords: [
+        "X11 to Wayland 2026",
+        "Wayland transition",
+        "GNOME 50 Wayland only",
+        "KDE Plasma 6.8 X11 removed",
+        "XWayland compatibility",
+        "Wayland remaining issues",
+        "Wayland NVIDIA explicit sync",
+        "Wayland accessibility",
+        "Wayland screen sharing PipeWire",
+        "الانتقال إلى Wayland",
+        "X11 نهاية",
+        "Wayland 2026",
+    ],
+    category: "لينكس",
+    author: "طلال عمران",
+    date: "18 ديسمبر 2026",
+    pubDate: new Date("2026-12-18"),
+    tags: ["لينكس", "Wayland", "X11", "GNOME", "KDE", "سطح المكتب"],
+    thumbnail: "/images/x11-to-wayland-transition-linux-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: أين نحن في نهاية 2026؟" },
+    { id: "the-end-of-x11", label: "نهاية عصر X11: GNOME 50 وPlasma 6.8" },
+    { id: "what-is-xwayland", label: "XWayland: الجسر الذي يبقي التطبيقات القديمة حية" },
+    { id: "why-now", label: "لماذا الآن؟ الأسباب التي حسمت القرار" },
+    { id: "nvidia", label: "NVIDIA: العقبة الأخيرة التي سقطت" },
+    { id: "remaining-issues", label: "المشاكل المتبقية: ما لم يُحل بعد" },
+    { id: "accessibility", label: "الوصولية: التقدم والفجوة" },
+    { id: "screen-sharing", label: "تسجيل الشاشة والبث: PipeWire والبوابات" },
+    { id: "window-management", label: "إدارة النوافذ: المواضع، التقسيم، والتركيز" },
+    { id: "developer-guide", label: "دليل المطورين: كيف تنتقل تطبيقاتك؟" },
+    { id: "who-should-wait", label: "من يجب أن ينتظر؟ حالات X11 الضرورية" },
+    { id: "best-practices", label: "أفضل الممارسات في الانتقال" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في مارس 2026، أطلق GNOME 50 وأزال backend X11 من Mutter
+            نهائيًا. في أكتوبر 2026، أطلق KDE Plasma 6.8 وأوقف
+            جلسة X11 بعد “42 عامًا من الخدمة” . لم يعد
+            السؤال “هل ننتقل إلى Wayland؟” بل أصبح:
+            <strong>ماذا يعني هذا لمن لا يزال على X11؟</strong>
+            وما هي المشاكل التي لم تُحل بعد؟ وهل يجب على
+            المستخدمين والمطورين الانتقال الآن، أم الانتظار؟
+        </p>
+
+        <p>
+            هذا الدليل لا يحتفل بانتصار Wayland ولا يندب X11. إنه يفكك
+            المشهد كما هو في نهاية 2026: <strong>ما الذي تغير
+            فعلاً؟</strong>، و<strong>ما الذي يعمل الآن بشكل
+            أفضل؟</strong>، و<strong>ما الذي لا يزال
+            مكسورًا؟</strong>، و<strong>كيف تنتقل دون
+            أن تفقد سير عملك؟</strong>. سنمر على
+            XWayland، وتحسينات NVIDIA، ومشاكل
+            الوصولية، وتسجيل الشاشة، وإدارة
+            النوافذ، ودليل المطورين، ومن يجب
+            أن ينتظر.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: أين نحن في نهاية 2026؟</h2>
+
+        <p>
+            الجدول التالي يلخص حالة الانتقال حسب بيئة سطح المكتب
+            والمكوّن:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المكوّن</th>
+                            <th class="px-4 py-2 font-semibold">الحالة في نهاية 2026</th>
+                            <th class="px-4 py-2 font-semibold">ملاحظة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>GNOME 50</strong></td>
+                            <td class="px-4 py-2">Wayland فقط (X11 أُزيل)</td>
+                            <td class="px-4 py-2">XWayland يعمل للتطبيقات القديمة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>KDE Plasma 6.8</strong></td>
+                            <td class="px-4 py-2">Wayland فقط (جلسة X11 أُزيلت)</td>
+                            <td class="px-4 py-2">6.7 آخر إصدار بجلسة X11</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Xfce</strong></td>
+                            <td class="px-4 py-2">لا يزال يدعم X11، ويطور xfwl4</td>
+                            <td class="px-4 py-2">ليس بديلاً دائمًا لـX11</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Xorg</strong></td>
+                            <td class="px-4 py-2">لا يزال يعمل، لكنه متجمد</td>
+                            <td class="px-4 py-2">إصلاحات أخطاء فقط، لا ميزات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>XWayland</strong></td>
+                            <td class="px-4 py-2">يعمل ويستمر</td>
+                            <td class="px-4 py-2">ليس حلاً كاملاً لكل التطبيقات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>NVIDIA</strong></td>
+                            <td class="px-4 py-2">دعم جيد مع 555+ و620.x</td>
+                            <td class="px-4 py-2">بعض المشاكل لا تزال موجودة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Wayland</strong></td>
+                            <td class="px-4 py-2">أغلبية مستخدمي Plasma 6.6 (95%)</td>
+                            <td class="px-4 py-2">نسبة التبني العامة ~50-70%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="the-end-of-x11">نهاية عصر X11: GNOME 50 وPlasma 6.8</h2>
+
+        <p>
+            <img
+                src="/images/articles/x11-to-wayland-transition-linux-2026/01.webp"
+                alt="الانتقال من X11 إلى Wayland"
+                width="1200"
+                height="682"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            قرار GNOME وKDE لم يكن مفاجئًا. KDE أعلن في 2025 أن
+            Plasma 6.7 سيكون آخر إصدار يدعم جلسة X11، ثم
+            جاء 6.8 (أكتوبر 2026) وأزالها فعليًا .
+            GNOME 50 (مارس 2026) أزال backend X11 من
+            Mutter، مما جعل Wayland هو الخيار الوحيد
+            لجلسة GNOME .
+        </p>
+
+        <p>
+            السبب ليس “إجبار المستخدمين”، بل أن <strong>تطوير
+            X11 توقف فعليًا</strong>. كما يقول أحد
+            مطوري KDE: “لا يوجد طلب كبير على تطويره،
+            من يفضلون X11 لا يريدون تغييره، ومن
+            يريدون التغيير يعملون مع Wayland” .
+            الإحصاءات تدعم ذلك: <strong>95% من
+            مستخدمي Plasma 6.6 يستخدمون Wayland</strong>،
+            ولا يكاد أحد يختبر Plasma على X11
+            بعد الآن .
+        </p>
+
+        <p>
+            لكن، هذا لا يعني أن X11 “مات”. <strong>Xorg نفسه لا
+            يزال يعمل</strong>، ولا يزال يتلقى إصلاحات
+            أخطاء. كما أن بعض بيئات سطح المكتب (مثل
+            Xfce) لا تزال تدعم X11، وإن كانت تستثمر
+            في Wayland أيضًا . الفرق أن
+            <strong>المطورين الكبار</strong> (GNOME
+            وKDE) توقفوا عن دعم جلسة X11، وهذا
+            يعني أن المستخدمين الذين يحتاجون
+            إليها سيبقون على إصدارات أقدم أو
+            على توزيعات لا تزال تدعمها .
+        </p>
+
+        <h2 id="what-is-xwayland">XWayland: الجسر الذي يبقي التطبيقات القديمة حية</h2>
+
+        <p>
+            أهم شيء يجب أن تفهمه: <strong>إزالة جلسة X11 لا تعني
+            أن تطبيقات X11 لن تعمل</strong>. XWayland هو
+            خادم X11 يعمل داخل جلسة Wayland، ويسمح
+            للتطبيقات القديمة بالعمل دون إعادة
+            كتابة. GNOME وKDE يدعمانه .
+        </p>
+
+        <p>
+            لكن XWayland ليس “سحرًا”. إنه <strong>طبقة توافق</strong>،
+            وليس X11 كاملًا. بعض الميزات التي تعتمد
+            على تفاعل التطبيقات مع بعضها (مثل
+            المراقبة العامة للوحة المفاتيح، أو
+            تغيير حجم النوافذ من الخارج، أو
+            بعض أدوات الأتمتة) قد لا تعمل
+            بشكل كامل تحت XWayland .
+            لهذا، التطبيقات التي تحتاج إلى
+            تكامل عميق مع X11 قد تظل
+            مشكلة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# التحقق من أن التطبيق يعمل تحت XWayland
+xlsclients -l
+
+# تشغيل تطبيق X11 قسرًا تحت XWayland
+GDK_BACKEND=x11 ./legacy-app
+
+# معرفة ما إذا كانت الجلسة Wayland
+echo $XDG_SESSION_TYPE`}</code></pre>
+
+        <h2 id="why-now">لماذا الآن؟ الأسباب التي حسمت القرار</h2>
+
+        <p>
+            لماذا قررت GNOME وKDE التخلي عن X11 في 2026،
+            وليس قبل خمس سنوات أو بعد خمس سنوات؟
+            الأسباب متراكمة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>نضج Wayland:</strong> الميزات
+                الأساسية (تعدد الشاشات، Fractional
+                Scaling، HDR، تسجيل الشاشة) أصبحت
+                تعمل .
+            </li>
+            <li>
+                <strong>تحسينات NVIDIA:</strong> التعريف
+                555+ أضاف Explicit Sync، مما
+                حل مشاكل الوميض والانهيارات
+                التي كانت تلاحق Wayland على
+                NVIDIA .
+            </li>
+            <li>
+                <strong>إجهاد الصيانة:</strong> الحفاظ
+                على مساري X11 وWayland يستهلك
+                موارد المطورين. إزالة X11
+                تسمح بتركيز الجهود على
+                Wayland .
+            </li>
+            <li>
+                <strong>الطلب:</strong> أغلبية
+                المستخدمين (95% في Plasma
+                6.6) يستخدمون Wayland
+                بالفعل. الحفاظ على X11
+                لمن لا يستخدمه لا
+                يبرر التكلفة .
+            </li>
+        </ul>
+
+        <h2 id="nvidia">NVIDIA: العقبة الأخيرة التي سقطت</h2>
+
+        <p>
+            لسنوات، كانت NVIDIA السبب الأول للبقاء على X11.
+            في 2024، تغيّر كل شيء مع التعريف 555 الذي
+            أضاف <strong>Explicit Sync</strong>، مما
+            حل مشاكل الوميض والانهيارات . في
+            2026، استمرت التحسينات:
+        </p>
+
+        <ul>
+            <li>
+                <strong>التعريف 620.70.06 (نوفمبر
+                2026):</strong> حسّن أداء
+                Explicit Sync في الاختبارات
+                عالية الإطارات على Wayland،
+                وأصلح مشاكل Vulkan (تلف
+                ووميض) على أنظمة متعددة
+                GPUs .
+            </li>
+            <li>
+                <strong>دعم Wayland-only:</strong>
+                NVIDIA نفسها توفر الآن
+                تعليمات لتثبيت “Wayland-only
+                Desktop” على التوزيعات
+                المدعومة (RHEL، Fedora،
+                Ubuntu) .
+            </li>
+            <li>
+                <strong>Open GPU Kernel Modules:</strong>
+                التعريف المفتوح أصبح
+                الافتراضي للبطاقات
+                الحديثة، وهو أكثر
+                استقرارًا مع
+                Wayland .
+            </li>
+        </ul>
+
+        <p>
+            لكن NVIDIA ليست مثالية تمامًا. لا تزال هناك
+            مشاكل معينة: بعض التطبيقات (مثل Signal
+            وVesktop وJoplin) قد تظهر بشاشة
+            سوداء على Wayland مع تعريفات
+            NVIDIA على أنوية حديثة . كما
+            أن تسجيل الشاشة عبر PipeWire
+            مع NVIDIA قد ينتج مناطق
+            سوداء أو “قديمة” في بعض
+            الحالات . هذه مشاكل
+            حقيقية، لكنها <strong>ليست
+            شاملة</strong> — معظم
+            المستخدمين لا يواجهونها.
+        </p>
+
+        <h2 id="remaining-issues">المشاكل المتبقية: ما لم يُحل بعد</h2>
+
+        <p>
+            Wayland 2026 ليس مثاليًا. هذه قائمة
+            بالمشاكل المعروفة التي لا تزال
+            تؤثر على بعض المستخدمين:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المشكلة</th>
+                            <th class="px-4 py-2 font-semibold">التأثير</th>
+                            <th class="px-4 py-2 font-semibold">الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">حفظ/استعادة مواضع نوافذ Wayland</td>
+                            <td class="px-4 py-2">النوافذ لا تفتح في مكانها السابق</td>
+                            <td class="px-4 py-2">لا يزال مفتوحًا (KDE Bug 15329)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">تسجيل الشاشة مع NVIDIA</td>
+                            <td class="px-4 py-2">مناطق سوداء/قديمة في PipeWire</td>
+                            <td class="px-4 py-2">قيد الإصلاح</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الوصولية (قارئات الشاشة)</td>
+                            <td class="px-4 py-2">دعم غير مكتمل لـAT-SPI</td>
+                            <td class="px-4 py-2">تحسن، لكن ليس كاملاً</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">أدوات الأتمتة (xdotool)</td>
+                            <td class="px-4 py-2">لا تعمل تحت Wayland</td>
+                            <td class="px-4 py-2">بدائل عبر Portal</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">تخطيط لوحة المفاتيح لكل تطبيق</td>
+                            <td class="px-4 py-2">لا يعمل</td>
+                            <td class="px-4 py-2">أُصلح في Plasma 6.8.3</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">التحكم في gamma/الألوان</td>
+                            <td class="px-4 py-2">لا يمكن تعديله دون ICC</td>
+                            <td class="px-4 py-2">لا يزال مفتوحًا</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="accessibility">الوصولية: التقدم والفجوة</h2>
+
+        <p>
+            الوصولية (Accessibility) هي واحدة من أكبر التحديات
+            المتبقية. على X11، كانت أدوات مثل قارئات
+            الشاشة تعتمد على AT-SPI (Assistive
+            Technology Service Provider Interface)،
+            الذي كان يعمل بشكل جيد. على Wayland،
+            يتطلب AT-SPI تكاملًا مع compositor،
+            وهو ما لا يزال غير مكتمل .
+        </p>
+
+        <p>
+            لكن 2026 شهد تقدمًا: GNOME 50 حسّن
+            دعم Orca (قارئ الشاشة) وأضاف
+            خيارات لتقليل الحركة . KDE
+            Plasma 6.8 أضاف <strong>Dwell
+            Clicker</strong> (النقر بتثبيت
+            المؤشر)، وهو بديل لـKMouseTool
+            الذي كان يعمل على X11 .
+            هذه خطوات مهمة، لكنها لا
+            تعني أن الوصولية على Wayland
+            “مكتملة”. المستخدمون الذين
+            يعتمدون على أدوات مساعدة
+            متخصصة قد يحتاجون إلى
+            اختبار بيئتهم بعناية .
+        </p>
+
+        <h2 id="screen-sharing">تسجيل الشاشة والبث: PipeWire والبوابات</h2>
+
+        <p>
+            على X11، كان أي تطبيق يستطيع قراءة الشاشة
+            مباشرة. على Wayland، يجب أن يمر
+            عبر <strong>XDG Desktop Portal</strong>
+            و<strong>PipeWire</strong>. هذا
+            أكثر أمانًا (المستخدم يمنح الإذن)،
+            لكنه يعني أن التطبيقات القديمة
+            التي لا تدعم Portal قد لا
+            تعمل .
+        </p>
+
+        <p>
+            في 2026، معظم الأدوات الرئيسية تدعم
+            Wayland: OBS Studio، Firefox،
+            Chrome، Zoom، TigerVNC (عبر
+            <code>w0vncserver</code>) .
+            لكن، كما ذكرنا، بعض الحالات
+            مع NVIDIA قد تنتج مناطق
+            سوداء أو مقصوصة . وإذا
+            كنت تستخدم أداة قديمة
+            لا تدعم Portal، فقد
+            تحتاج إلى بديل .
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# التحقق من حالة بوابة سطح المكتب
+systemctl --user status xdg-desktop-portal
+
+# التحقق من PipeWire
+systemctl --user status pipewire
+
+# إذا كنت على KDE، تأكد من بوابة KDE
+systemctl --user status xdg-desktop-portal-kde`}</code></pre>
+
+        <h2 id="window-management">إدارة النوافذ: المواضع، التقسيم، والتركيز</h2>
+
+        <p>
+            هذا هو المجال الذي يشتكي منه معظم المستخدمين
+            القادمين من X11. على X11، كانت
+            أدوات مثل <code>wmctrl</code>
+            و<code>xdotool</code> تسمح
+            بالتحكم الكامل في النوافذ:
+            تحريكها، تغيير حجمها،
+            تركيزها، إخفاؤها. على
+            Wayland، هذا التحكم
+            محدود لأن compositor
+            هو المسؤول، وليس
+            التطبيق .
+        </p>
+
+        <p>
+            KDE Plasma 6.8، مثلًا، لا يزال
+            يفتقر إلى “حفظ واستعادة
+            مواضع نوافذ Wayland”
+            (Bug 15329) . هذا
+            يعني أن النوافذ قد لا
+            تفتح في المكان الذي
+            تركتها فيه. بعض
+            التطبيقات (مثل
+            Konsole) لا ترفع
+            النافذة الموجودة
+            عند فتح ملف من
+            سطر الأوامر .
+            هذه “مشاكل جودة
+            حياة” (Quality-of-Life)
+            وليست كوارث، لكنها
+            تزعج المستخدمين
+            الذين اعتادوا على
+            سلوك معين.
+        </p>
+
+        <h2 id="developer-guide">دليل المطورين: كيف تنتقل تطبيقاتك؟</h2>
+
+        <p>
+            إذا كنت مطور تطبيقات سطح مكتب، فالانتقال إلى
+            Wayland لا يعني إعادة كتابة كل شيء. لكن
+            هناك تغييرات جوهرية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>استخدم Portal للوصول إلى
+                النظام:</strong> بدلًا من
+                استدعاء <code>X11</code>
+                مباشرة، استخدم
+                <code>xdg-desktop-portal</code>
+                لتسجيل الشاشة، والوصول
+                إلى الملفات، والتحكم
+                في الإدخال .
+            </li>
+            <li>
+                <strong>لا تفترض موقع النافذة:</strong>
+                Wayland لا يضمن أن تفتح
+                النافذة في مكان محدد.
+                استخدم
+                <code>xdg_positioner</code>
+                إذا كنت تحتاج إلى
+                نافذة منبثقة .
+            </li>
+            <li>
+                <strong>تعامل مع الإدخال
+                بشكل صحيح:</strong>
+                لا تعتمد على
+                <code>XGrabKeyboard</code>
+                أو <code>XWarpPointer</code>.
+                استخدم بروتوكولات
+                Wayland
+                (<code>virtual-keyboard</code>،
+                <code>pointer-constraints</code>)
+                .
+            </li>
+            <li>
+                <strong>اختبر على XWayland:</strong>
+                إذا كان تطبيقك لا يزال
+                يعتمد على X11، فتأكد
+                من أنه يعمل تحت
+                XWayland دون مشاكل
+                .
+            </li>
+        </ul>
+
+        <h2 id="who-should-wait">من يجب أن ينتظر؟ حالات X11 الضرورية</h2>
+
+        <p>
+            رغم أن Wayland هو المستقبل، هناك حالات
+            لا يزال X11 فيها ضروريًا:
+        </p>
+
+        <ul>
+            <li>
+                <strong>مستخدمو أدوات الأتمتة
+                المتقدمة:</strong> إذا كنت
+                تعتمد على <code>xdotool</code>
+                أو <code>wmctrl</code>
+                أو أدوات مماثلة، فقد
+                لا تجد بدائل كاملة
+                على Wayland.
+            </li>
+            <li>
+                <strong>مستخدمو قارئات الشاشة
+                المتخصصة:</strong> إذا
+                كنت تعتمد على قارئ
+                شاشة لا يزال
+                يعاني على
+                Wayland، فقد
+                تحتاج إلى
+                البقاء
+                على X11
+                مؤقتًا .
+            </li>
+            <li>
+                <strong>مستخدمو تطبيقات
+                قديمة تعتمد على
+                X11 بشكل عميق:</strong>
+                بعض البرامج
+                القديمة (مثل
+                بعض أدوات
+                CAD أو
+                المحاسبة)
+                قد لا تعمل
+                بشكل كامل
+                تحت
+                XWayland.
+            </li>
+            <li>
+                <strong>مستخدمو NVIDIA مع
+                مشاكل محددة:</strong>
+                إذا كنت
+                تواجه
+                مشكلة
+                معينة
+                (مثل
+                تسجيل
+                الشاشة
+                أو
+                تطبيق
+                معين)
+                لا
+                تزال
+                موجودة
+                على
+                Wayland،
+                فقد
+                يكون
+                X11
+                هو
+                الحل
+                المؤقت.
+            </li>
+        </ul>
+
+        <p>
+            لكن، حتى لهؤلاء، <strong>الوقت ينفد</strong>. Plasma 6.6
+            LTS (مع X11) مدعوم حتى أوائل 2029، وPlasma
+            6.7 حتى أوائل 2027 . لكن
+            GNOME 50 لا يقدم جلسة X11 على
+            الإطلاق. إذا كنت على GNOME،
+            فأنت على Wayland بالفعل،
+            شئت أم أبيت.
+        </p>
+
+        <h2 id="best-practices">أفضل الممارسات في الانتقال</h2>
+
+        <ul>
+            <li>
+                <strong>اختبر قبل أن تنتقل:</strong>
+                جرّب Wayland على جهاز
+                ثانوي أو Live USB، وتأكد
+                من أن تطبيقاتك الأساسية
+                تعمل.
+            </li>
+            <li>
+                <strong>حدّث التعريفات:</strong> خاصة
+                NVIDIA. التعريف 555+
+                ضروري لتجربة مستقرة
+                .
+            </li>
+            <li>
+                <strong>فعّل Portal:</strong> تأكد
+                من أن <code>xdg-desktop-portal</code>
+                و<code>pipewire</code>
+                يعملان.
+            </li>
+            <li>
+                <strong>ابحث عن بدائل لأدوات
+                الأتمتة:</strong> إذا كنت
+                تستخدم <code>xdotool</code>،
+                فابحث عن بدائل
+                Wayland
+                (<code>ydotool</code>،
+                <code>wtype</code>).
+            </li>
+            <li>
+                <strong>كن مستعدًا للتراجع:</strong> إذا
+                كنت على KDE، فيمكنك
+                البقاء على Plasma 6.6
+                LTS (مع X11) حتى
+                2029 إذا لزم
+                الأمر .
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تعرف أن GNOME 50 وPlasma 6.8
+                أزالا جلسة X11؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تفهم أن XWayland يبقي
+                التطبيقات القديمة
+                تعمل؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل حدّثت تعريف NVIDIA إلى
+                555+؟ ← <strong>نعم،
+                ضروري</strong>
+            </li>
+            <li>
+                هل اختبرت تطبيقاتك
+                الأساسية على
+                Wayland؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تعرف مشاكل
+                الوصولية
+                وتسجيل
+                الشاشة؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل لديك خطة
+                إذا كنت
+                تحتاج إلى
+                X11؟ ←
+                <strong>Plasma 6.6
+                LTS أو توزيعة
+                تدعم X11</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://wayland.freedesktop.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Wayland — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://community.kde.org/Plasma/Wayland_Known_Significant_Issues"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    KDE — Plasma Wayland Known Issues
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://gitlab.gnome.org/GNOME/mutter/-/issues"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    GNOME Mutter — Wayland Issues
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.nvidia.com/en-us/drivers/unix/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    NVIDIA — Unix Driver Archive
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/wayland-only.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    NVIDIA — Wayland-only Desktop Installation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://wiki.archlinux.org/title/Wayland"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Arch Wiki — Wayland
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.xda-developers.com/xfce-was-supposed-to-be-the-last-safe-house-for-x11-holdouts-and-it-just-started-packing-up/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    XDA — Xfce and the Last X11 Holdouts
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل X11 مات؟</h3>
+        <p>
+            Xorg لا يزال يعمل، لكن <strong>تطويره
+            متجمد</strong>. GNOME 50 وPlasma 6.8
+            أزالا جلسة X11، لكن بيئات أخرى
+            (مثل Xfce) لا تزال تدعمها.
+            X11 “لم يمت”، لكنه لم يعد
+            المستقبل .
+        </p>
+
+        <h3>هل تطبيقات X11 القديمة ستعمل؟</h3>
+        <p>
+            نعم، عبر <strong>XWayland</strong>.
+            GNOME وKDE يدعمان XWayland،
+            ومعظم التطبيقات القديمة
+            تعمل دون مشاكل. لكن
+            بعض الميزات المتقدمة
+            (مثل التحكم العام
+            في النوافذ) قد
+            لا تعمل .
+        </p>
+
+        <h3>هل Wayland يعمل مع NVIDIA الآن؟</h3>
+        <p>
+            نعم، مع التعريف <strong>555+</strong>
+            (Explicit Sync). التعريف
+            620.x (2026) حسّن
+            الأداء وأصلح مشاكل
+            Vulkan . لكن بعض
+            المشاكل المحددة
+            لا تزال موجودة،
+            خاصة مع تطبيقات
+            معينة .
+        </p>
+
+        <h3>هل يمكنني البقاء على X11؟</h3>
+        <p>
+            إذا كنت على KDE، يمكنك البقاء على
+            <strong>Plasma 6.6 LTS</strong>
+            (مدعوم حتى 2029) أو
+            Plasma 6.7 (حتى
+            2027) . إذا كنت
+            على GNOME،
+            فلا يوجد
+            خيار
+            X11
+            في
+            GNOME
+            50.
+        </p>
+
+        <h3>ما أكبر مشكلة متبقية في Wayland؟</h3>
+        <p>
+            <strong>إدارة النوافذ</strong>
+            (حفظ المواضع،
+            التحكم
+            البرمجي)
+            و<strong>الوصولية</strong>
+            (قارئات
+            الشاشة).
+            هاتان
+            المشكلتان
+            تهمان
+            شرائح
+            معينة
+            من
+            المستخدمين،
+            لكن
+            معظم
+            المستخدمين
+            العاديين
+            لا
+            يتأثرون
+            بهما
+            بشكل
+            كبير .
+        </p>
+    </PostLayout>
+</BaseLayout>
