@@ -1,0 +1,1302 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "owasp-top-10-web-application-vulnerabilities-2026",
+    title: "أهم ثغرات أمن تطبيقات الويب (OWASP) وكيف تحمي مشروعك منها في 2026",
+    metaTitle: "OWASP Top 10:2025 — أهم ثغرات الويب وكيف تحمي مشروعك",
+    description:
+        "دليل معمق لأهم عشر ثغرات أمنية في تطبيقات الويب وفق OWASP Top 10:2025: التحكم في الوصول، سوء التكوين، سلسلة التوريد، التشفير، الحقن، التصميم غير الآمن، المصادقة، سلامة البيانات، التسجيل، والظروف الاستثنائية، مع أمثلة كود وخطط حماية عملية.",
+    keywords: [
+        "OWASP Top 10 2025",
+        "ثغرات تطبيقات الويب",
+        "Broken Access Control",
+        "Security Misconfiguration",
+        "Software Supply Chain Failures",
+        "Cryptographic Failures",
+        "Injection",
+        "Insecure Design",
+        "Authentication Failures",
+        "Software and Data Integrity Failures",
+        "Security Logging and Alerting Failures",
+        "Mishandling of Exceptional Conditions",
+        "OWASP 2026",
+        "أمان تطبيقات الويب",
+        "حماية مشروعك من الاختراق",
+    ],
+    category: "برمجة",
+    author: "طلال عمران",
+    date: "19 ديسمبر 2026",
+    pubDate: new Date("2026-12-19"),
+    tags: ["OWASP", "أمان", "تطبيقات الويب", "اختراق", "حماية", "برمجة آمنة"],
+    thumbnail: "/images/owasp-top-10-web-application-vulnerabilities-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: قائمة OWASP Top 10:2025" },
+    { id: "what-changed", label: "ما الجديد في 2025 ولماذا يهمك في 2026؟" },
+    { id: "a01", label: "A01: التحكم في الوصول المكسور (Broken Access Control)" },
+    { id: "a02", label: "A02: سوء التكوين الأمني (Security Misconfiguration)" },
+    { id: "a03", label: "A03: فشل سلسلة التوريد البرمجية (Software Supply Chain Failures)" },
+    { id: "a04", label: "A04: الإخفاقات التشفيرية (Cryptographic Failures)" },
+    { id: "a05", label: "A05: الحقن (Injection)" },
+    { id: "a06", label: "A06: التصميم غير الآمن (Insecure Design)" },
+    { id: "a07", label: "A07: إخفاقات المصادقة (Authentication Failures)" },
+    { id: "a08", label: "A08: فشل سلامة البرمجيات والبيانات" },
+    { id: "a09", label: "A09: فشل التسجيل والتنبيهات الأمنية" },
+    { id: "a10", label: "A10: سوء التعامل مع الظروف الاستثنائية" },
+    { id: "action-plan", label: "خطة عمل عملية لحماية مشروعك" },
+    { id: "best-practices", label: "أفضل الممارسات في الأمان" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد أمان تطبيقات الويب خيارًا يُؤجَّل. OWASP Top 10:2025
+            — التي أُعلنت في نوفمبر 2025 واكتملت في يناير 2026 — هي
+            الإصدار الأول منذ 2021، وقد جاءت بتغييرات جوهرية تعكس
+            واقع التهديدات الحالي: <strong>التحكم في الوصول لا
+            يزال في المرتبة الأولى</strong>، و<strong>سوء التكوين
+            الأمني قفز إلى المرتبة الثانية</strong>، و<strong>فشل
+            سلسلة التوريد البرمجية</strong> أصبح فئة مستقلة،
+            بينما <strong>SSRF</strong> اندمج في التحكم في
+            الوصول، وظهرت فئة جديدة تمامًا: <strong>سوء التعامل
+            مع الظروف الاستثنائية</strong>.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بترديد القائمة. إنه يفكك كل فئة من
+            الفئات العشر: <strong>لماذا تحدث؟</strong>،
+            و<strong>ما شكل الكود الثغرة؟</strong>،
+            و<strong>كيف تحمي مشروعك منها بأمثلة
+            عملية</strong>. الهدف أن تخرج بقائمة
+            أولويات واضحة، لا بقائمة مخاوف.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: قائمة OWASP Top 10:2025</h2>
+
+        <p>
+            الجدول التالي يلخص الفئات العشر بترتيبها الجديد، مع
+            التغيير مقارنة بـ2021 والجوهر العملي لكل فئة:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الترتيب</th>
+                            <th class="px-4 py-2 font-semibold">الفئة</th>
+                            <th class="px-4 py-2 font-semibold">مقارنة بـ2021</th>
+                            <th class="px-4 py-2 font-semibold">الجوهر</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>A01</strong></td>
+                            <td class="px-4 py-2">التحكم في الوصول المكسور</td>
+                            <td class="px-4 py-2">ثابت (الأول منذ 4 إصدارات)</td>
+                            <td class="px-4 py-2">مستخدم مصادق عليه يفعل ما لا يحق له</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>A02</strong></td>
+                            <td class="px-4 py-2">سوء التكوين الأمني</td>
+                            <td class="px-4 py-2">ارتفع 3 مراتب (من 5)</td>
+                            <td class="px-4 py-2">إعدادات خاطئة تفتح الأبواب</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>A03</strong></td>
+                            <td class="px-4 py-2">فشل سلسلة التوريد البرمجية</td>
+                            <td class="px-4 py-2">جديد (توسيع A06:2021)</td>
+                            <td class="px-4 py-2">تبعيات أو أدوات بناء مخترقة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>A04</strong></td>
+                            <td class="px-4 py-2">الإخفاقات التشفيرية</td>
+                            <td class="px-4 py-2">انخفض مرتبتين (من 2)</td>
+                            <td class="px-4 py-2">تشفير ضعيف أو مفقود</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>A05</strong></td>
+                            <td class="px-4 py-2">الحقن (Injection)</td>
+                            <td class="px-4 py-2">انخفض مرتبتين (من 3)</td>
+                            <td class="px-4 py-2">مدخلات غير موثوقة تصل إلى مفسر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>A06</strong></td>
+                            <td class="px-4 py-2">التصميم غير الآمن</td>
+                            <td class="px-4 py-2">انخفض مرتبتين (من 4)</td>
+                            <td class="px-4 py-2">ثغرة في التصميم لا في التنفيذ</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>A07</strong></td>
+                            <td class="px-4 py-2">إخفاقات المصادقة</td>
+                            <td class="px-4 py-2">ثابت (مع إعادة تسمية)</td>
+                            <td class="px-4 py-2">MFA مفقود أو ضعيف</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>A08</strong></td>
+                            <td class="px-4 py-2">فشل سلامة البرمجيات والبيانات</td>
+                            <td class="px-4 py-2">ثابت</td>
+                            <td class="px-4 py-2">كود أو بيانات غير موثوقة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>A09</strong></td>
+                            <td class="px-4 py-2">فشل التسجيل والتنبيهات الأمنية</td>
+                            <td class="px-4 py-2">ثابت (إعادة تسمية)</td>
+                            <td class="px-4 py-2">الهجمات تمر دون اكتشاف</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>A10</strong></td>
+                            <td class="px-4 py-2">سوء التعامل مع الظروف الاستثنائية</td>
+                            <td class="px-4 py-2">جديد (يحل محل SSRF)</td>
+                            <td class="px-4 py-2">أخطاء غير معالجة تكشف أو تعطل</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="what-changed">ما الجديد في 2025 ولماذا يهمك في 2026؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/owasp-top-10-web-application-vulnerabilities-2026/01.webp"
+                alt="OWASP أهم ثغرات تطبيقات الويب"
+                width="1200"
+                height="682"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            أربعة تغييرات رئيسية يجب أن تعرفها:
+        </p>
+
+        <ul>
+            <li>
+                <strong>SSRF لم تعد فئة مستقلة:</strong> Server-Side
+                Request Forgery (CWE-918) اندمجت في
+                <strong>A01: التحكم في الوصول المكسور</strong>.
+                هذا منطقي: SSRF هو في جوهره تجاوز
+                لحدود الوصول — التطبيق يصل إلى موارد
+                داخلية لا يحق للمستخدم الوصول إليها.
+            </li>
+            <li>
+                <strong>سلسلة التوريد أصبحت فئة كاملة:</strong>
+                A03:2025 لا تقتصر على “مكونات
+                قديمة”، بل تغطي <strong>سلسلة
+                التوريد بأكملها</strong>: التبعيات،
+                وأدوات البناء، وخطوط CI/CD،
+                ومستودعات الحزم، ومحطات
+                عمل المطورين. أي اختراق في
+                أي حلقة يمكن أن يصل إلى
+                تطبيقك.
+            </li>
+            <li>
+                <strong>سوء التكوين قفز إلى المرتبة الثانية:</strong>
+                ليس لأنه أخطر من التشفير، بل
+                لأنه <strong>الأكثر انتشارًا</strong>.
+                OWASP تقول إن حوالي <strong>3% من
+                التطبيقات المختبرة</strong> تعاني
+                من واحدة من 16 ثغرة في هذه
+                الفئة. السحابة، والحاويات،
+                والبنية التحتية ككود (IaC)
+                جعلت التكوين جزءًا من الكود،
+                وكل خطأ في التكوين هو ثغرة
+                محتملة.
+            </li>
+            <li>
+                <strong>فئة جديدة: سوء التعامل مع الظروف
+                الاستثنائية (A10):</strong> هذه
+                الفئة تغطي الأخطاء في
+                “مسارات الفشل” (Failure
+                Paths). التطبيق الذي يتعامل
+                مع الأخطاء بشكل سيئ قد
+                يكشف معلومات حساسة، أو
+                ينهار، أو “يفتح” (Fail
+                Open) بدلًا من أن “يغلق”
+                (Fail Closed).
+            </li>
+        </ul>
+
+        <p>
+            OWASP تقول صراحة إن الترتيب ليس مبنيًا على البيانات
+            فقط. فئتان من العشر (A09 وA10) اختيرتا بناءً
+            على <strong>استبيان المجتمع</strong>، لأن
+            البيانات وحدها لا تلتقط المخاطر الناشئة
+            بسرعة كافية.
+        </p>
+
+        <h2 id="a01">A01: التحكم في الوصول المكسور (Broken Access Control)</h2>
+
+        <p>
+            هذا هو العدو الأول. يحدث عندما <strong>يتحقق التطبيق
+            من أن المستخدم “مسجل الدخول”، لكنه لا يتحقق من
+            أنه “مصرح له” بالوصول إلى المورد المحدد</strong>.
+            المثال الكلاسيكي: مستخدم يغيّر رقم الفاتورة في
+            الرابط من <code>/invoices/1001</code> إلى
+            <code>/invoices/1002</code>، فيرى فاتورة
+            شخص آخر.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# ثغرة: التحقق من المصادقة فقط، دون الملكية
+@app.get("/invoices/<invoice_id>")
+def get_invoice(invoice_id):
+    return db.query(
+        f"SELECT * FROM invoices WHERE id = {invoice_id}"
+    )
+
+# الحل: التحقق من الملكية في الاستعلام نفسه
+@app.get("/invoices/<invoice_id>")
+def get_invoice(invoice_id):
+    return db.query(
+        "SELECT * FROM invoices WHERE id = %s AND owner_id = %s",
+        (invoice_id, current_user.id),
+    )`}</code></pre>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>ارفض افتراضيًا (Deny by Default):</strong>
+                كل شيء ممنوع إلا ما هو عام
+                صراحةً.
+            </li>
+            <li>
+                <strong>افرض التحقق من الملكية في
+                الاستعلام نفسه:</strong> ليس
+                “بعد” جلب البيانات، بل
+                <code>WHERE owner_id =
+                current_user.id</code>.
+            </li>
+            <li>
+                <strong>استخدم طبقة تحكم واحدة
+                وقابلة لإعادة الاستخدام:</strong>
+                لا تنثر فحوصات الصلاحيات
+                في كل مكان.
+            </li>
+            <li>
+                <strong>عطّل سرد المجلدات
+                (Directory Listing):</strong>
+                ولا تترك ملفات <code>.git</code>
+                أو نسخًا احتياطية في
+                جذر الويب.
+            </li>
+            <li>
+                <strong>سجّل حالات فشل التحكم في
+                الوصول:</strong> قد تكون
+                مؤشرًا على هجوم.
+            </li>
+        </ul>
+
+        <h2 id="a02">A02: سوء التكوين الأمني (Security Misconfiguration)</h2>
+
+        <p>
+            هذه الفئة لا تحتاج إلى هجوم معقد. إنها ببساطة
+            <strong>ما نسيته أثناء الإعداد</strong>: حساب
+            افتراضي لم يُغيَّر، أو منفذ غير ضروري
+            مفتوح، أو رسالة خطأ تفضح البنية
+            الداخلية، أو حاوية S3 عامة، أو
+            ترويسات HTTP أمنية مفقودة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# إعدادات ناقصة (ثغرة)
+DEBUG = True
+ALLOWED_HOSTS = ["*"]
+
+# إعدادات محمية
+DEBUG = False
+ALLOWED_HOSTS = ["example.com"]
+SECURE_HSTS_SECONDS = 31536000
+SECURE_SSL_REDIRECT = True
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True`}</code></pre>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>اجعل بيئات Dev وQA وProd
+                متطابقة في التكوين:</strong>
+                مع اختلاف بيانات
+                الاعتماد فقط.
+            </li>
+            <li>
+                <strong>أزل كل الميزات
+                والصفحات والعينات
+                غير المستخدمة:</strong>
+                لا تترك
+                <code>/debug</code>
+                أو <code>/admin</code>
+                مفتوحة.
+            </li>
+            <li>
+                <strong>افرض ترويسات أمان
+                صارمة:</strong>
+                <code>Content-Security-Policy</code>،
+                <code>Strict-Transport-Security</code>،
+                <code>X-Content-Type-Options</code>.
+            </li>
+            <li>
+                <strong>راجع صلاحيات التخزين
+                السحابي:</strong> S3
+                وGCS وAzure Blob
+                يجب أن تكون خاصة
+                افتراضيًا.
+            </li>
+            <li>
+                <strong>أتمت التحقق من التكوين:</strong>
+                استخدم أدوات مثل
+                Checkov أو tfsec
+                لفحص IaC.
+            </li>
+        </ul>
+
+        <h2 id="a03">A03: فشل سلسلة التوريد البرمجية (Software Supply Chain Failures)</h2>
+
+        <p>
+            هذه الفئة الجديدة توسّع “المكونات القديمة” لتشمل
+            <strong>السلسلة بأكملها</strong>. الهجوم لا
+            يستهدف تطبيقك مباشرة، بل يستهدف
+            <strong>تبعية</strong> تستخدمها، أو
+            <strong>أداة بناء</strong>، أو
+            <strong>مستودع حزم</strong>. عندما
+            تُخترق تبعية، ينتشر الكود الخبيث
+            إلى كل المشاريع التي تعتمد
+            عليها.
+        </p>
+
+        <p>
+            OWASP تقول إن فشل سلسلة التوريد يحمل
+            <strong>أعلى معدل انتشار</strong> في
+            القائمة (5.72%)، لكنه يرتبط
+            فقط بـ11 CVE — لأنك لا تستطيع
+            “فحص” توقيع لثغرة لم تُكتشف
+            بعد.
+        </p>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>أنشئ SBOM (قائمة
+                مكونات البرمجيات):</strong>
+                اعرف بالضبط ما هي
+                التبعيات المباشرة
+                وغير المباشرة.
+            </li>
+            <li>
+                <strong>راقب الثغرات
+                باستمرار:</strong>
+                استخدم OWASP
+                Dependency-Track
+                أو Dependabot
+                أو Renovate.
+            </li>
+            <li>
+                <strong>اقفل الإصدارات
+                واستخدم التجزئات:</strong>
+                لا تسمح بتبعيات
+                “عائمة” (Floating).
+            </li>
+            <li>
+                <strong>أمّن خط أنابيب
+                CI/CD:</strong>
+                لا تسمح
+                لطلبات السحب
+                (PRs) الخارجية
+                بالوصول إلى
+                الأسرار.
+            </li>
+            <li>
+                <strong>استخدم بناءً
+                قابلًا للتكرار
+                (Reproducible
+                Builds):</strong>
+                يمكنك التحقق
+                من أن الناتج
+                يطابق
+                المصدر.
+            </li>
+        </ul>
+
+        <h2 id="a04">A04: الإخفاقات التشفيرية (Cryptographic Failures)</h2>
+
+        <p>
+            التشفير الضعيف أو المفقود يعني أن البيانات
+            الحساسة — كلمات المرور، وبطاقات
+            الائتمان، والبيانات الشخصية — قد
+            تكون مكشوفة. هذا يشمل:
+            <strong>نقل البيانات دون TLS</strong>،
+            أو استخدام <strong>خوارزميات
+            مهجورة</strong> (MD5، SHA-1)،
+            أو <strong>إدارة مفاتيح
+            سيئة</strong>.
+        </p>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>استخدم TLS 1.2+
+                مع Forward Secrecy:</strong>
+                وأوقف TLS 1.0/1.1
+                وCBC ciphers.
+            </li>
+            <li>
+                <strong>افرض HSTS:</strong>
+                <code>Strict-Transport-Security</code>
+                على كل الاستجابات.
+            </li>
+            <li>
+                <strong>لا تخزّن ما لا
+                تحتاج إليه:</strong>
+                تقليل البيانات
+                المخزنة يقلل
+                الخسارة عند
+                الاختراق.
+            </li>
+            <li>
+                <strong>استخدم خوارزميات
+                حديثة:</strong>
+                bcrypt أو
+                Argon2
+                لكلمات
+                المرور،
+                AES-GCM
+                للبيانات
+                المخزنة.
+            </li>
+        </ul>
+
+        <h2 id="a05">A05: الحقن (Injection)</h2>
+
+        <p>
+            الحقن لا يزال موجودًا، لكنه انخفض إلى
+            المرتبة الخامسة. يحدث عندما
+            <strong>تُدمج مدخلات غير موثوقة
+            في نص يفهمه مفسر آخر</strong>:
+            SQL، أو أوامر نظام، أو LDAP،
+            أو قوالب. الحل دائمًا واحد:
+            <strong>افصل الكود عن
+            البيانات</strong>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# ثغرة SQL Injection
+query = f"SELECT * FROM users WHERE email = '{email}'"
+
+# الحل: Parameterized Query
+cursor.execute(
+    "SELECT * FROM users WHERE email = %s",
+    (email,),
+)
+
+# ثغرة Command Injection
+os.system(f"ping -c 1 {host}")
+
+# الحل: تمرير الوسائط كقائمة
+subprocess.run(["ping", "-c", "1", host], check=True)`}</code></pre>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>استخدم الاستعلامات
+                المُعاملة (Parameterized
+                Queries) دائمًا:</strong>
+                حتى في
+                <code>ORDER BY</code>
+                و<code>LIMIT</code>.
+            </li>
+            <li>
+                <strong>لا تدمج مدخلات المستخدم
+                في أوامر النظام:</strong>
+                استخدم
+                <code>subprocess</code>
+                مع قوائم
+                الوسائط.
+            </li>
+            <li>
+                <strong>استخدم ORM:</strong>
+                SQLAlchemy أو
+                Prisma أو
+                Django ORM
+                تقلل
+                مخاطر
+                الحقن.
+            </li>
+            <li>
+                <strong>طبّق قائمة بيضاء
+                (Allowlist):</strong>
+                للأسماء
+                والقيم
+                المسموحة.
+            </li>
+        </ul>
+
+        <h2 id="a06">A06: التصميم غير الآمن (Insecure Design)</h2>
+
+        <p>
+            هذه الفئة لا يمكن إصلاحها بتنفيذ مثالي. إنها
+            <strong>ثغرة في التصميم نفسه</strong>:
+            ميزة “نسيت كلمة المرور” التي تكشف
+            ما إذا كان البريد موجودًا، أو
+            نظام حجز يسمح بحجز
+            كميات غير محدودة، أو
+            عدم وجود تحديد
+            معدل (Rate
+            Limiting) على
+            تسجيل الدخول.
+        </p>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>استخدم نمذجة التهديدات
+                (Threat Modeling):</strong>
+                خاصة
+                للمصادقة
+                والتحكم
+                في الوصول
+                والمنطق
+                التجاري.
+            </li>
+            <li>
+                <strong>حدد حدود الموارد:</strong>
+                تحديد
+                معدل
+                (Rate
+                Limiting)،
+                وحصص،
+                وحدود
+                حجم
+                على
+                كل
+                نقطة
+                نهاية
+                حساسة.
+            </li>
+            <li>
+                <strong>اكتب حالات إساءة
+                الاستخدام (Abuse
+                Cases):</strong>
+                ليس
+                فقط
+                “كيف
+                يعمل”،
+                بل
+                “كيف
+                يُستغل”.
+            </li>
+            <li>
+                <strong>افصل الطبقات:</strong>
+                لا
+                تضع
+                كل
+                شيء
+                في
+                خدمة
+                واحدة.
+            </li>
+        </ul>
+
+        <h2 id="a07">A07: إخفاقات المصادقة (Authentication Failures)</h2>
+
+        <p>
+            المصادقة هي الباب الأمامي. إخفاقاتها تشمل:
+            <strong>عدم وجود MFA</strong>، أو
+            <strong>MFA ضعيف</strong>، أو
+            <strong>بدائل MFA غير آمنة</strong>،
+            أو <strong>سياسات كلمات مرور
+            سيئة</strong>.
+        </p>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>افرض MFA على كل
+                الحسابات الحساسة:</strong>
+                TOTP أو
+                WebAuthn
+                أفضل من
+                SMS.
+            </li>
+            <li>
+                <strong>لا تستخدم أسئلة
+                الأمان:</strong>
+                إنها
+                ضعيفة
+                وقابلة
+                للتخمين.
+            </li>
+            <li>
+                <strong>اتبع NIST 800-63:</strong>
+                لا
+                تفرض
+                تعقيد
+                كلمة
+                المرور
+                بشكل
+                مفرط،
+                بل
+                افرض
+                طولًا
+                أدنى
+                (12-16
+                حرفًا)
+                وفحص
+                التسريب.
+            </li>
+            <li>
+                <strong>حدّد معدل محاولات
+                الدخول:</strong>
+                لمنع
+                Credential
+                Stuffing
+                وBrute
+                Force.
+            </li>
+        </ul>
+
+        <h2 id="a08">A08: فشل سلامة البرمجيات والبيانات</h2>
+
+        <p>
+            هذه الفئة تغطي <strong>الكود والبيانات
+            غير الموثوقة</strong>: إضافات
+            أو تحديثات لم تُوقَّع، أو
+            تسلسل غير آمن (Insecure
+            Deserialization)، أو
+            CI/CD يمكن
+            التلاعب به.
+        </p>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>وقّع الحزم
+                والصور:</strong>
+                استخدم
+                Sigstore
+                أو
+                Cosign.
+            </li>
+            <li>
+                <strong>تحقق من
+                التجزئات:</strong>
+                في
+                <code>package-lock.json</code>
+                و<code>requirements.txt</code>.
+            </li>
+            <li>
+                <strong>لا تعتمد على
+                تسلسل غير آمن:</strong>
+                استخدم
+                JSON
+                بدلًا
+                من
+                pickle
+                أو
+                Java
+                Serialization
+                للبيانات
+                غير
+                الموثوقة.
+            </li>
+        </ul>
+
+        <h2 id="a09">A09: فشل التسجيل والتنبيهات الأمنية</h2>
+
+        <p>
+            إذا لم تسجل الأحداث الأمنية، فلن تعرف أنك
+            اختُرقت. هذه الفئة تغطي:
+            <strong>عدم تسجيل الدخول
+            والفشل فيه</strong>،
+            و<strong>عدم مراقبة
+            السجلات</strong>،
+            و<strong>عدم وجود
+            تنبيهات</strong>،
+            أو <strong>إغراق
+            التنبيهات
+            بالإنذارات
+            الكاذبة</strong>.
+        </p>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>سجّل كل
+                الأحداث
+                القابلة
+                للتدقيق:</strong>
+                تسجيل
+                الدخول
+                والفشل
+                فيه،
+                والمعاملات
+                عالية
+                القيمة،
+                وتغييرات
+                الصلاحيات.
+            </li>
+            <li>
+                <strong>أرسل السجلات
+                إلى
+                نظام
+                مركزي:</strong>
+                لا
+                تخزنها
+                محليًا
+                فقط.
+            </li>
+            <li>
+                <strong>أنشئ
+                تنبيهات
+                قابلة
+                للتنفيذ:</strong>
+                لكل
+                تنبيه
+                إجراء
+                واضح.
+            </li>
+            <li>
+                <strong>راقب
+                التكرار
+                غير
+                الطبيعي:</strong>
+                محاولات
+                دخول
+                فاشلة
+                متعددة،
+                أو
+                وصول
+                إلى
+                موارد
+                غير
+                معتادة.
+            </li>
+        </ul>
+
+        <h2 id="a10">A10: سوء التعامل مع الظروف الاستثنائية</h2>
+
+        <p>
+            هذه الفئة الجديدة تغطي <strong>مسارات
+            الفشل</strong>. التطبيق
+            الذي لا يتعامل مع
+            الأخطاء بشكل
+            صحيح قد:
+        </p>
+
+        <ul>
+            <li>
+                <strong>يكشف
+                معلومات
+                حساسة</strong>
+                عبر
+                Stack
+                Traces.
+            </li>
+            <li>
+                <strong>ينهار</strong>
+                أو
+                يتوقف
+                عن
+                العمل
+                (DoS).
+            </li>
+            <li>
+                <strong>يفتح
+                (Fail
+                Open)</strong>
+                بدلًا
+                من
+                أن
+                يغلق
+                (Fail
+                Closed).
+            </li>
+        </ul>
+
+        <p>
+            <strong>كيف تحمي مشروعك:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>استخدم معالج
+                استثناءات
+                عامًا
+                (Global
+                Exception
+                Handler):</strong>
+                يلتقط
+                الأخطاء
+                غير
+                المتوقعة
+                ويعيد
+                استجابة
+                آمنة.
+            </li>
+            <li>
+                <strong>لا ترسل
+                تفاصيل
+                الأخطاء
+                إلى
+                العميل
+                في
+                الإنتاج:</strong>
+                استخدم
+                رسائل
+                عامة.
+            </li>
+            <li>
+                <strong>سجّل
+                الأخطاء
+                مع
+                سياق
+                كافٍ
+                للتصحيح:</strong>
+                لكن
+                دون
+                كشف
+                الأسرار.
+            </li>
+            <li>
+                <strong>افرض
+                حدود
+                الموارد:</strong>
+                Rate
+                Limiting،
+                وحصص،
+                ومهلات
+                (Timeouts).
+            </li>
+        </ul>
+
+        <h2 id="action-plan">خطة عمل عملية لحماية مشروعك</h2>
+
+        <p>
+            OWASP Top 10 ليست قائمة للقراءة، بل
+            <strong>أداة أولويات</strong>. هذه خطة
+            من خمس خطوات:
+        </p>
+
+        <ol>
+            <li>
+                <strong>ابدأ بـA01 وA02:</strong> هما
+                الأكثر انتشارًا والأسهل
+                استغلالًا. راجع صلاحيات
+                الوصول، وصلاحيات
+                التخزين السحابي،
+                وترويسات الأمان.
+            </li>
+            <li>
+                <strong>أمّن سلسلة التوريد
+                (A03):</strong> أنشئ
+                SBOM، وفعّل
+                Dependabot،
+                واقفل
+                الإصدارات.
+            </li>
+            <li>
+                <strong>راجع التشفير
+                والمصادقة (A04 وA07):</strong>
+                TLS
+                1.2+،
+                HSTS،
+                MFA،
+                وسياسات
+                كلمات
+                مرور
+                حديثة.
+            </li>
+            <li>
+                <strong>طبّق مبادئ
+                التصميم الآمن (A06):</strong>
+                تحديد
+                معدل،
+                حدود
+                موارد،
+                ونمذجة
+                تهديدات
+                للمسارات
+                الحرجة.
+            </li>
+            <li>
+                <strong>أضف طبقة
+                مراقبة (A09):</strong>
+                سجلات
+                مركزية،
+                وتنبيهات
+                قابلة
+                للتنفيذ،
+                ومراجعة
+                دورية.
+            </li>
+        </ol>
+
+        <h2 id="best-practices">أفضل الممارسات في الأمان</h2>
+
+        <ul>
+            <li>
+                <strong>لا تعتمد على
+                فحص واحد:</strong> استخدم
+                SAST وDAST
+                وSCA
+                ومراجعات
+                يدوية.
+            </li>
+            <li>
+                <strong>أتمت الفحص
+                في CI/CD:</strong> كل
+                PR
+                يجب
+                أن
+                يمر
+                عبر
+                فحص
+                أمني.
+            </li>
+            <li>
+                <strong>درّب الفريق:</strong>
+                معظم
+                الثغرات
+                تأتي
+                من
+                أخطاء
+                بشرية
+                متكررة.
+            </li>
+            <li>
+                <strong>اختبر دوريًا:</strong>
+                اختبار
+                اختراق
+                سنويًا
+                على
+                الأقل،
+                وبرامج
+                مكافآت
+                الثغرات
+                إن
+                أمكن.
+            </li>
+            <li>
+                <strong>راقب بعد
+                النشر:</strong> الأمان
+                ليس
+                مهمة
+                تنتهي
+                عند
+                الإطلاق.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تتحقق من
+                الملكية
+                في
+                كل
+                استعلام
+                (A01)؟ ←
+                <strong>نعم،
+                وليس
+                فقط
+                من
+                الدور</strong>
+            </li>
+            <li>
+                هل بيئات
+                الإنتاج
+                مختلفة
+                عن
+                التطوير
+                (A02)؟ ←
+                <strong>نعم،
+                مع
+                ترويسات
+                أمان</strong>
+            </li>
+            <li>
+                هل لديك
+                SBOM
+                ومراقبة
+                تبعيات
+                (A03)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل TLS 1.2+
+                وHSTS
+                مفعلان
+                (A04)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تستخدم
+                Parameterized
+                Queries
+                (A05)؟ ←
+                <strong>نعم،
+                دائمًا</strong>
+            </li>
+            <li>
+                هل MFA
+                مفروض
+                على
+                الحسابات
+                الحساسة
+                (A07)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل السجلات
+                مركزية
+                والتنبيهات
+                قابلة
+                للتنفيذ
+                (A09)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل هناك
+                معالج
+                استثناءات
+                عام
+                (A10)؟ ←
+                <strong>نعم،
+                ولا
+                تكشف
+                التفاصيل</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://owasp.org/Top10/2025/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OWASP Top 10:2025 — Official
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://owasp.org/www-project-application-security-verification-standard/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OWASP ASVS — Application Security Verification Standard
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://owasp.org/www-project-dependency-track/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OWASP Dependency-Track
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://cheatsheetseries.owasp.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OWASP Cheat Sheet Series
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://owasp.org/www-project-web-security-testing-guide/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OWASP Web Security Testing Guide
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://owasp.org/www-project-juice-shop/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OWASP Juice Shop — Vulnerable App for Practice
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.cisecurity.org/cis-benchmarks"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    CIS Benchmarks — Secure Configuration
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل OWASP Top 10 إلزامية؟</h3>
+        <p>
+            ليست قانونًا، لكنها <strong>المعيار الفعلي</strong>
+            الذي تستخدمه فرق الأمن والمراجعون
+            والعملاء لتقييم التطبيقات. إذا لم
+            يُقيَّم تطبيقك مقابلها، فسيسأل
+            أحدهم “لماذا؟”.
+        </p>
+
+        <h3>ما الفرق بين OWASP Top 10
+        وOWASP ASVS؟</h3>
+        <p>
+            Top 10 قائمة <strong>مخاطر
+            عالية المستوى</strong>.
+            ASVS إطار <strong>تحقق
+            تفصيلي</strong> بمستويات
+            متعددة. Top 10
+            للأولويات،
+            وASVS
+            للتحقق
+            الشامل.
+        </p>
+
+        <h3>هل تكفي الأدوات
+        الآلية؟</h3>
+        <p>
+            لا. الأدوات (SAST/DAST/SCA)
+            تكتشف فئات معينة، لكن
+            ثغرات مثل A01
+            (التحكم في
+            الوصول)
+            وA06
+            (التصميم)
+            تحتاج
+            إلى
+            مراجعة
+            بشرية
+            وفهم
+            للسياق.
+        </p>
+
+        <h3>ما أهم شيء
+        أبدأ به
+        غدًا؟</h3>
+        <p>
+            <strong>A01 وA02</strong>.
+            راجع
+            صلاحيات
+            الوصول
+            إلى
+            الموارد،
+            وصلاحيات
+            التخزين
+            السحابي،
+            وأضف
+            ترويسات
+            الأمان.
+            هذه
+            التغييرات
+            سريعة
+            وتأثيرها
+            كبير.
+        </p>
+
+        <h3>هل SSRF لم
+        تعد
+        موجودة؟</h3>
+        <p>
+            لا، SSRF
+            <strong>اندمجت
+            في
+            A01</strong>
+            (التحكم
+            في
+            الوصول
+            المكسور).
+            إنها
+            لا
+            تزال
+            خطرًا،
+            لكنها
+            لم
+            تعد
+            فئة
+            مستقلة
+            في
+            الترتيب.
+        </p>
+    </PostLayout>
+</BaseLayout>
