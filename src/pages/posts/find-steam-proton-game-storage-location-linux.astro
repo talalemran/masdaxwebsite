@@ -69,7 +69,7 @@ const tocItems = [
             <strong>بيئتين منفصلتين</strong> لتخزين الملفات: واحدة
             للعبة نفسها (ملفات التثبيت)، وأخرى لـ"بادئة" Proton
             (Prefix) التي تحتوي على نظام Windows الوهمي
-            (التسجيلات، الإعدادات، ملفات الحفظ، والمكتبات) 【1】.
+            (التسجيلات، الإعدادات، ملفات الحفظ، والمكتبات).
             فهم الفرق بينهما هو مفتاح العثور على أي ملف تبحث
             عنه، سواء كنت تريد نسخ ملف حفظ احتياطيًا، أو
             تثبيت مكتبة، أو تعديل إعدادات اللعبة.
@@ -80,11 +80,11 @@ const tocItems = [
             <code>compatdata</code> و<code>common</code>، ويشرح
             كيف يجد Steam مكان البادئة عندما تكون اللعبة على
             مكتبة أخرى، ويقدم أدوات تلقائية مثل <strong>Proton
-            Prefix Manager</strong> و<strong>protontricks</strong>，التي
+            Prefix Manager</strong> و<strong>protontricks</strong>، التي
             تختصر البحث اليدوي، ثم يغطي المسارات الخاصة
             بـ<strong>Steam Deck</strong>، ويشرح أين توجد
             ملفات الحفظ عادةً، وكيف تتعامل مع الحالات
-            التي تختفي فيها البادئة 【2】.
+            التي تختفي فيها البادئة.
         </p>
 
         <nav
@@ -145,7 +145,7 @@ const tocItems = [
             المسار <code>~/.steam/root</code> هو <strong>رابط رمزي
             (Symlink)</strong> يشير عادةً إلى
             <code>~/.local/share/Steam</code> أو
-            <code>~/.steam/steam</code> 【3】. يمكنك استخدام
+            <code>~/.steam/steam</code>. يمكنك استخدام
             أي من المسارين، لكن <code>~/.steam/root</code> هو
             الأكثر شيوعًا في الوثائق الرسمية.
         </p>
@@ -165,7 +165,7 @@ const tocItems = [
 
         <p>
             عندما تثبّت لعبة عبر Steam، فإنه يضع ملفاتها في
-            مجلد فرعي تحت <code>steamapps/common/</code> 【1】.
+            مجلد فرعي تحت <code>steamapps/common/</code>.
             القاعدة العامة هي:
         </p>
 
@@ -175,7 +175,7 @@ const tocItems = [
             اسم المجلد ليس بالضرورة اسم اللعبة التجاري؛ بل هو
             قيمة الخاصية <code>installdir</code> في ملف
             <code>appmanifest_&lt;AppID&gt;.acf</code> الموجود في
-            <code>steamapps/</code> 【2】. على سبيل المثال، لعبة
+            <code>steamapps/</code>. على سبيل المثال، لعبة
             قد يكون اسمها التجاري "Cyberpunk 2077" لكن
             مجلدها قد يكون <code>Cyberpunk 2077</code>
             أو اسمًا مختصرًا.
@@ -193,7 +193,7 @@ const tocItems = [
         <p>
             حيث <code>&lt;مسار المكتبة&gt;</code> هو المسار الذي
             أضفته عبر <code>Steam ← Settings ← Storage ← Add
-            Drive</code> 【3】.
+            Drive</code>.
         </p>
 
         <h2 id="prefix-dir">بادئة Proton: نظام Windows الوهمي</h2>
@@ -206,7 +206,7 @@ const tocItems = [
             الوهمي)، وملفات التسجيل (Registry)، و
             <code>users/steamuser/AppData</code> (حيث
             تذهب ملفات الحفظ والإعدادات غالبًا)،
-            وبعض المكتبات 【1】.
+            وبعض المكتبات.
         </p>
 
         <p>
@@ -217,7 +217,7 @@ const tocItems = [
 
         <p>
             حيث <code>&lt;AppID&gt;</code> هو <strong>معرّف اللعبة
-            الرقمي الفريد</strong> على Steam 【2】. مثال:
+            الرقمي الفريد</strong> على Steam. مثال:
             لعبة <strong>BeamNG.drive</strong> لها AppID
             <code>284160</code>، لذا بادئتها تكون في
             <code>~/.local/share/Steam/steamapps/compatdata/284160/pfx/</code>.
@@ -233,12 +233,12 @@ const tocItems = [
             <li>
                 <strong>من متجر Steam:</strong> افتح صفحة
                 اللعبة في المتصفح، وستجد الرقم في الرابط:
-                <code>store.steampowered.com/app/284160/</code> 【2】.
+                <code>store.steampowered.com/app/284160/</code>.
             </li>
             <li>
                 <strong>من SteamDB:</strong> ابحث عن اسم
                 اللعبة على <strong>SteamDB</strong>
-                وستجد AppID بوضوح 【3】.
+                وستجد AppID بوضوح.
             </li>
             <li>
                 <strong>من ملفات Steam المحلية:</strong>
@@ -258,7 +258,7 @@ grep -r "Portal 2" ~/.steam/root/steamapps/appmanifest_*.acf`}</code></pre>
 
         <p>
             داخل <code>&lt;AppID&gt;/pfx/</code> ستجد البنية
-            التالية 【1】:
+            التالية:
         </p>
 
         <ul>
@@ -273,7 +273,7 @@ grep -r "Portal 2" ~/.steam/root/steamapps/appmanifest_*.acf`}</code></pre>
             <li>
                 <strong><code>dosdevices/</code>:</strong> روابط
                 لأقراص أخرى (مثل <code>c:</code> و
-                <code>z:</code>) 【2】.
+                <code>z:</code>).
             </li>
             <li>
                 <strong><code>system.reg</code> و
@@ -302,7 +302,7 @@ ls ~/.steam/root/steamapps/compatdata/<AppID>/pfx/drive_c/users/steamuser/`}</co
             هذه نقطة يخطئ فيها كثيرون. <strong>بادئة Proton
             تُخزَّن عادةً في نفس مكتبة Steam التي ثُبِّتت
             فيها اللعبة</strong>، وليس بالضرورة في المكتبة
-            الافتراضية 【2】. إذا أضفت قرصًا ثانيًا كمكتبة
+            الافتراضية. إذا أضفت قرصًا ثانيًا كمكتبة
             Steam، فإن مسار البادئة سيكون:
         </p>
 
@@ -322,7 +322,7 @@ cat ~/.steam/root/config/libraryfolders.vdf`}</code></pre>
 
         <p>
             أو من داخل Steam: <code>Settings ← Storage</code>،
-            حيث ستظهر جميع المسارات 【3】.
+            حيث ستظهر جميع المسارات.
         </p>
 
         <h2 id="tools">أدوات تعثر على البادئة تلقائيًا</h2>
@@ -338,7 +338,7 @@ cat ~/.steam/root/config/libraryfolders.vdf`}</code></pre>
             أداة (CLI وGUI) تبحث عن جميع ألعابك المثبتة وتعرض
             مسار البادئة لكل لعبة. يمكنك نسخ المسار أو فتحه
             في مدير الملفات أو تشغيل <code>protontricks</code>
-            منه 【2】. مثال:
+            منه. مثال:
         </p>
 
         <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# عرض مسار البادئة للعبة Portal 2 (AppID 620)
@@ -351,8 +351,7 @@ proton-prefix-manager list`}</code></pre>
 
         <p>
             أداة شائعة لتشغيل <code>winetricks</code> داخل بادئة
-            لعبة معينة. يمكنك استخدامها لتحديد البادئة
-            【1】:
+            لعبة معينة. يمكنك استخدامها لتحديد البادئة:
         </p>
 
         <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# قائمة بجميع الألعاب وAppID
@@ -393,7 +392,7 @@ stat ~/.steam/root/steamapps/compatdata/<AppID>/`}</code></pre>
 
         <p>
             على Steam Deck (SteamOS)، المسارات مشابهة لكن
-            مع اختلاف بسيط في المستخدم 【3】:
+            مع اختلاف بسيط في المستخدم:
         </p>
 
         <ul>
@@ -416,7 +415,7 @@ stat ~/.steam/root/steamapps/compatdata/<AppID>/`}</code></pre>
 
         <p>
             لاحظ أن <code>~/.steam/root</code> على Steam Deck
-            يشير إلى <code>~/.local/share/Steam</code> 【2】.
+            يشير إلى <code>~/.local/share/Steam</code>.
         </p>
 
         <h2 id="save-files">أين توجد ملفات الحفظ عادةً؟</h2>
@@ -424,7 +423,7 @@ stat ~/.steam/root/steamapps/compatdata/<AppID>/`}</code></pre>
         <p>
             ملفات الحفظ (Save Files) تختلف من لعبة لأخرى،
             لكنها غالبًا تكون في أحد هذه المواقع داخل
-            البادئة 【1】:
+            البادئة:
         </p>
 
         <ul>
@@ -457,8 +456,7 @@ stat ~/.steam/root/steamapps/compatdata/<AppID>/`}</code></pre>
             <strong>ملاحظة:</strong> إذا كانت اللعبة تدعم
             <strong>Steam Cloud</strong>، فقد تكون
             ملفات الحفظ موجودة أيضًا في
-            <code>~/.steam/root/userdata/&lt;UserID&gt;/&lt;AppID&gt;/</code>
-            【3】.
+            <code>~/.steam/root/userdata/&lt;UserID&gt;/&lt;AppID&gt;/</code>.
         </p>
 
         <h2 id="troubleshooting">استكشاف الأخطاء: البادئة مفقودة</h2>
@@ -471,7 +469,7 @@ stat ~/.steam/root/steamapps/compatdata/<AppID>/`}</code></pre>
             <li>
                 <strong>اللعبة لم تُشغَّل بعد:</strong>
                 البادئة لا تُنشأ إلا عند أول
-                تشغيل للعبة عبر Proton 【2】.
+                تشغيل للعبة عبر Proton.
             </li>
             <li>
                 <strong>Proton غير مفعّل:</strong>
@@ -483,7 +481,7 @@ stat ~/.steam/root/steamapps/compatdata/<AppID>/`}</code></pre>
                 بدلًا من Proton:</strong> في هذه
                 الحالة، البادئة تكون في
                 <code>~/.wine/</code> بدلًا
-                من <code>compatdata/</code> 【1】.
+                من <code>compatdata/</code>.
             </li>
             <li>
                 <strong>اللعبة مثبتة على مكتبة
@@ -500,7 +498,7 @@ stat ~/.steam/root/steamapps/compatdata/<AppID>/`}</code></pre>
                 البادئة:</strong> انسخ
                 <code>compatdata/&lt;AppID&gt;/pfx/</code>
                 دوريًا، خاصة قبل تحديث
-                Proton 【2】.
+                Proton.
             </li>
             <li>
                 <strong>لا تعدّل ملفات البادئة
@@ -610,7 +608,7 @@ stat ~/.steam/root/steamapps/compatdata/<AppID>/`}</code></pre>
         <p>
             عادةً في
             <code>~/.steam/root/steamapps/compatdata/&lt;AppID&gt;/pfx/drive_c/users/steamuser/AppData/Local/</code>
-            أو <code>Documents</code>، حسب اللعبة 【1】.
+            أو <code>Documents</code>، حسب اللعبة.
         </p>
 
         <h3>ما الفرق بين Proton وWine العادي؟</h3>
@@ -618,21 +616,21 @@ stat ~/.steam/root/steamapps/compatdata/<AppID>/`}</code></pre>
             Proton نسخة مخصصة من Wine تأتي مع Steam،
             وتستخدم <code>compatdata/</code> لتخزين
             البادئات. Wine العادي يستخدم
-            <code>~/.wine/</code> افتراضيًا 【2】.
+            <code>~/.wine/</code> افتراضيًا.
         </p>
 
         <h3>هل يمكنني نقل بادئة Proton إلى جهاز آخر؟</h3>
         <p>
             نعم، انسخ مجلد <code>compatdata/&lt;AppID&gt;/</code>
             كاملًا. لكن قد تحتاج إلى إعادة الاقتران مع
-            Steam Cloud 【3】.
+            Steam Cloud.
         </p>
 
         <h3>كيف أعرف AppID للعبة من دون SteamDB؟</h3>
         <p>
             افتح صفحة اللعبة في متجر Steam، وستجد
             الرقم في الرابط، أو استخدم
-            <code>protontricks -l</code> 【2】.
+            <code>protontricks -l</code>.
         </p>
     </PostLayout>
 </BaseLayout>
