@@ -1,0 +1,1148 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "why-rust-became-essential-language-2026",
+    title: "لماذا أصبحت لغة Rust خياراً أساسياً في 2026؟",
+    metaTitle: "لماذا Rust خيار أساسي في 2026: الأمان والأداء والاعتماد",
+    description:
+        "تحليل معمق لصعود Rust في 2026: أمان الذاكرة (70% من الثغرات)، الأداء القريب من C/C++، التزامن الآمن، دخول نواة لينكس، إعادة كتابة Amazon وShopify وAnthropic، تطوير الويب، وحدود اللغة.",
+    keywords: [
+        "Rust 2026",
+        "لماذا Rust",
+        "أمان الذاكرة Rust",
+        "Rust vs C++",
+        "Rust Linux kernel",
+        "Rust web development",
+        "Rust production",
+        "Rust adoption 2026",
+        "Rust memory safety",
+        "Rust performance",
+        "تعلم Rust",
+        "Rust ecosystem",
+    ],
+    category: "برمجة",
+    author: "طلال عمران",
+    date: "21 ديسمبر 2026",
+    pubDate: new Date("2026-12-21"),
+    tags: ["Rust", "برمجة", "أمان", "أداء", "أنظمة", "مفتوح المصدر"],
+    thumbnail: "/images/why-rust-became-essential-language-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: لماذا Rust الآن؟" },
+    { id: "memory-safety-crisis", label: "أزمة أمان الذاكرة: 70% من الثغرات" },
+    { id: "performance", label: "الأداء: قريب من C دون ثمن الأمان" },
+    { id: "concurrency", label: "التزامن الآمن: 'الخوف' يصبح ميزة" },
+    { id: "linux-kernel", label: "نواة لينكس: انتهاء 'التجربة' وبدء التبني" },
+    { id: "production", label: "الإنتاج: Amazon وShopify وAnthropic" },
+    { id: "web-development", label: "تطوير الويب: Axum وTopcoat وLoco" },
+    { id: "ai-infrastructure", label: "البنية التحتية للذكاء الاصطناعي" },
+    { id: "ecosystem", label: "المنظومة والأدوات: Cargo وClippy" },
+    { id: "the-costs", label: "الثمن: أوقات الترجمة وasync والمنحنى" },
+    { id: "who-should-use", label: "من يستخدم Rust؟ دليل القرار" },
+    { id: "best-practices", label: "أفضل الممارسات في كتابة Rust" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم تعد Rust "لغة المستقبل". أصبحت لغة الحاضر
+            في الأماكن التي لا تحتمل الخطأ. نواة لينكس تدمجها،
+            وAmazon تعيد كتابة خدمات Java بها، وShopify
+            يخدم بها عشرات المليارات من الطلبات يوميًا،
+            وAnthropic بنت بها واجهة Claude API. في
+            استبيان Stack Overflow 2026، تجاوزت Rust
+            لغتي PHP وGo في الاستخدام، ووصلت إلى
+            <strong>18%</strong> من المطورين، مع
+            نسبة إعجاب <strong>67.4%</strong> —
+            من أعلى النسب في التاريخ.
+        </p>
+
+        <p>
+            لكن "لماذا"؟ ليست الإجابة "لأنها سريعة" أو "لأنها
+            جديدة". الإجابة أعمق: <strong>Rust تحل مشكلة
+            لم تستطع C وC++ حلها</strong> — أمان الذاكرة
+            دون التضحية بالأداء. في عالم أصبحت فيه
+            الثغرات الأمنية خطرًا على الأمن القومي،
+            لم يعد هذا ترفًا هندسيًا. هذا الدليل
+            يفكك الأسباب التقنية والاقتصادية
+            والاستراتيجية التي جعلت Rust خيارًا
+            أساسيًا، ويشرح أيضًا ثمنها.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: لماذا Rust الآن؟</h2>
+
+        <p>
+            الجدول التالي يلخص الأسباب الرئيسية التي تجعل Rust
+            خيارًا أساسيًا في 2026، مع الدليل العملي لكل سبب:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">السبب</th>
+                            <th class="px-4 py-2 font-semibold">ما يعنيه</th>
+                            <th class="px-4 py-2 font-semibold">الدليل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>أمان الذاكرة</strong></td>
+                            <td class="px-4 py-2">نظام الملكية يمنع Use-After-Free وBuffer Overflow وقت الترجمة</td>
+                            <td class="px-4 py-2">70% من ثغرات Microsoft من أخطاء أمان الذاكرة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الأداء</strong></td>
+                            <td class="px-4 py-2">قريب من C/C++ دون جامع قمامة</td>
+                            <td class="px-4 py-2">Rust آمن يعمل بـ0.99–1.03× من C في 12 معيارًا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التزامن الآمن</strong></td>
+                            <td class="px-4 py-2">الأنواع تمنع Data Races وقت الترجمة</td>
+                            <td class="px-4 py-2">"Fearless Concurrency"</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>نواة لينكس</strong></td>
+                            <td class="px-4 py-2">Rust لم تعد تجريبية في النواة</td>
+                            <td class="px-4 py-2">"Rust Experiment concluded successfully"</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الإنتاج</strong></td>
+                            <td class="px-4 py-2">شركات كبرى تعيد كتابة خدماتها</td>
+                            <td class="px-4 py-2">Amazon: خفض RAM 10–30%، Shopify: نصف CPU</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الويب</strong></td>
+                            <td class="px-4 py-2">أطر ناضجة (Axum، Topcoat، Loco)</td>
+                            <td class="px-4 py-2">850 ألف تحميل يومي لـcrates.io</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الذكاء الاصطناعي</strong></td>
+                            <td class="px-4 py-2">بنية تحتية عالية الأداء</td>
+                            <td class="px-4 py-2">Anthropic: خفض CPU 70% في Claude API</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="memory-safety-crisis">أزمة أمان الذاكرة: 70% من الثغرات</h2>
+
+        <p>
+            <img
+                src="/images/articles/why-rust-became-essential-language-2026/01.webp"
+                alt="لماذا أصبحت Rust خياراً أساسياً"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            الإجابة الأولى والأهم: <strong>أمان الذاكرة</strong>. مركز أبحاث
+            أمن Microsoft (MSRC) كرر لسنوات أن حوالي <strong>70% من
+            الثغرات الأمنية</strong> التي يعالجها سببها أخطاء في
+            أمان الذاكرة: استخدام الذاكرة بعد تحريرها
+            (Use-After-Free)، والوصول خارج الحدود
+            (Buffer Overflow)، والقراءة من ذاكرة
+            غير مهيأة.
+        </p>
+
+        <p>
+            هذه ليست مشكلة "كود سيئ". إنها <strong>خاصية
+            للغات C وC++</strong>. فيهما، المبرمج مسؤول
+            يدويًا عن كل بايت: متى يُخصص، ومتى يُحرر،
+            ومتى يكون الوصول آمنًا. أي خطأ صغير —
+            نسيان تحرير، أو تحرير مرتين، أو مؤشر
+            يشير إلى مكان خاطئ — يتحول إلى ثغرة
+            قابلة للاستغلال. يمكن أن تتحول
+            إلى اختراق كامل للنظام.
+        </p>
+
+        <p>
+            Rust تحل هذه المشكلة من الجذر. <strong>نظام
+            الملكية (Ownership)</strong> يضمن أن كل
+            قيمة لها مالك واحد، وأن الذاكرة تُحرر
+            تلقائيًا عندما يخرج المالك من النطاق.
+            <strong>المقترضات (Borrowing)</strong>
+            تمنع وجود مرجع قابل للتعديل ومراجع
+            أخرى في نفس الوقت. <strong>التحقق من
+            العمر (Lifetimes)</strong> يضمن أن
+            المراجع لا تعيش أطول من البيانات
+            التي تشير إليها.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// Rust يمنع Use-After-Free وقت الترجمة
+fn main() {
+    let s = String::from("hello");
+    let r = &s;
+    drop(s); // خطأ: لا يمكن تحرير s بينما r يشير إليه
+    println!("{}", r);
+}
+
+// Rust يمنع Data Race وقت الترجمة
+use std::thread;
+fn race() {
+    let mut data = vec![1, 2, 3];
+    let r = &mut data;
+    thread::spawn(move || { r.push(4); });
+    // خطأ: r مستعار بشكل قابل للتعديل، لا يمكن نقله
+}`}</code></pre>
+
+        <p>
+            النتيجة: <strong>فئات كاملة من الثغرات تختفي</strong>
+            — لا لأن المبرمج أصبح أكثر حذرًا، بل لأن
+            المترجم يرفض الكود غير الآمن. هذا هو
+            الفرق بين "اكتشاف الخطأ لاحقًا" و"منعه
+            من الوجود أصلًا".
+        </p>
+
+        <p>
+            في 2026، لم يعد هذا موقفًا هندسيًا فقط.
+            <strong>البيت الأبيض (2024)</strong> و
+            <strong>NSA/CISA (2025)</strong> أصدرا
+            إرشادات تعتبر أمان الذاكرة "متطلبًا
+            للأمن القومي"، وتوصي بالانتقال إلى
+            لغات آمنة الذاكرة.
+            هذا يحول Rust من "خيار تقني" إلى
+            "خيار سياسي واستراتيجي".
+        </p>
+
+        <h2 id="performance">الأداء: قريب من C دون ثمن الأمان</h2>
+
+        <p>
+            الاعتراض القديم على اللغات الآمنة كان: "الأمان
+            يأتي على حساب الأداء". Rust تكسر هذه
+            المعادلة. دراسة IEEE Access (أكتوبر
+            2026) قاست 12 معيارًا على 10 لغات،
+            ووجدت أن <strong>Rust الآمنة تعمل بمعدل
+            0.99 إلى 1.03 مرة من C</strong>، و
+            <strong>ذاكرتها 1.03 إلى 1.10 مرة</strong>
+            من C.
+        </p>
+
+        <p>
+            هذا يعني أنك <strong>تحصل على أمان الذاكرة
+            تقريبًا مجانًا</strong>. للمقارنة،
+            اللغات التي تفرض الأمان في وقت
+            التشغيل (مثل Go وJava وC#) تدفع
+            ثمنًا كبيرًا: <strong>1.7 إلى 2.9
+            مرة</strong> من زمن Rust، وذاكرة
+            أكبر.
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">اللغة</th>
+                            <th class="px-4 py-2 font-semibold">الزمن النسبي</th>
+                            <th class="px-4 py-2 font-semibold">الذاكرة النسبية</th>
+                            <th class="px-4 py-2 font-semibold">الأمان</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>C</strong></td>
+                            <td class="px-4 py-2">1.00×</td>
+                            <td class="px-4 py-2">1.00×</td>
+                            <td class="px-4 py-2">يدوي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Rust</strong></td>
+                            <td class="px-4 py-2">0.99–1.03×</td>
+                            <td class="px-4 py-2">1.03–1.10×</td>
+                            <td class="px-4 py-2">وقت الترجمة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Go</strong></td>
+                            <td class="px-4 py-2">1.7–2.9×</td>
+                            <td class="px-4 py-2">1.6–1.9×</td>
+                            <td class="px-4 py-2">جامع قمامة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Java / C#</strong></td>
+                            <td class="px-4 py-2">1.7–2.9×</td>
+                            <td class="px-4 py-2">1.6–1.9×</td>
+                            <td class="px-4 py-2">وقت التشغيل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Python</strong></td>
+                            <td class="px-4 py-2">~30×</td>
+                            <td class="px-4 py-2">~5×</td>
+                            <td class="px-4 py-2">ديناميكي</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p>
+            هذه الأرقام لا تعني أن Rust "أسرع من C" في
+            كل شيء. تعني أنها <strong>في نفس الفئة</strong>،
+            مع فارق صغير. هذا يفتح الباب لاستخدام
+            Rust في الأنظمة التي كانت C وC++
+            تحتكرها: أنظمة التشغيل، والمتصفحات،
+            وقواعد البيانات، ومحركات الألعاب.
+        </p>
+
+        <h2 id="concurrency">التزامن الآمن: "الخوف" يصبح ميزة</h2>
+
+        <p>
+            التزامن (Concurrency) هو المكان الذي تتلاشى فيه
+            الحدود بين الأداء والأمان. في C وC++،
+            كتابة كود متزامن صحيح صعبة: Data
+            Races، وDeadlocks، وUse-After-Free
+            بين الخيوط. Rust تجعل هذه الأخطاء
+            <strong>مستحيلة في الكود الآمن</strong>.
+        </p>
+
+        <p>
+            نظام الأنواع في Rust يفرض قواعد
+            صارمة: يمكنك إما أن يكون لديك
+            <strong>مراجع متعددة للقراءة</strong>،
+            أو <strong>مرجع واحد قابل للتعديل</strong>،
+            لكن ليس الاثنين معًا. هذا يمنع
+            Data Races وقت الترجمة، دون
+            الحاجة إلى أقفال ثقيلة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`use std::sync::{Arc, Mutex};
+use std::thread;
+
+fn main() {
+    let counter = Arc::new(Mutex::new(0));
+    let mut handles = vec![];
+
+    for _ in 0..10 {
+        let counter = Arc::clone(&counter);
+        let handle = thread::spawn(move || {
+            let mut num = counter.lock().unwrap();
+            *num += 1;
+        });
+        handles.push(handle);
+    }
+
+    for handle in handles {
+        handle.join().unwrap();
+    }
+
+    println!("Result: {}", *counter.lock().unwrap());
+}`}</code></pre>
+
+        <p>
+            هذا الكود يبدو بسيطًا، لكنه كان سيكون
+            كابوسًا في C. في Rust، المترجم
+            يضمن أن الوصول إلى <code>counter</code>
+            محمي بالقفل، وأنه لا يمكن استخدامه
+            بعد تدميره. هذه هي "Fearless
+            Concurrency" التي يشتهر بها Rust.
+        </p>
+
+        <h2 id="linux-kernel">نواة لينكس: انتهاء "التجربة" وبدء التبني</h2>
+
+        <p>
+            دعم Rust في نواة لينكس بدأ كتجربة في
+            الإصدار 6.1 (2022). في 2026،
+            انتهت التجربة <strong>بنجاح</strong>.
+            رسالة على قائمة بريد نواة لينكس
+            (فبراير 2026) تقول صراحة:
+            <em>"Rust في النواة ككل لم تعد
+            تجريبية. 'تجربة Rust' انتهت
+            بنجاح"</em>.
+        </p>
+
+        <p>
+            التبني بدأ فعليًا:
+        </p>
+
+        <ul>
+            <li>
+                <strong>مشغّل Binder:</strong> مشغّل
+                أندرويد الأساسي، مكتوب
+                بـRust، في النواة الرئيسية.
+            </li>
+            <li>
+                <strong>مشغّلات GPU (DRM):</strong>
+                جهود كبيرة لكتابة
+                مشغّلات الرسوميات
+                بـRust.
+            </li>
+            <li>
+                <strong>مشغّلات الشبكة (PHY):</strong>
+                بعض المشغّلات دخلت
+                بالفعل.
+            </li>
+            <li>
+                <strong>مشغّل NVMe تجريبي:</strong>
+                يختبر واجهات Rust
+                في طبقة الكتل
+                (Block Layer).
+            </li>
+        </ul>
+
+        <p>
+            دخول Rust إلى النواة ليس رمزيًا. إنه
+            يعني أن <strong>أكبر مشروع برمجي
+            مفتوح المصدر في التاريخ</strong>
+            يعترف بأن C وحدها لم تعد كافية
+            لضمان أمان الأنظمة. هذا
+            يعطي Rust شرعية لا يمكن
+            لأي لغة جديدة الحصول عليها
+            بسهولة.
+        </p>
+
+        <h2 id="production">الإنتاج: Amazon وShopify وAnthropic</h2>
+
+        <p>
+            في 2026، لم تعد Rust "لغة مختبرات".
+            الشركات الكبرى تستخدمها في
+            الإنتاج، والأرقام تتحدث:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Amazon:</strong> تعيد كتابة
+                خدمات Java بـRust لمواجهة
+                نقص الذاكرة الناجم عن
+                الذكاء الاصطناعي. التبديل
+                وحده يوفر <strong>10–30%
+                من ذاكرة النظام</strong>،
+                وبعض الخدمات خفضت
+                DRAM وCPU بنسبة
+                تصل إلى <strong>90%</strong>.
+            </li>
+            <li>
+                <strong>Shopify:</strong> أعدت
+                كتابة Storefront Renderer
+                (الذي يخدم 5.5% من
+                مواقع الويب) بـRust.
+                النتيجة: <strong>نصف
+                استخدام CPU</strong>،
+                <strong>نصف زمن
+                الاستجابة</strong>،
+                وصفحات أسرع
+                <strong>3 مرات</strong>.
+            </li>
+            <li>
+                <strong>Anthropic:</strong> نقلت
+                Claude Messages API
+                من Python إلى Rust.
+                النتيجة: <strong>خفض
+                استخدام الذاكرة 80%</strong>،
+                و<strong>خفض استهلاك
+                CPU لكل طلب 70%</strong>.
+            </li>
+            <li>
+                <strong>الأجهزة الطبية:</strong>
+                Rust تعمل في
+                الإنتاج في أجهزة
+                تحليل EEG في
+                وحدات العناية
+                المركزة.
+            </li>
+        </ul>
+
+        <p>
+            هذه ليست حالات معزولة. إنها نمط:
+            عندما يصبح الأداء والذاكرة
+            والأمان قيودًا حقيقية،
+            Rust تظهر كحل. الشركات
+            لا تتبنى Rust لأنها
+            "لغة رائجة"، بل لأنها
+            <strong>تقلل التكلفة
+            التشغيلية</strong>
+            وتقلل المخاطر.
+        </p>
+
+        <h2 id="web-development">تطوير الويب: Axum وTopcoat وLoco</h2>
+
+        <p>
+            لسنوات، كانت الحجة ضد Rust في الويب:
+            "رائعة للأداء، لكن تجربة المطور
+            سيئة". في 2026، تغير هذا.
+            <strong>Axum</strong> (من فريق
+            Tokio) أصبح واحدًا من
+            أسرع أطر الويب وأكثرها
+            استخدامًا. <strong>Topcoat</strong>
+            (2026) يقدم نموذجًا
+            ثوريًا: بدلًا من
+            WebAssembly، يترجم
+            تعبيرات Rust
+            الآمنة إلى
+            JavaScript
+            للمتصفح،
+            مما يلغي
+            حجم WASM
+            وتسلسل
+            البيانات.
+        </p>
+
+        <p>
+            <strong>Loco.rs</strong> و<strong>cot.rs</strong>
+            يقدمان تجربة "Django-like" لـRust:
+            ORM، ولوحات إدارة،
+            ومهام خلفية. ليست
+            ناضجة مثل Django
+            بعد، لكنها تقلص
+            الفجوة بسرعة.
+        </p>
+
+        <p>
+            الأرقام تدعم ذلك: <strong>850 ألف
+            تحميل يومي</strong> لـcrates.io
+            في فئة الويب، و<strong>25 ألف
+            نجمة</strong> على GitHub.
+            تطوير
+            الويب هو ثالث
+            أكثر استخدام
+            لـRust.
+        </p>
+
+        <h2 id="ai-infrastructure">البنية التحتية للذكاء الاصطناعي</h2>
+
+        <p>
+            المفاجأة في 2026: <strong>الذكاء
+            الاصطناعي يفضل Rust</strong>.
+            ليس لأن Rust "ذكاء اصطناعي"،
+            بل لأن البنية التحتية
+            للذكاء الاصطناعي
+            تحتاج إلى أداء
+            وأمان وذاكرة
+            منخفضة.
+        </p>
+
+        <p>
+            عندما تكون كل عملية
+            استدلال مكلفة، فإن
+            خفض استهلاك الذاكرة
+            وCPU بنسبة 70%
+            (كما فعلت Anthropic)
+            يعني توفيرًا
+            هائلًا. وعندما
+            يكون الكود يعمل
+            على بيانات
+            حساسة، فإن
+            أمان الذاكرة
+            ليس رفاهية.
+        </p>
+
+        <p>
+            كما أن <strong>وكلاء الذكاء
+            الاصطناعي يكتبون
+            Rust أفضل من
+            C++</strong>. السبب:
+            مترجم Rust
+            يعطي أخطاء
+            دقيقة ومفصلة،
+            وكل خطأ
+            هو "بيانات
+            تدريب"
+            للنموذج.
+            النتيجة:
+            Codex وClaude
+            Code أنجزا
+            إعادة
+            كتابة
+            مشاريع
+            C/C++
+            قديمة
+            بـRust
+            بسرعة
+            تصل
+            إلى
+            <strong>60×</strong>.
+        </p>
+
+        <h2 id="ecosystem">المنظومة والأدوات: Cargo وClippy</h2>
+
+        <p>
+            Rust ليست لغة فقط؛ إنها <strong>منظومة
+            متكاملة</strong>. الأدوات
+            الأساسية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Cargo:</strong> مدير الحزم
+                والبناء والاختبار
+                والتوثيق، في
+                أداة واحدة.
+                لا حاجة
+                إلى
+                Makefile
+                أو
+                CMake.
+            </li>
+            <li>
+                <strong>rustup:</strong> إدارة
+                سلاسل
+                الأدوات
+                (toolchains)
+                والإصدارات.
+            </li>
+            <li>
+                <strong>Clippy:</strong> محلل
+                ثابت
+                يكتشف
+                الأخطاء
+                الشائعة
+                ويقترح
+                تحسينات.
+            </li>
+            <li>
+                <strong>rustfmt:</strong> تنسيق
+                تلقائي
+                موحد.
+            </li>
+            <li>
+                <strong>crates.io:</strong> أكثر
+                من
+                180
+                ألف
+                حزمة
+                (crate)
+                متاحة.
+            </li>
+        </ul>
+
+        <p>
+            هذه المنظومة تجعل تجربة
+            Rust "بطارية مرفقة"
+            (Batteries Included)،
+            على عكس C++
+            التي تعتمد
+            على
+            مزيج
+            من
+            الأدوات
+            المجزأة.
+        </p>
+
+        <h2 id="the-costs">الثمن: أوقات الترجمة وasync والمنحنى</h2>
+
+        <p>
+            Rust ليست مثالية. من الصادق
+            أن نذكر الثمن:
+        </p>
+
+        <ul>
+            <li>
+                <strong>أوقات الترجمة:</strong>
+                المشاريع
+                الكبيرة
+                قد
+                تستغرق
+                دقائق
+                للبناء.
+                التبعيات
+                الكثيرة
+                (مثل
+                أطر
+                الويب)
+                تزيد
+                الأمر
+                سوءًا.
+            </li>
+            <li>
+                <strong>async صعب:</strong>
+                نموذج
+                async
+                في
+                Rust
+                قوي،
+                لكن
+                تصحيح
+                الأخطاء
+                (backtraces)
+                فوضوي،
+                و<code>Pin</code>
+                و<code>Future</code>
+                منحنى
+                تعلم
+                حاد.
+            </li>
+            <li>
+                <strong>المنظومة مجزأة:</strong>
+                في
+                الويب،
+                تختار
+                كل
+                مكوّن
+                بنفسك
+                (ORM،
+                قوالب،
+                مصادقة).
+                هذا
+                مرن
+                للمحترفين،
+                مرهق
+                للمبتدئين.
+            </li>
+            <li>
+                <strong>منحنى التعلم:</strong>
+                نظام
+                الملكية
+                والمقترضات
+                وأعمار
+                المراجع
+                تتطلب
+                تفكيرًا
+                جديدًا.
+                المبرمجون
+                القادمون
+                من
+                Python
+                أو
+                JavaScript
+                قد
+                يجدون
+                صعوبة
+                في
+                البداية.
+            </li>
+        </ul>
+
+        <p>
+            لكن هذه العيوب <strong>تتراجع مع
+            النضج</strong>. أدوات مثل
+            RustRover
+            وrust-analyzer
+            حسّنت
+            تجربة
+            التطوير.
+            والمجتمع
+            ينتج
+            أطرًا
+            "بطارية
+            مرفقة"
+            (Loco،
+            Topcoat)
+            تقلل
+            الحاجة
+            إلى
+            الاختيار
+            اليدوي.
+        </p>
+
+        <h2 id="who-should-use">من يستخدم Rust؟ دليل القرار</h2>
+
+        <ul>
+            <li>
+                <strong>استخدم Rust إذا:</strong>
+                كنت
+                تبني
+                أنظمة
+                حساسة
+                للأمان
+                (نواة،
+                مشغّلات،
+                تشفير)،
+                أو
+                تحتاج
+                إلى
+                أقصى
+                أداء
+                مع
+                أمان
+                الذاكرة،
+                أو
+                تعمل
+                على
+                بنية
+                تحتية
+                للذكاء
+                الاصطناعي،
+                أو
+                تريد
+                كودًا
+                يعيش
+                لسنوات
+                دون
+                ثغرات
+                ذاكرة.
+            </li>
+            <li>
+                <strong>لا تستخدم Rust إذا:</strong>
+                كان
+                مشروعك
+                نموذجًا
+                أوليًا
+                سريعًا،
+                أو
+                فريقك
+                صغير
+                ولا
+                يملك
+                وقتًا
+                لمنحنى
+                التعلم،
+                أو
+                كنت
+                تبني
+                تطبيق
+                ويب
+                بسيطًا
+                حيث
+                Python
+                أو
+                Node.js
+                كافيان.
+            </li>
+            <li>
+                <strong>استخدم Rust تدريجيًا:</strong>
+                ابدأ
+                بمكوّن
+                واحد
+                حساس
+                (مثل
+                خدمة
+                معالجة
+                بيانات،
+                أو
+                وحدة
+                WASM)،
+                ثم
+                وسّع
+                الاستخدام
+                حسب
+                الحاجة.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في كتابة Rust</h2>
+
+        <ul>
+            <li>
+                <strong>اجعل الكود الآمن هو
+                الافتراضي:</strong> لا
+                تستخدم
+                <code>unsafe</code>
+                إلا
+                عند
+                الضرورة
+                القصوى،
+                ووثّق
+                السبب.
+            </li>
+            <li>
+                <strong>استخدم <code>Result</code>
+                و<code>Option</code>
+                بدلًا من
+                <code>panic!</code>:</strong>
+                الأخطاء
+                جزء
+                من
+                التوقيع.
+            </li>
+            <li>
+                <strong>استخدم <code>?</code>
+                لتمرير الأخطاء:</strong>
+                كود
+                أنظف
+                وأقل
+                تكرارًا.
+            </li>
+            <li>
+                <strong>شغّل Clippy في CI:</strong>
+                <code>cargo clippy --
+                -D warnings</code>.
+            </li>
+            <li>
+                <strong>اكتب اختبارات
+                ووثّق</strong>
+                مع
+                <code>cargo test</code>
+                و<code>cargo doc</code>.
+            </li>
+            <li>
+                <strong>لا تبالغ في
+                التجريد:</strong>
+                أحيانًا
+                الكود
+                المباشر
+                أفضل
+                من
+                سلسلة
+                traits
+                معقدة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تحتاج إلى أمان
+                الذاكرة؟ ← <strong>Rust
+                تمنع 70% من
+                الثغرات</strong>
+            </li>
+            <li>
+                هل تحتاج إلى أداء
+                قريب من C؟ ←
+                <strong>0.99–1.03×</strong>
+            </li>
+            <li>
+                هل تعمل على نواة
+                أو مشغّلات؟ ←
+                <strong>Rust
+                مدعومة رسميًا</strong>
+            </li>
+            <li>
+                هل تبني بنية
+                تحتية للذكاء
+                الاصطناعي؟ ←
+                <strong>Rust
+                توفر ذاكرة
+                وCPU</strong>
+            </li>
+            <li>
+                هل فريقك مستعد
+                لمنحنى التعلم؟ ←
+                <strong>إذا لا،
+                ابدأ تدريجيًا</strong>
+            </li>
+            <li>
+                هل تحتاج إلى
+                أطر ويب
+                ناضجة؟ ←
+                <strong>Axum
+                وLoco
+                وTopcoat</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://www.rust-lang.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Rust — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://doc.rust-lang.org/book/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    The Rust Programming Language — Official Book
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://doc.rust-lang.org/rust-by-example/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Rust by Example
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/rust-lang/rustlings"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Rustlings — Small Exercises to Get Started
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://crates.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    crates.io — The Rust Package Registry
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/rust-lang/rust"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Rust — GitHub Repository
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://blog.rust-lang.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Rust Blog — Official Updates
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل Rust بديل كامل لـC++؟</h3>
+        <p>
+            ليست بديلًا كاملًا <em>اليوم</em>.
+            C++ لديها
+            عقود من
+            المكتبات
+            والأطر
+            والأدوات.
+            لكن Rust
+            تتفوق
+            في
+            الأمان
+            والتزامن
+            وتجربة
+            البناء.
+            كثير من
+            المشاريع
+            الجديدة
+            تختار
+            Rust،
+            والمشاريع
+            القديمة
+            تُهاجر
+            تدريجيًا.
+        </p>
+
+        <h3>هل Rust أسرع من C++؟</h3>
+        <p>
+            عادةً،
+            في
+            نفس
+            الفئة.
+            دراسة
+            IEEE
+            وجدت
+            أن
+            Rust
+            تعمل
+            بـ0.99–1.03×
+            من
+            C،
+            وأحيانًا
+            تتفوق
+            في
+            التزامن.
+            الفرق
+            ليس
+            "أسرع
+            بكثير"،
+            بل
+            "نفس
+            السرعة
+            مع
+            أمان
+            أكبر".
+        </p>
+
+        <h3>هل Rust صعبة التعلم؟</h3>
+        <p>
+            نعم،
+            نظام
+            الملكية
+            والمقترضات
+            يتطلب
+            تفكيرًا
+            جديدًا.
+            لكن
+            المنحنى
+            ليس
+            مستحيلًا.
+            مع
+            Rustlings
+            والكتاب
+            الرسمي،
+            يمكن
+            لمبرمج
+            متمرس
+            أن
+            يصبح
+            منتجًا
+            في
+            أسابيع.
+        </p>
+
+        <h3>هل Rust مناسبة لتطوير الويب؟</h3>
+        <p>
+            نعم،
+            خاصة
+            للخدمات
+            الخلفية
+            عالية
+            الأداء.
+            Axum
+            وLoco
+            وTopcoat
+            توفر
+            تجربة
+            ناضجة
+            نسبيًا.
+            لكن
+            إذا
+            كنت
+            تريد
+            "بطارية
+            مرفقة"
+            مثل
+            Django،
+            فقد
+            تجد
+            Rust
+            أكثر
+            يدوية.
+        </p>
+    </PostLayout>
+</BaseLayout>
