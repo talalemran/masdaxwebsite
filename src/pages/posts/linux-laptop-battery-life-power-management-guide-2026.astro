@@ -1,0 +1,1023 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "linux-laptop-battery-life-power-management-guide-2026",
+    title: "تحسين عمر البطارية وإدارة الطاقة على لابتوبات لينكس: دليل شامل 2026",
+    metaTitle: "تحسين عمر بطارية لابتوب لينكس 2026: TLP وPowertop والتحسينات",
+    description:
+        "دليل معمق لتحسين عمر البطارية على لابتوبات لينكس في 2026: TLP، powertop، auto-cpufreq، شحن البطارية، إدارة النوم والسبات، intel_pstate وamd-pstate، thermald، والتحسينات العتادية، مع حلول عملية.",
+    keywords: [
+        "تحسين عمر البطارية لينكس",
+        "Linux laptop battery life 2026",
+        "TLP Linux",
+        "powertop",
+        "auto-cpufreq",
+        "حد شحن البطارية لينكس",
+        "s2idle S3 Linux",
+        "hibernate Linux",
+        "intel_pstate",
+        "amd-pstate",
+        "thermald",
+        "power-profiles-daemon",
+        "إدارة الطاقة لينكس",
+        "بطارية لابتوب لينكس",
+    ],
+    category: "لينكس",
+    author: "طلال عمران",
+    date: "22 ديسمبر 2026",
+    pubDate: new Date("2026-12-22"),
+    tags: ["لينكس", "بطارية", "إدارة الطاقة", "TLP", "لابتوب", "تحسين"],
+    thumbnail: "/images/linux-laptop-battery-life-power-management-guide-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة تحسين البطارية في لينكس" },
+    { id: "the-landscape", label: "المشهد في 2026: لماذا تستهلك البطارية أكثر؟" },
+    { id: "tlp", label: "TLP: مدير الطاقة الشامل" },
+    { id: "powertop", label: "powertop: التشخيص قبل التحسين" },
+    { id: "auto-cpufreq", label: "auto-cpufreq: البديل الحديث" },
+    { id: "charge-thresholds", label: "حدود شحن البطارية: إطالة العمر الافتراضي" },
+    { id: "sleep", label: "النوم والسبات: s2idle مقابل S3 وhibernate" },
+    { id: "cpu-governors", label: "حاكم المعالج وintel_pstate/amd-pstate" },
+    { id: "thermald", label: "thermald وإدارة الحرارة" },
+    { id: "power-profiles", label: "power-profiles-daemon مقابل TLP" },
+    { id: "undervolt", label: "undervolting وضبط حدود الطاقة" },
+    { id: "troubleshooting", label: "استكشاف الأخطاء: البطارية تنفد بسرعة" },
+    { id: "best-practices", label: "أفضل الممارسات في إدارة الطاقة" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد عمر البطارية على لينكس "مشكلة مزمنة" كما كان
+            في العقد الماضي. الأدوات نضجت، والتعريفات تحسنت، والأجهزة
+            الحديثة أصبحت تدعم إدارة طاقة أكثر ذكاءً. لكن الفجوة لا تزال
+            موجودة: لابتوب جديد قد يعمل 10 ساعات على ويندوز و6 ساعات
+            على لينكس، ليس لأن لينكس "أسوأ"، بل لأن <strong>إدارة
+            الطاقة تحتاج إلى ضبط</strong> لا يفعله أي نظام تلقائيًا
+            بشكل مثالي.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بقائمة أدوات. إنه يفكك أسباب استهلاك
+            الطاقة: من <strong>حاكم المعالج</strong> الذي يحدد سرعة
+            CPU، إلى <strong>حدود شحن البطارية</strong> التي تطيل
+            عمرها الافتراضي، إلى <strong>إدارة النوم</strong>
+            التي تحدد كم تفقد من البطارية أثناء إغلاق الغطاء.
+            سنمر على <strong>TLP</strong> و<strong>powertop</strong>
+            و<strong>auto-cpufreq</strong> و<strong>thermald</strong>،
+            وعلى أدوات مثل <code>cpupower</code>، مع أوامر جاهزة
+            وأفضل الممارسات.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة تحسين البطارية في لينكس</h2>
+
+        <p>
+            الجدول التالي يلخص الأدوات والمكوّنات الرئيسية التي تحدد
+            استهلاك البطارية، مع الوظيفة التي يقوم بها كل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المكوّن / الأداة</th>
+                            <th class="px-4 py-2 font-semibold">ما يتحكم فيه</th>
+                            <th class="px-4 py-2 font-semibold">التأثير على البطارية</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>TLP</strong></td>
+                            <td class="px-4 py-2">CPU، USB، PCIe، القرص الصلب، الشبكة، الشحن</td>
+                            <td class="px-4 py-2">شامل، يقلل الاستهلاك 30–50% في الخمول</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>powertop</strong></td>
+                            <td class="px-4 py-2">تشخيص المستهلكين</td>
+                            <td class="px-4 py-2">يكشف العمليات/الأجهزة التي تمنع النوم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>auto-cpufreq</strong></td>
+                            <td class="px-4 py-2">تردد CPU والحاكم وTurbo</td>
+                            <td class="px-4 py-2">يبدل تلقائيًا حسب الطاقة والحرارة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>حدود الشحن</strong></td>
+                            <td class="px-4 py-2">نسبة الشحن القصوى</td>
+                            <td class="px-4 py-2">يقلل تدهور البطارية على المدى الطويل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>s2idle / S3 / Hibernate</strong></td>
+                            <td class="px-4 py-2">حالة النوم</td>
+                            <td class="px-4 py-2">يحدد استهلاك البطارية أثناء إغلاق الغطاء</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>intel_pstate / amd-pstate</strong></td>
+                            <td class="px-4 py-2">تحكم المعالج في التردد</td>
+                            <td class="px-4 py-2">يحدد كفاءة CPU في الخمول والحمل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>thermald</strong></td>
+                            <td class="px-4 py-2">الحرارة</td>
+                            <td class="px-4 py-2">يمنع overheating الذي يسبب throttling</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>power-profiles-daemon</strong></td>
+                            <td class="px-4 py-2">ملفات تعريف الطاقة</td>
+                            <td class="px-4 py-2">مدمج مع GNOME/KDE، لكنه أقل عمقًا من TLP</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="the-landscape">المشهد في 2026: لماذا تستهلك البطارية أكثر؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/linux-laptop-battery-life-power-management-guide-2026/01.webp"
+                alt="تحسين عمر البطارية على لابتوبات لينكس"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            قبل الغوص في الأدوات، يجب فهم الأسباب الجذرية. لابتوبات لينكس
+            تستهلك طاقة أكثر من ويندوز لعدة أسباب:
+        </p>
+
+        <ul>
+            <li>
+                <strong>حاكم المعالج الافتراضي:</strong> قد يعمل
+                CPU على <code>performance</code> مع تفعيل
+                Turbo Boost حتى عندما يكون على البطارية،
+                بدلًا من خفض التردد لتوفير
+                الطاقة.
+            </li>
+            <li>
+                <strong>إدارة النوم:</strong> بعض اللابتوبات
+                الحديثة تستخدم <strong>s2idle</strong>
+                (نوم خفيف) بدلًا من <strong>S3</strong>
+                (نوم عميق)، مما يستهلك 3–5% من
+                البطارية في الساعة أثناء
+                النوم.
+            </li>
+            <li>
+                <strong>الأجهزة التي تمنع النوم:</strong> بطاقات
+                الشبكة أو USB أو تخزين FUSE قد تمنع
+                النظام من الدخول في نوم عميق،
+                فيبقى "مستيقظًا" ويستهلك
+                البطارية.
+            </li>
+            <li>
+                <strong>عدم وجود حد شحن:</strong> إبقاء
+                البطارية مشحونة 100% طوال
+                الوقت يسرع تدهورها.
+            </li>
+        </ul>
+
+        <h2 id="tlp">TLP: مدير الطاقة الشامل</h2>
+
+        <p>
+            <strong>TLP</strong> هو الأداة الأشهر والأكثر شمولًا لإدارة
+            الطاقة على لينكس. يعمل كخدمة خلفية تطبق إعدادات
+            مختلفة حسب مصدر الطاقة (AC أو بطارية). يشمل
+            تأثيره: CPU، وUSB، وPCIe، والقرص الصلب،
+            والشبكة اللاسلكية، والشاشة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تثبيت TLP على Ubuntu/Debian
+sudo apt install tlp tlp-rdw
+
+# تفعيل الخدمة
+sudo systemctl enable --now tlp
+
+# عرض حالة البطارية والصحة
+sudo tlp-stat -s
+sudo tlp-stat -b`}</code></pre>
+
+        <p>
+            TLP يطبق ملفات تعريف جاهزة: <code>performance</code> على
+            AC، و<code>balanced</code> أو <code>power-saver</code>
+            على البطارية. يمكنك تعديل الإعدادات في
+            <code>/etc/tlp.conf</code>. من أهم
+            الإعدادات:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>CPU_SCALING_GOVERNOR_ON_BAT</code>:</strong>
+                حاكم المعالج على البطارية
+                (عادة <code>powersave</code>).
+            </li>
+            <li>
+                <strong><code>CPU_BOOST_ON_BAT</code>:</strong>
+                تعطيل Turbo Boost على
+                البطارية.
+            </li>
+            <li>
+                <strong><code>USB_AUTOSUSPEND</code>:</strong>
+                تعليق أجهزة USB غير
+                المستخدمة.
+            </li>
+            <li>
+                <strong><code>WIFI_PWR_ON_BAT</code>:</strong>
+                تفعيل وضع توفير
+                الطاقة للواي فاي.
+            </li>
+        </ul>
+
+        <p>
+            TLP يقلل الاستهلاك في الخمول بنسبة <strong>30–50%</strong>
+            في كثير من الحالات، لكنه قد يسبب مشاكل
+            مثل فقدان Turbo Boost أو تعليق
+            أجهزة USB بشكل مزعج. إذا واجهت
+            مشكلة، يمكنك تعطيل ميزة
+            معينة دون تعطيل TLP كله.
+        </p>
+
+        <h2 id="powertop">powertop: التشخيص قبل التحسين</h2>
+
+        <p>
+            <strong>powertop</strong> هو أداة Intel لتشخيص استهلاك
+            الطاقة. لا تصلح شيئًا بنفسها، لكنها تخبرك
+            <strong>أين تذهب الطاقة</strong>. تعرض قائمة
+            بالعمليات والأجهزة التي تستهلك
+            أكبر قدر، وتشير إلى "Tunables"
+            (الإعدادات القابلة للتحسين).
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تثبيت powertop
+sudo apt install powertop
+
+# تشغيل التشخيص (يتطلب صلاحيات root)
+sudo powertop
+
+# تطبيق التحسينات المقترحة تلقائيًا
+sudo powertop --auto-tune`}</code></pre>
+
+        <p>
+            <code>--auto-tune</code> يطبق كل التحسينات التي
+            يقترحها powertop، لكنها <strong>غير دائمة</strong>
+            (تختفي بعد إعادة التشغيل). يمكنك جعلها
+            دائمة عبر خدمة systemd أو عبر TLP.
+        </p>
+
+        <p>
+            استخدم powertop لتحديد ما إذا كان هناك جهاز
+            معين (مثل بطاقة شبكة أو USB) يمنع
+            النظام من الدخول في حالات طاقة
+            أعمق. هذا التشخيص هو الخطوة
+            الأولى قبل أي تحسين.
+        </p>
+
+        <h2 id="auto-cpufreq">auto-cpufreq: البديل الحديث</h2>
+
+        <p>
+            <strong>auto-cpufreq</strong> هو أداة مكتوبة
+            بـPython (وأصبحت متاحة أيضًا
+            بنسخة Rust) تهدف إلى <strong>استبدال
+            TLP</strong> في إدارة CPU. تراقب
+            حالة البطارية، واستخدام CPU،
+            ودرجة الحرارة، وحمل النظام،
+            وتضبط الحاكم وTurbo Boost
+            تلقائيًا.
+        </p>
+
+        <p>
+            الفرق بينها وبين TLP: auto-cpufreq تركز
+            على <strong>CPU فقط</strong>، لكنها
+            تفعل ذلك بذكاء أكبر. تختار
+            الحاكم المناسب حسب الظروف،
+            وتتعامل مع Turbo Boost
+            بشكل أفضل من TLP في
+            بعض الأجهزة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تثبيت auto-cpufreq (Arch)
+sudo pacman -S auto-cpufreq
+
+# أو عبر المثبت الرسمي (Linux عام)
+git clone https://github.com/AdnanHodzic/auto-cpufreq.git
+cd auto-cpufreq && sudo ./auto-cpufreq-installer
+
+# تفعيل الخدمة
+sudo systemctl enable --now auto-cpufreq
+
+# عرض الحالة
+sudo auto-cpufreq --stats`}</code></pre>
+
+        <p>
+            <strong>مهم:</strong> لا تشغّل auto-cpufreq وTLP
+            معًا. كلاهما يحاول التحكم في تردد CPU،
+            مما يسبب تعارضًا قد يؤدي إلى ارتفاع
+            الحرارة أو سلوك غير متوقع. اختر
+            واحدًا: TLP إذا كنت تريد تحكمًا
+            شاملًا في كل الأجهزة، وauto-cpufreq
+            إذا كنت تريد ذكاءً أكبر في
+            CPU.
+        </p>
+
+        <h2 id="charge-thresholds">حدود شحن البطارية: إطالة العمر الافتراضي</h2>
+
+        <p>
+            البطاريات الحديثة تعاني من تدهور أسرع عندما تُشحن
+            إلى 100% وتُترك على الشاحن. معظم
+            اللابتوبات تدعم <strong>حدود الشحن</strong>
+            (Charge Thresholds)، التي توقف
+            الشحن عند نسبة معينة (مثل
+            80%).
+        </p>
+
+        <p>
+            TLP يدعم هذه الميزة عبر:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# ضبط حد الشحن (مثال: 80%)
+sudo tlp setcharge 80 80
+
+# عرض حالة البطارية وحدود الشحن
+sudo tlp-stat -b`}</code></pre>
+
+        <p>
+            الدعم يعتمد على الشركة المصنعة. ThinkPad
+            وLenovo تدعم عادةً، وبعض أجهزة
+            Dell وASUS وMSI تدعم
+            أيضًا. إذا لم يعمل <code>tlp
+            setcharge</code>، فقد تحتاج
+            إلى وحدة kernel خاصة أو أداة
+            الشركة المصنعة.
+        </p>
+
+        <p>
+            <strong>ملاحظة:</strong> بعض الأجهزة
+            تدعم فقط "حد التوقف" (Stop
+            Threshold) بدون "حد البدء"
+            (Start Threshold). في هذه
+            الحالة، اضبط قيمة البدء
+            على 0.
+        </p>
+
+        <h2 id="sleep">النوم والسبات: s2idle مقابل S3 وhibernate</h2>
+
+        <p>
+            هذا هو أكبر مصدر لاستهلاك البطارية أثناء
+            عدم الاستخدام. اللابتوبات الحديثة
+            تستخدم <strong>s2idle</strong> (نوم
+            خفيف) بدلًا من <strong>S3</strong>
+            (نوم عميق). الفرق:
+        </p>
+
+        <ul>
+            <li>
+                <strong>s2idle:</strong> النظام
+                يبقى "مستيقظًا" جزئيًا،
+                ويستهلك <strong>3–5% في
+                الساعة</strong>. هذا يعني
+                أن لابتوبًا في حالة نوم
+                قد يفقد 20–30%
+                خلال ليلة.
+            </li>
+            <li>
+                <strong>S3 (Suspend to RAM):</strong>
+                كل شيء يتوقف عن العمل
+                عدا الذاكرة. الاستهلاك
+                أقل بكثير (أقل من 1%
+                في الساعة).
+            </li>
+        </ul>
+
+        <p>
+            بعض الأجهزة لا تدعم S3 في BIOS
+            (أو لا تعرضه)، لذا
+            تُجبر على s2idle. إذا كان
+            جهازك يدعم S3، يمكنك
+            تفعيله عبر إعدادات BIOS
+            أو kernel.
+        </p>
+
+        <p>
+            <strong>hibernate</strong> (السبات)
+            هو الحل الآخر: يحفظ حالة
+            النظام إلى القرص
+            ويطفئ الجهاز تمامًا.
+            الاستهلاك صفر، لكن
+            الاستيقاظ يستغرق
+            وقتًا أطول.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# التحقق من حالات النوم المدعومة
+cat /sys/power/state
+
+# تفعيل suspend-then-hibernate (systemd 239+)
+sudo systemctl edit systemd-suspend.service
+# أضف:
+# [Sleep]
+# HibernateDelaySec=30min`}</code></pre>
+
+        <p>
+            <strong>suspend-then-hibernate</strong> هو
+            حل وسط ممتاز: النظام ينام
+            (s2idle أو S3) أولًا،
+            ثم ينتقل تلقائيًا إلى
+            hibernate بعد فترة
+            محددة. هذا يمنع استنزاف
+            البطارية أثناء
+            النوم الطويل.
+        </p>
+
+        <h2 id="cpu-governors">حاكم المعالج وintel_pstate/amd-pstate</h2>
+
+        <p>
+            <strong>حاكم المعالج (CPU Governor)</strong> هو
+            الآلية التي تحدد كيف يختار
+            kernel تردد CPU. الحكام
+            الشائعة:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>performance</code>:</strong>
+                يبقي CPU على أعلى
+                تردد دائمًا.
+                استهلاك عالٍ.
+            </li>
+            <li>
+                <strong><code>powersave</code>:</strong>
+                يخفض التردد
+                لأقل ما
+                يمكن.
+            </li>
+            <li>
+                <strong><code>schedutil</code>:</strong>
+                يختار التردد
+                بناءً على
+                جدولة
+                المهام
+                (الافتراضي
+                غالبًا).
+            </li>
+            <li>
+                <strong><code>ondemand</code>:</strong>
+                قديم،
+                يزيد
+                التردد
+                عند
+                الحمل.
+            </li>
+        </ul>
+
+        <p>
+            على المعالجات الحديثة، يستخدم
+            kernel <strong>intel_pstate</strong>
+            (Intel) أو <strong>amd-pstate</strong>
+            (AMD) بدلًا من
+            <code>acpi-cpufreq</code>.
+            هذه المحركات أكثر
+            كفاءة، لكنها قد
+            تتفاعل مع TLP
+            وauto-cpufreq
+            بشكل مختلف.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# عرض الحاكم الحالي
+cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor
+
+# تعيين الحاكم مؤقتًا
+sudo cpupower frequency-set -g powersave
+
+# تعيين EPP (Energy Performance Preference)
+sudo cpupower set --epp power`}</code></pre>
+
+        <p>
+            <strong>EPP</strong> (Energy Performance Preference) هو
+            تلميح للعتاد يخبره بمدى
+            تفضيله لتوفير الطاقة
+            مقابل الأداء. على
+            Intel وAMD، يمكن
+            ضبطه عبر
+            <code>cpupower</code>.
+            القيم الشائعة:
+            <code>power</code>،
+            <code>balance_power</code>،
+            <code>balance_performance</code>،
+            <code>performance</code>.
+        </p>
+
+        <h2 id="thermald">thermald وإدارة الحرارة</h2>
+
+        <p>
+            <strong>thermald</strong> هو خدمة
+            Linux تراقب درجة
+            حرارة CPU وتطبق
+            تبريدًا استباقيًا
+            قبل أن يصل
+            العتاد إلى
+            حد
+            الخطر.
+            هذا
+            يمنع
+            <strong>throttling</strong>
+            الحاد
+            الذي
+            يسبب
+            انخفاض
+            الأداء
+            واستهلاك
+            طاقة
+            غير
+            ضروري.
+        </p>
+
+        <p>
+            thermald لا
+            يستهلك
+            طاقة
+            بنفسه
+            تقريبًا،
+            لكنه
+            يحسن
+            استقرار
+            الأداء
+            ويقلل
+            الحرارة.
+            يمكن
+            تشغيله
+            مع
+            TLP
+            أو
+            auto-cpufreq
+            دون
+            تعارض.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تثبيت thermald
+sudo apt install thermald
+
+# تفعيل الخدمة
+sudo systemctl enable --now thermald`}</code></pre>
+
+        <h2 id="power-profiles">power-profiles-daemon مقابل TLP</h2>
+
+        <p>
+            <strong>power-profiles-daemon</strong> هو الحل
+            المدمج في GNOME وKDE، ويوفر
+            ثلاثة ملفات تعريف:
+            <code>power-saver</code>،
+            <code>balanced</code>،
+            <code>performance</code>.
+            إنه أبسط من TLP،
+            ومتكامل مع
+            واجهة
+            المستخدم،
+            لكنه
+            <strong>أقل
+            عمقًا</strong>
+            في
+            التحكم
+            بالأجهزة
+            (USB،
+            PCIe،
+            إلخ).
+        </p>
+
+        <p>
+            في اختبارات 2026،
+            TLP
+            كان
+            أكثر
+            كفاءة
+            في
+            تقليل
+            الاستهلاك
+            من
+            power-profiles-daemon
+            في
+            بعض
+            الأجهزة
+            (مثل
+            Dell
+            XPS
+            9530:
+            8–11W
+            مع
+            TLP
+            مقابل
+            21–24W
+            مع
+            power-profiles-daemon
+            على
+            ملف
+            power-saver).
+            لكن
+            power-profiles-daemon
+            أسهل
+            ولا
+            يتعارض
+            مع
+            أدوات
+            سطح
+            المكتب.
+        </p>
+
+        <p>
+            القاعدة:
+            إذا
+            كنت
+            تريد
+            أقصى
+            توفير
+            للطاقة
+            ولا
+            تمانع
+            بعض
+            الإعداد
+            اليدوي،
+            فاستخدم
+            TLP.
+            إذا
+            كنت
+            تريد
+            حلًا
+            يعمل
+            فورًا
+            ومتكاملًا
+            مع
+            GNOME/KDE،
+            فاستخدم
+            power-profiles-daemon
+            (أو
+            ابق
+            على
+            TLP
+            مع
+            تعطيل
+            power-profiles-daemon).
+        </p>
+
+        <h2 id="undervolt">undervolting وضبط حدود الطاقة</h2>
+
+        <p>
+            <strong>undervolting</strong> هو تقليل
+            جهد CPU دون
+            تقليل
+            تردده.
+            النتيجة:
+            حرارة
+            أقل
+            واستهلاك
+            أقل
+            بنفس
+            الأداء.
+            الأدوات:
+        </p>
+
+        <ul>
+            <li>
+                <strong>intel-undervolt:</strong>
+                لمعالجات
+                Intel
+                (يدعم
+                حتى
+                -150mV
+                عادةً).
+            </li>
+            <li>
+                <strong>ryzenadj:</strong>
+                لمعالجات
+                AMD
+                Ryzen
+                (يضبط
+                PPT/TDC/EDC).
+            </li>
+            <li>
+                <strong>ROG Control / Lenovo
+                Legion Toolkit:</strong>
+                أدوات
+                مخصصة
+                لأجهزة
+                معينة
+                تتيح
+                undervolting
+                وضبط
+                حدود
+                الطاقة.
+            </li>
+        </ul>
+
+        <p>
+            <strong>تحذير:</strong> undervolting
+            قد
+            يسبب
+            عدم
+            استقرار
+            إذا
+            بالغت
+            فيه.
+            ابدأ
+            بقيم
+            صغيرة
+            واختبر
+            الاستقرار
+            (مثل
+            تشغيل
+            اختبار
+            حمل
+            لمدة
+            طويلة).
+            كما
+            أن
+            Secure
+            Boot
+            قد
+            يمنع
+            الوصول
+            إلى
+            MSR
+            اللازم
+            لبعض
+            الأدوات.
+        </p>
+
+        <h2 id="troubleshooting">استكشاف الأخطاء: البطارية تنفد بسرعة</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">العرض</th>
+                            <th class="px-4 py-2 font-semibold">السبب المرجح</th>
+                            <th class="px-4 py-2 font-semibold">الحل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">البطارية تنفد أثناء النوم</td>
+                            <td class="px-4 py-2">s2idle بدلًا من S3، أو جهاز يمنع النوم</td>
+                            <td class="px-4 py-2">تحقق من <code>/sys/power/state</code>، أو استخدم hibernate</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">الحرارة مرتفعة والمراوح تعمل دائمًا</td>
+                            <td class="px-4 py-2">Turbo Boost مفعل على البطارية، أو thermald لا يعمل</td>
+                            <td class="px-4 py-2">عطّل Turbo على البطارية، وفعّل thermald</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">TLP وauto-cpufreq معًا يسببان مشاكل</td>
+                            <td class="px-4 py-2">تعارض في التحكم بـCPU</td>
+                            <td class="px-4 py-2">اختر واحدًا فقط</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">لا يمكن ضبط حد الشحن</td>
+                            <td class="px-4 py-2">الجهاز لا يدعمه، أو يحتاج تعريفًا خاصًا</td>
+                            <td class="px-4 py-2">تحقق من <code>tlp-stat -b</code>، أو ابحث عن أداة الشركة المصنعة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="best-practices">أفضل الممارسات في إدارة الطاقة</h2>
+
+        <ul>
+            <li>
+                <strong>ابدأ بـpowertop:</strong> شخّص
+                قبل
+                أن
+                تحسّن.
+            </li>
+            <li>
+                <strong>لا تشغّل TLP وauto-cpufreq
+                معًا:</strong> اختر
+                واحدًا
+                حسب
+                احتياجك.
+            </li>
+            <li>
+                <strong>اضبط حدود الشحن على
+                80%:</strong> إذا
+                كان
+                جهازك
+                يدعمها.
+            </li>
+            <li>
+                <strong>استخدم suspend-then-hibernate:</strong>
+                للنوم
+                الطويل.
+            </li>
+            <li>
+                <strong>فعّل thermald:</strong> يمنع
+                throttling
+                ويحسن
+                الاستقرار.
+            </li>
+            <li>
+                <strong>راقب الحرارة:</strong> استخدم
+                <code>lm-sensors</code>
+                و<code>htop</code>.
+            </li>
+            <li>
+                <strong>حدّث النواة والتعريفات:</strong>
+                تحسينات
+                إدارة
+                الطاقة
+                تأتي
+                مع
+                كل
+                إصدار
+                جديد.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل شخّصت استهلاك الطاقة بـpowertop؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل ثبّت TLP أو auto-cpufreq؟ ←
+                <strong>نعم، واحد
+                فقط</strong>
+            </li>
+            <li>
+                هل ضبطت حد الشحن؟ ← <strong>إذا
+                كان مدعومًا</strong>
+            </li>
+            <li>
+                هل تحققت من حالة النوم؟ ←
+                <strong>s2idle أم S3؟</strong>
+            </li>
+            <li>
+                هل فعّلت thermald؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تراقب الحرارة؟ ←
+                <strong>نعم</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://linrunner.de/tlp/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    TLP — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/AdnanHodzic/auto-cpufreq"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    auto-cpufreq — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://wiki.archlinux.org/title/Power_management"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Arch Wiki — Power Management
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://wiki.archlinux.org/title/Power_management/Suspend_and_hibernate"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Arch Wiki — Suspend and Hibernate
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://01.org/powertop"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    powertop — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/intel/thermal_daemon"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    thermald — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.kernel.org/doc/html/latest/admin-guide/pm/cpufreq.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Linux Kernel — CPU Performance Scaling
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل TLP أفضل من auto-cpufreq؟</h3>
+        <p>
+            TLP أشمل (USB، PCIe، الشبكة)،
+            وauto-cpufreq أذكى في CPU.
+            إذا كنت تريد أقصى توفير
+            شامل، فTLP. إذا كنت تريد
+            تحكمًا ذكيًا في CPU فقط،
+            فauto-cpufreq. لا تشغلهما
+            معًا.
+        </p>
+
+        <h3>لماذا بطاريتي تنفد أثناء النوم؟</h3>
+        <p>
+            غالبًا لأن النظام يستخدم
+            <strong>s2idle</strong> بدلًا
+            من S3. تحقق من
+            <code>/sys/power/state</code>.
+            إذا كان s2idle فقط، فقد
+            تحتاج إلى تفعيل S3 من
+            BIOS أو استخدام
+            hibernate.
+        </p>
+
+        <h3>هل يمكنني ضبط حد الشحن على أي لابتوب؟</h3>
+        <p>
+            لا. الدعم يعتمد على الشركة
+            المصنعة. ThinkPad وLenovo
+            وبعض أجهزة Dell وASUS
+            تدعمه. تحقق عبر
+            <code>sudo tlp-stat -b</code>.
+        </p>
+
+        <h3>هل undervolting آمن؟</h3>
+        <p>
+            إذا لم تبالغ، نعم. ابدأ
+            بقيم صغيرة (-50mV) واختبر
+            الاستقرار. الإفراط قد
+            يسبب أخطاء أو عدم
+            استقرار.
+        </p>
+    </PostLayout>
+</BaseLayout>
