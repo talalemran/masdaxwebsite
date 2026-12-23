@@ -1,0 +1,1300 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-open-source-note-taking-apps-2026",
+    title: "أفضل تطبيقات تدوين الملاحظات مفتوحة المصدر في 2026: دليل شامل",
+    metaTitle: "أفضل تطبيقات تدوين الملاحظات مفتوحة المصدر 2026",
+    description:
+        "دليل معمق لأفضل تطبيقات تدوين الملاحظات مفتوحة المصدر في 2026: Joplin وLogseq وSiYuan وAppFlowy وTrilium وNotesnook وStandard Notes وZettlr وSilverBullet وQOwnNotes، مع مقارنة الترخيص والتخزين والمزامنة والاختيار.",
+    keywords: [
+        "أفضل تطبيقات تدوين الملاحظات مفتوحة المصدر",
+        "Joplin 2026",
+        "Logseq DB",
+        "SiYuan",
+        "AppFlowy",
+        "Trilium Notes",
+        "Notesnook",
+        "Standard Notes",
+        "Zettlr",
+        "SilverBullet",
+        "QOwnNotes",
+        "open source note taking apps 2026",
+        "Markdown notes Linux",
+        "PKM open source",
+    ],
+    category: "برامج",
+    author: "طلال عمران",
+    date: "23 ديسمبر 2026",
+    pubDate: new Date("2026-12-23"),
+    tags: ["ملاحظات", "مفتوح المصدر", "PKM", "Joplin", "Logseq", "Markdown", "خصوصية"],
+    thumbnail: "/images/best-open-source-note-taking-apps-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة تطبيقات الملاحظات" },
+    { id: "what-open-source-means", label: "ماذا يعني 'مفتوح المصدر' في عالم الملاحظات؟" },
+    { id: "joplin", label: "Joplin: الخيار الشامل للملاحظات المشفرة" },
+    { id: "logseq", label: "Logseq: التفكير بالمخططات والروابط" },
+    { id: "siyuan", label: "SiYuan: الكتل والمراجع الدقيقة" },
+    { id: "appflowy", label: "AppFlowy: بديل Notion المفتوح" },
+    { id: "trilium", label: "Trilium Notes: قاعدة المعرفة الهرمية" },
+    { id: "notesnook", label: "Notesnook: الخصوصية للمستخدم العادي" },
+    { id: "standard-notes", label: "Standard Notes: البساطة المشفرة" },
+    { id: "zettlr", label: "Zettlr: الكتابة الأكاديمية والبحث" },
+    { id: "silverbullet", label: "SilverBullet: الويكي الشخصي في المتصفح" },
+    { id: "qownnotes", label: "QOwnNotes: النص العادي مع Nextcloud" },
+    { id: "anytype", label: "Anytype: المرونة مع تحفظ حول الترخيص" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "how-to-choose", label: "كيف تختار التطبيق المناسب؟" },
+    { id: "best-practices", label: "أفضل الممارسات في تدوين الملاحظات" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد اختيار تطبيق تدوين الملاحظات مسألة “أي واجهة أجمل”.
+            أصبح سؤالًا عن <strong>الملكية</strong> و<strong>الخصوصية</strong>
+            و<strong>الاستمرارية</strong>. تطبيقات مثل Notion وEvernote
+            تحتفظ بملاحظاتك على خوادمها، وتقرأ محتواها لأغراض البحث
+            والذكاء الاصطناعي والإعلانات. البدائل مفتوحة المصدر
+            تقدم شيئًا مختلفًا: <strong>ملاحظات تبقى على جهازك</strong>،
+            و<strong>كود يمكنك تدقيقه</strong>، و<strong>بيانات يمكنك
+            ترحيلها</strong> دون أن تعلق في نظام مغلق.
+        </p>
+
+        <p>
+            لكن “مفتوح المصدر” وحدها لا تكفي. بعض التطبيقات ترخيصها
+            مفتوح بالكامل، وبعضها “متاح المصدر” (Source Available)
+            مع قيود تجارية، وبعضها يخفي خادم المزامنة خلف ترخيص
+            تجاري. هذا الدليل يفكك المشهد كما هو في نهاية 2026:
+            <strong>Joplin</strong> و<strong>Logseq</strong>
+            و<strong>SiYuan</strong> و<strong>AppFlowy</strong>
+            و<strong>Trilium</strong> و<strong>Notesnook</strong>
+            و<strong>Standard Notes</strong> و<strong>Zettlr</strong>
+            و<strong>SilverBullet</strong> و<strong>QOwnNotes</strong>،
+            مع تحفظات ضرورية حول <strong>Anytype</strong> و<strong>Obsidian</strong>.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة تطبيقات الملاحظات</h2>
+
+        <p>
+            الجدول التالي يلخص التطبيقات الرئيسية التي يغطيها الدليل،
+            مع ترخيصها ونموذج التخزين والاستخدام الأمثل لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">التطبيق</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                            <th class="px-4 py-2 font-semibold">التخزين</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Joplin</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0 (العميل)</td>
+                            <td class="px-4 py-2">SQLite محلي + Markdown</td>
+                            <td class="px-4 py-2">ملاحظات مشفرة على كل الأجهزة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Logseq</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">Markdown/Org (OG) أو SQLite (DB)</td>
+                            <td class="px-4 py-2">المخططات واليوميات والروابط</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>SiYuan</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">Markdown + كتل</td>
+                            <td class="px-4 py-2">المراجع الدقيقة والمستندات الكبيرة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>AppFlowy</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">محلي أولًا + خادم اختياري</td>
+                            <td class="px-4 py-2">مساحات عمل شبيهة بـNotion</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Trilium</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">شجرة هرمية + قاعدة بيانات</td>
+                            <td class="px-4 py-2">قواعد معرفة شخصية كبيرة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Notesnook</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">مشفر من الطرف إلى الطرف</td>
+                            <td class="px-4 py-2">خصوصية بلا تعقيد</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Standard Notes</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">مشفر، بسيط</td>
+                            <td class="px-4 py-2">ملاحظات طويلة العمر</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Zettlr</strong></td>
+                            <td class="px-4 py-2">GPL-3.0</td>
+                            <td class="px-4 py-2">Markdown + Pandoc</td>
+                            <td class="px-4 py-2">الكتابة الأكاديمية والبحث</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>SilverBullet</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">Markdown + Lua</td>
+                            <td class="px-4 py-2">ويكي شخصي في المتصفح</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>QOwnNotes</strong></td>
+                            <td class="px-4 py-2">GPL-2.0</td>
+                            <td class="px-4 py-2">Markdown + Nextcloud</td>
+                            <td class="px-4 py-2">نص عادي مع مزامنة سحابية</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="what-open-source-means">ماذا يعني “مفتوح المصدر” في عالم الملاحظات؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-open-source-note-taking-apps-2026/01.webp"
+                alt="تطبيقات تدوين الملاحظات مفتوحة المصدر"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            قبل المقارنة، يجب توضيح ثلاثة تمييزات مهمة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>الترخيص المفتوح بالكامل:</strong> الكود
+                متاح تحت ترخيص معتمد من OSI (مثل AGPL أو MIT أو
+                GPL). يشمل ذلك <strong>Joplin</strong> (العميل)
+                و<strong>Logseq</strong> و<strong>SiYuan</strong>
+                و<strong>Trilium</strong> و<strong>Notesnook</strong>
+                و<strong>Standard Notes</strong> و<strong>SilverBullet</strong>.
+            </li>
+            <li>
+                <strong>العميل مفتوح، الخادم تجاري:</strong>
+                بعض التطبيقات تفتح العميل لكن خادم المزامنة
+                أو الميزات السحابية تحمل ترخيصًا تجاريًا.
+                هذا شائع في <strong>Joplin</strong>
+                (خادم Joplin Server بترخيص استخدام
+                شخصي) و<strong>AppFlowy</strong>
+                (خادم Cloud مؤرشف، والبناء التجاري
+                مغلق).
+            </li>
+            <li>
+                <strong>“متاح المصدر” (Source Available):</strong>
+                الكود يمكن قراءته وتعديله، لكن الترخيص
+                ليس مفتوحًا بالمعنى الذي تقبله OSI.
+                <strong>Anytype</strong> مثال بارز: بروتوكول
+                AnySync مفتوح بـMIT، لكن التطبيقات
+                تحت ترخيص “Any Source Available”
+                الذي يقيّد الاستخدام التجاري.
+            </li>
+        </ul>
+
+        <p>
+            أيضًا، <strong>Obsidian ليست مفتوحة المصدر</strong>
+            رغم شهرتها. هي مجانية للاستخدام الشخصي، لكن
+            الكود مغلق. إذا كانت الملكية الكاملة للكود
+            شرطًا لديك، فلا تختارها.
+        </p>
+
+        <h2 id="joplin">Joplin: الخيار الشامل للملاحظات المشفرة</h2>
+
+        <p>
+            <strong>Joplin</strong> هو الخيار الأول لمعظم من يريد
+            “Evernote مفتوح المصدر”. يعمل على Windows وmacOS
+            وLinux وiOS وAndroid، ويخزن الملاحظات محليًا
+            في <strong>SQLite</strong> مع إمكانية تصدير
+            Markdown [reference:0]. الميزة الأهم:
+            <strong>تشفير من الطرف إلى الطرف (E2EE)</strong>
+            للمزامنة، حتى مع الخطط المجانية [reference:1].
+        </p>
+
+        <p>
+            في الإصدار <strong>3.7</strong> (أغسطس 2026)، أضاف
+            Joplin:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لوحة محادثة ذكاء اصطناعي</strong>
+                داخل التطبيق، تدعم OpenAI وAnthropic
+                والنماذج المحلية [reference:2].
+            </li>
+            <li>
+                <strong>بحث دلالي (Semantic Search)</strong>
+                يطابق المعنى لا الكلمات [reference:3].
+            </li>
+            <li>
+                <strong>خادم MCP</strong> يسمح لأدوات
+                الذكاء الاصطناعي الخارجية بالوصول
+                إلى ملاحظاتك [reference:4].
+            </li>
+            <li>
+                <strong>لوحات بيضاء (Whiteboards)</strong>
+                لترتيب الملاحظات بصريًا [reference:5].
+            </li>
+            <li>
+                <strong>مزامنة أكثر موثوقية</strong>
+                وحماية من الكتابة المتزامنة [reference:6].
+            </li>
+        </ul>
+
+        <p>
+            Joplin يدعم المزامنة عبر <strong>Joplin Cloud</strong>
+            (مدفوع)، أو <strong>Dropbox</strong> و<strong>OneDrive</strong>
+            و<strong>Nextcloud</strong> و<strong>WebDAV</strong>
+            و<strong>S3</strong> [reference:7]. إذا كنت
+            تريد تحكمًا كاملًا، يمكنك استضافة خادم Joplin
+            Server بنفسك (مع ملاحظة أن ترخيصه ليس مفتوحًا
+            بالكامل).
+        </p>
+
+        <p>
+            <strong>القيد:</strong> Joplin ليس “محرر مخططات”
+            مثل Logseq. هو تطبيق ملاحظات تقليدي
+            (دفاتر، وسوم، بحث)، وقد يبدو أقل
+            مرونة لمن يريد التفكير بالروابط.
+        </p>
+
+        <h2 id="logseq">Logseq: التفكير بالمخططات والروابط</h2>
+
+        <p>
+            <strong>Logseq</strong> هو تطبيق “مخطط تفصيلي”
+            (Outliner) قائم على الكتل، مع <strong>روابط
+            ثنائية الاتجاه</strong> و<strong>عرض
+            رسم بياني</strong> [reference:8]. الفكرة:
+            كل فكرة هي كتلة، ويمكن ربطها بكتل
+            أخرى، وبناء شبكة من المعرفة بدلًا
+            من مجلدات جامدة.
+        </p>
+
+        <p>
+            في 2026، انقسم Logseq إلى منتجين:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Logseq OG (الملفات):</strong>
+                يستخدم Markdown أو Org-mode،
+                ويمكن قراءته بأي محرر آخر.
+                هذه هي النسخة “التقليدية”
+                التي يعرفها معظم المستخدمين.
+            </li>
+            <li>
+                <strong>Logseq DB (قاعدة البيانات):</strong>
+                إصدار جديد (بيتا 2.0.2،
+                أكتوبر 2026) يستخدم
+                SQLite، ويعد بمزامنة
+                أسرع ورسوم بيانية
+                أكبر [reference:9][reference:10].
+                لكنه لا يزال في مرحلة
+                “بيتا”، وبعض الميزات
+                (مثل اللوحات البيضاء
+                وتكامل Zotero) أُزيلت
+                منه [reference:11].
+            </li>
+        </ul>
+
+        <p>
+            Logseq مثالي لـ<strong>اليوميات (Daily Notes)</strong>،
+            والمهام، والملاحظات المرتبطة بالبحث. لكنه
+            يطلب تغييرًا في العادات: عليك التفكير
+            بالكتل والروابط، لا بالصفحات
+            المستقلة.
+        </p>
+
+        <h2 id="siyuan">SiYuan: الكتل والمراجع الدقيقة</h2>
+
+        <p>
+            <strong>SiYuan</strong> (思源笔记) هو نظام إدارة
+            معرفة شخصي “الخصوصية أولًا”، مفتوح
+            المصدر بالكامل (AGPL-3.0)، ويدعم
+            <strong>المراجع الدقيقة على مستوى
+            الكتل</strong> و<strong>Markdown WYSIWYG</strong>
+            [reference:12]. يجمع بين فكرة Logseq
+            (الكتل والمراجع) وفكرة Notion
+            (قواعد البيانات والعرض
+            المنظم).
+        </p>
+
+        <p>
+            ميزاته البارزة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>مراجع الكتل والروابط الثنائية:</strong>
+                يمكنك الإشارة إلى فقرة أو
+                قائمة معينة، لا إلى صفحة
+                فقط [reference:13].
+            </li>
+            <li>
+                <strong>استعلامات SQL مدمجة:</strong>
+                يمكنك كتابة استعلامات
+                داخل الملاحظات [reference:14].
+            </li>
+            <li>
+                <strong>مستندات ضخمة:</strong> يدعم
+                تحرير مستندات بالملايين
+                من الكلمات [reference:15].
+            </li>
+            <li>
+                <strong>تصدير Markdown:</strong> يمكنك
+                إخراج ملاحظاتك بصيغة
+                قياسية [reference:16].
+            </li>
+        </ul>
+
+        <p>
+            SiYuan يتطلب القليل من التعلم، لكنه
+            خيار قوي لمن يريد <strong>عمق
+            المراجع</strong> دون التخلي عن
+            بنية قابلة للتصدير.
+        </p>
+
+        <h2 id="appflowy">AppFlowy: بديل Notion المفتوح</h2>
+
+        <p>
+            <strong>AppFlowy</strong> يقدم نفسه كبديل مفتوح
+            المصدر لـNotion: مستندات، ولوحات
+            كانبان، وجداول، وقواعد بيانات
+            مترابطة، في مساحة عمل واحدة
+            [reference:17]. العملاء مبنية
+            بـ<strong>Flutter</strong> و<strong>Rust</strong>،
+            وتعمل على Windows وmacOS
+            وLinux وiOS وAndroid [reference:18].
+        </p>
+
+        <p>
+            <strong>نقطة مهمة:</strong> خادم
+            <strong>AppFlowy-Cloud</strong> (AGPL-3.0)
+            تم أرشفته، وREADME يحوّل
+            المستضيفين إلى بناء تجاري
+            مغلق [reference:19]. هذا يعني
+            أن “AppFlowy” كمنتج متكامل
+            ليس مفتوح المصدر بنفس
+            درجة Joplin أو Logseq.
+            العميل مفتوح، لكن
+            البنية السحابية
+            الكاملة قد
+            تتطلب
+            النسخة
+            التجارية.
+        </p>
+
+        <p>
+            إذا كنت تريد “Notion مفتوحًا” على
+            جهازك المحلي، فAppFlowy
+            خيار جيد. إذا كنت تريد
+            مزامنة سحابية
+            كاملة مفتوحة
+            المصدر،
+            فتحقق
+            من
+            الترخيص
+            قبل
+            الاعتماد.
+        </p>
+
+        <h2 id="trilium">Trilium Notes: قاعدة المعرفة الهرمية</h2>
+
+        <p>
+            <strong>Trilium</strong> هو تطبيق ملاحظات
+            هرمي، مفتوح المصدر (AGPL-3.0)،
+            يركز على بناء <strong>قواعد
+            معرفة شخصية كبيرة</strong>
+            [reference:20]. يمكنك ترتيب
+            الملاحظات في شجرة
+            عميقة، ووضع الملاحظة
+            نفسها في عدة
+            أماكن (Cloning)،
+            وربطها بخرائط
+            علاقات [reference:21].
+        </p>
+
+        <p>
+            Trilium ليس “محرر Markdown”
+            بالمعنى التقليدي؛
+            إنه يخزن الملاحظات
+            في <strong>قاعدة
+            بيانات</strong>
+            (SQLite)
+            مع
+            محرر
+            WYSIWYG
+            غني
+            [reference:22].
+            هذا
+            يمنحه
+            مرونة
+            كبيرة
+            في
+            التنظيم،
+            لكنه
+            يعني
+            أن
+            البيانات
+            ليست
+            ملفات
+            Markdown
+            خام
+            يمكن
+            قراءتها
+            بأي
+            محرر.
+        </p>
+
+        <p>
+            Trilium مثالي
+            لمن
+            يريد
+            “ويكي
+            شخصي”
+            مع
+            شجرة
+            عميقة
+            وعلاقات،
+            ولا
+            يمانع
+            في
+            استخدام
+            قاعدة
+            بيانات
+            بدلًا
+            من
+            الملفات
+            النصية.
+        </p>
+
+        <h2 id="notesnook">Notesnook: الخصوصية للمستخدم العادي</h2>
+
+        <p>
+            <strong>Notesnook</strong> هو تطبيق ملاحظات
+            مفتوح المصدر بالكامل (AGPLv3،
+            بما في ذلك خادم المزامنة)،
+            ويقدم <strong>تشفيرًا من الطرف
+            إلى الطرف</strong> لجميع
+            المستخدمين، بما في ذلك
+            الخطة المجانية [reference:23].
+            إنه أقرب إلى “Evernote
+            خاص” من “أداة بناء
+            معرفة”.
+        </p>
+
+        <p>
+            ميزاته: دفاتر متداخلة، ومشاركة
+            ملاحظات برابط محمي بكلمة
+            مرور، ومؤقت تدمير ذاتي،
+            وقفل ملاحظات فردية
+            [reference:24]. يعمل على
+            كل المنصات الرئيسية
+            بما فيها Linux [reference:25].
+        </p>
+
+        <p>
+            إذا كنت تريد <strong>خصوصية
+            فورية</strong> دون تعلم
+            “المخططات” أو “الكتل”،
+            فNotesnook خيار
+            ممتاز.
+        </p>
+
+        <h2 id="standard-notes">Standard Notes: البساطة المشفرة</h2>
+
+        <p>
+            <strong>Standard Notes</strong> هو تطبيق
+            ملاحظات بسيط، مفتوح المصدر
+            (AGPL-3.0)، يركز على
+            <strong>الشفافية والتشفير
+            طويل الأمد</strong> [reference:26].
+            إنه ليس أداة
+            “مساحة عمل”، بل
+            دفتر ملاحظات
+            مشفر، مع
+            إضافات
+            (محرر
+            Markdown،
+            جدول
+            بيانات،
+            إلخ)
+            [reference:27].
+        </p>
+
+        <p>
+            في 2024، استحوذت عليه
+            <strong>Proton</strong>، لكن
+            الكود بقي مفتوحًا
+            (AGPL-3.0)
+            والتشفير
+            لم
+            يتغير
+            [reference:28].
+            إذا
+            كنت
+            تريد
+            “ملاحظات
+            تعيش
+            لعشرين
+            سنة”
+            بأقل
+            قدر
+            من
+            التعقيد،
+            فهو
+            خيار
+            جيد.
+        </p>
+
+        <h2 id="zettlr">Zettlr: الكتابة الأكاديمية والبحث</h2>
+
+        <p>
+            <strong>Zettlr</strong> ليس تطبيق
+            ملاحظات
+            عامًا،
+            بل
+            <strong>ورشة
+            كتابة
+            أكاديمية</strong>
+            مفتوحة
+            المصدر
+            (GPL-3.0)
+            تعمل
+            على
+            ملفات
+            Markdown
+            [reference:29].
+            يدعم
+            <strong>Pandoc</strong>
+            للتصدير
+            إلى
+            LaTeX
+            وWord
+            وPDF،
+            و<strong>الاقتباسات
+            الأكاديمية</strong>
+            عبر
+            CSL-JSON
+            أو
+            BibTeX
+            [reference:30].
+        </p>
+
+        <p>
+            إذا كنت
+            تكتب
+            أبحاثًا
+            أو
+            مقالات
+            طويلة،
+            وتريد
+            تحكمًا
+            كاملًا
+            في
+            الملفات
+            المصدرية،
+            فZettlr
+            أفضل
+            من
+            تطبيقات
+            “المساحة
+            العمل”
+            المغلفة.
+        </p>
+
+        <h2 id="silverbullet">SilverBullet: الويكي الشخصي في المتصفح</h2>
+
+        <p>
+            <strong>SilverBullet</strong> هو تطبيق
+            ملاحظات
+            مفتوح
+            المصدر
+            (MIT)
+            يعمل
+            في
+            المتصفح،
+            ويخزن
+            كل
+            صفحة
+            كملف
+            <code>.md</code>
+            في
+            مجلد
+            تملكه
+            [reference:31].
+            يضيف
+            <strong>معاينة
+            حية</strong>،
+            و<strong>روابط
+            ويكي</strong>،
+            و<strong>مهام</strong>،
+            و<strong>فهرس
+            كائنات
+            يمكن
+            الاستعلام
+            عنه</strong>
+            [reference:32].
+        </p>
+
+        <p>
+            ميزته
+            الفريدة:
+            <strong>Space Lua</strong>،
+            لغة
+            برمجة
+            مدمجة
+            تسمح
+            ببناء
+            أوامر
+            ولوحات
+            معلومات
+            داخل
+            الملاحظات
+            [reference:33].
+            إذا
+            كنت
+            تحب
+            “الويكي
+            القابل
+            للبرمجة”،
+            فهو
+            خيار
+            ممتع.
+        </p>
+
+        <h2 id="qownnotes">QOwnNotes: النص العادي مع Nextcloud</h2>
+
+        <p>
+            <strong>QOwnNotes</strong> هو تطبيق
+            ملاحظات
+            نصي
+            (Markdown)
+            مكتوب
+            بـC++،
+            خفيف
+            جدًا،
+            ومفتوح
+            المصدر
+            (GPL-2.0)
+            [reference:34].
+            ميزته
+            الأساسية:
+            التكامل
+            مع
+            <strong>Nextcloud</strong>
+            و<strong>ownCloud</strong>
+            للمزامنة
+            [reference:35].
+        </p>
+
+        <p>
+            إنه
+            ليس
+            “مساحة
+            عمل”
+            متكاملة،
+            بل
+            محرر
+            ملاحظات
+            نصية
+            مع
+            وسوم
+            وبحث
+            وتشفير
+            AES-256
+            اختياري
+            [reference:36].
+            إذا
+            كنت
+            تستخدم
+            Nextcloud
+            بالفعل،
+            فهو
+            يندمج
+            معها
+            بشكل
+            طبيعي.
+        </p>
+
+        <h2 id="anytype">Anytype: المرونة مع تحفظ حول الترخيص</h2>
+
+        <p>
+            <strong>Anytype</strong> هو
+            مساحة
+            عمل
+            “محلية
+            أولًا”
+            تشفّر
+            بياناتك
+            وتزامنها
+            ندًا
+            لند
+            أو
+            عبر
+            عقد
+            نسخ
+            احتياطي
+            [reference:37].
+            نموذجه
+            قائم
+            على
+            “الكائنات”
+            (Objects)
+            و“الأنواع”
+            (Types)،
+            مما
+            يسمح
+            ببناء
+            ويكي
+            شخصي
+            أو
+            منظم
+            مخصص
+            دون
+            كود
+            [reference:38].
+        </p>
+
+        <p>
+            <strong>لكن</strong>،
+            الترخيص
+            ليس
+            مفتوحًا
+            بالمعنى
+            الكامل.
+            بروتوكول
+            AnySync
+            مفتوح
+            بـMIT،
+            لكن
+            التطبيقات
+            نفسها
+            تحت
+            ترخيص
+            “Any
+            Source
+            Available”
+            الذي
+            يقيّد
+            الاستخدام
+            التجاري
+            [reference:39].
+            هذا
+            ليس
+            عيبًا
+            بالضرورة،
+            لكن
+            يجب
+            أن
+            تعرف
+            أنه
+            “متاح
+            المصدر”
+            وليس
+            “مفتوح
+            المصدر”
+            بالمعنى
+            الذي
+            تفهمه
+            المؤسسات.
+        </p>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Joplin</th>
+                            <th class="px-4 py-2 font-semibold">Logseq</th>
+                            <th class="px-4 py-2 font-semibold">SiYuan</th>
+                            <th class="px-4 py-2 font-semibold">AppFlowy</th>
+                            <th class="px-4 py-2 font-semibold">Trilium</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>النمط</strong></td>
+                            <td class="px-4 py-2">دفاتر + Markdown</td>
+                            <td class="px-4 py-2">مخطط + روابط</td>
+                            <td class="px-4 py-2">كتل + مراجع</td>
+                            <td class="px-4 py-2">مساحة عمل</td>
+                            <td class="px-4 py-2">شجرة هرمية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الترخيص</strong></td>
+                            <td class="px-4 py-2">AGPL (العميل)</td>
+                            <td class="px-4 py-2">AGPL</td>
+                            <td class="px-4 py-2">AGPL</td>
+                            <td class="px-4 py-2">AGPL (العميل)</td>
+                            <td class="px-4 py-2">AGPL</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>E2EE</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">اختياري</td>
+                            <td class="px-4 py-2">نعم (مزامنة)</td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">نعم (خادم)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>النص العادي</strong></td>
+                            <td class="px-4 py-2">Markdown</td>
+                            <td class="px-4 py-2">Markdown/Org (OG)</td>
+                            <td class="px-4 py-2">Markdown</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا (قاعدة بيانات)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>أفضل لـ</strong></td>
+                            <td class="px-4 py-2">الخصوصية</td>
+                            <td class="px-4 py-2">المخططات</td>
+                            <td class="px-4 py-2">المراجع</td>
+                            <td class="px-4 py-2">الفرق</td>
+                            <td class="px-4 py-2">المعرفة الكبيرة</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="how-to-choose">كيف تختار التطبيق المناسب؟</h2>
+
+        <ul>
+            <li>
+                <strong>تريد ملاحظات مشفرة على كل الأجهزة:</strong>
+                Joplin أو Notesnook.
+            </li>
+            <li>
+                <strong>تفكر بالمخططات واليوميات:</strong>
+                Logseq (OG إن كنت تريد استقرارًا، DB
+                إن كنت تقبل البيتا).
+            </li>
+            <li>
+                <strong>تريد مراجع دقيقة ومستندات كبيرة:</strong>
+                SiYuan.
+            </li>
+            <li>
+                <strong>تريد “Notion مفتوحًا”:</strong>
+                AppFlowy (مع مراجعة الترخيص).
+            </li>
+            <li>
+                <strong>تبني قاعدة معرفة شخصية كبيرة:</strong>
+                Trilium.
+            </li>
+            <li>
+                <strong>تريد بساطة مشفرة:</strong>
+                Standard Notes.
+            </li>
+            <li>
+                <strong>تكتب أبحاثًا أكاديمية:</strong>
+                Zettlr.
+            </li>
+            <li>
+                <strong>تستخدم Nextcloud:</strong>
+                QOwnNotes.
+            </li>
+            <li>
+                <strong>تريد ويكي شخصيًا في المتصفح:</strong>
+                SilverBullet.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في تدوين الملاحظات</h2>
+
+        <ul>
+            <li>
+                <strong>اختر صيغة قابلة للتصدير:</strong>
+                Markdown أو نص عادي يمنحك
+                حرية مغادرة التطبيق
+                لاحقًا.
+            </li>
+            <li>
+                <strong>لا تعتمد على خادم واحد:</strong>
+                استخدم مزامنة
+                مفتوحة أو
+                تخزينًا
+                محليًا
+                مع
+                نسخ
+                احتياطي.
+            </li>
+            <li>
+                <strong>فعّل التشفير:</strong>
+                إذا كان
+                التطبيق
+                يدعم
+                E2EE،
+                ففعّله
+                قبل
+                أن
+                تضع
+                ملاحظات
+                حساسة.
+            </li>
+            <li>
+                <strong>اقرأ الترخيص:</strong>
+                “مفتوح
+                المصدر”
+                ليس
+                دائمًا
+                مفتوحًا
+                بالكامل.
+            </li>
+            <li>
+                <strong>جرّب قبل أن تلتزم:</strong>
+                استخدم
+                التطبيق
+                لأسبوع
+                مع
+                بيانات
+                حقيقية
+                قبل
+                نقل
+                كل
+                شيء
+                إليه.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تحتاج إلى
+                E2EE؟ ←
+                <strong>Joplin
+                أو
+                Notesnook
+                أو
+                Standard
+                Notes</strong>
+            </li>
+            <li>
+                هل تريد
+                مخططات
+                وروابط؟ ←
+                <strong>Logseq</strong>
+            </li>
+            <li>
+                هل تريد
+                مراجع
+                كتل
+                دقيقة؟ ←
+                <strong>SiYuan</strong>
+            </li>
+            <li>
+                هل تريد
+                “Notion
+                مفتوحًا”؟
+                ←
+                <strong>AppFlowy
+                (راجع
+                الترخيص)</strong>
+            </li>
+            <li>
+                هل تريد
+                شجرة
+                معرفة
+                كبيرة؟ ←
+                <strong>Trilium</strong>
+            </li>
+            <li>
+                هل
+                تحتاج
+                إلى
+                نص
+                عادي
+                قابل
+                للتصدير؟
+                ←
+                <strong>Markdown
+                أو
+                Logseq
+                OG</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://joplinapp.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Joplin — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://logseq.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Logseq — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://b3log.org/siyuan/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    SiYuan — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://appflowy.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    AppFlowy — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://triliumnotes.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Trilium Notes — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://notesnook.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Notesnook — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://standardnotes.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Standard Notes — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.zettlr.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Zettlr — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://silverbullet.md/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    SilverBullet — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.qownnotes.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    QOwnNotes — Official Website
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل Obsidian مفتوحة المصدر؟</h3>
+        <p>
+            لا. <strong>Obsidian ليست مفتوحة المصدر</strong>،
+            رغم
+            أنها
+            مجانية
+            للاستخدام
+            الشخصي.
+            الكود
+            مغلق،
+            ولا
+            يمكنك
+            تدقيقه
+            أو
+            تعديله.
+        </p>
+
+        <h3>ما الفرق بين “مفتوح المصدر” و“متاح المصدر”؟</h3>
+        <p>
+            “مفتوح
+            المصدر”
+            يعني
+            ترخيصًا
+            معتمدًا
+            من
+            OSI
+            (AGPL،
+            MIT،
+            GPL)
+            يسمح
+            بالاستخدام
+            والتعديل
+            وإعادة
+            التوزيع.
+            “متاح
+            المصدر”
+            يعني
+            أن
+            الكود
+            مرئي
+            لكن
+            الترخيص
+            يقيّد
+            بعض
+            الاستخدامات
+            (خاصة
+            التجارية).
+            Anytype
+            مثال
+            على
+            ذلك.
+        </p>
+
+        <h3>أي تطبيق أفضل للخصوصية؟</h3>
+        <p>
+            <strong>Joplin</strong>
+            و<strong>Notesnook</strong>
+            و<strong>Standard
+            Notes</strong>
+            كلها
+            تقدم
+            تشفيرًا
+            من
+            الطرف
+            إلى
+            الطرف.
+            Notesnook
+            أبسط،
+            وJoplin
+            أشمل،
+            وStandard
+            Notes
+            أكثر
+            بساطة
+            وتقليدية.
+        </p>
+
+        <h3>هل يمكنني استخدام Logseq DB في الإنتاج؟</h3>
+        <p>
+            لا
+            يزال
+            في
+            مرحلة
+            بيتا
+            (2.0.2،
+            أكتوبر
+            2026).
+            إذا
+            كنت
+            تريد
+            الاستقرار،
+            فاستخدم
+            Logseq
+            OG
+            (الملفات)
+            حتى
+            ينضج
+            DB.
+        </p>
+
+        <h3>ما أفضل تطبيق للملاحظات الطويلة؟</h3>
+        <p>
+            <strong>SiYuan</strong>
+            يدعم
+            مستندات
+            بالملايين
+            من
+            الكلمات،
+            و<strong>Zettlr</strong>
+            ممتاز
+            للكتابة
+            الأكاديمية
+            الطويلة.
+            إذا
+            كنت
+            تريد
+            “دفتر
+            ملاحظات”
+            بسيطًا،
+            فJoplin
+            كافٍ.
+        </p>
+    </PostLayout>
+</BaseLayout>
