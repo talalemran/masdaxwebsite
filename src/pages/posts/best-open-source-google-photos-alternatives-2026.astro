@@ -1,0 +1,1346 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-open-source-google-photos-alternatives-2026",
+    title: "أفضل بدائل Google Photos مفتوحة المصدر لحفظ صورك بخصوصية في 2026",
+    metaTitle: "أفضل بدائل Google Photos مفتوحة المصدر 2026: Immich وPhotoPrism وEnte",
+    description:
+        "دليل معمق لأفضل بدائل Google Photos مفتوحة المصدر في 2026: Immich، PhotoPrism، Ente Photos، Nextcloud Memories، LibrePhotos، Piwigo، Photoview، Lychee. مقارنة في النسخ الاحتياطي التلقائي، البحث بالذكاء الاصطناعي، التشفير، والاستضافة الذاتية.",
+    keywords: [
+        "بدائل Google Photos مفتوحة المصدر",
+        "Immich 2026",
+        "PhotoPrism",
+        "Ente Photos",
+        "Nextcloud Memories",
+        "LibrePhotos",
+        "Piwigo",
+        "Photoview",
+        "Lychee",
+        "self-hosted photo management 2026",
+        "استضافة الصور ذاتيًا",
+        "خصوصية الصور",
+        "open source photo backup",
+    ],
+    category: "برامج",
+    author: "طلال عمران",
+    date: "24 ديسمبر 2026",
+    pubDate: new Date("2026-12-24"),
+    tags: ["صور", "خصوصية", "استضافة ذاتية", "Immich", "PhotoPrism", "Ente", "مفتوح المصدر"],
+    thumbnail: "/images/best-open-source-google-photos-alternatives-2026.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة بدائل Google Photos" },
+    { id: "why-self-host", label: "لماذا تستضيف صورك بنفسك بدلًا من Google Photos؟" },
+    { id: "immich", label: "Immich: البديل الأقرب لتجربة Google Photos" },
+    { id: "photoprism", label: "PhotoPrism: البحث والفهرسة دون نقل مكتبتك" },
+    { id: "ente", label: "Ente Photos: التشفير من الطرف إلى الطرف" },
+    { id: "nextcloud-memories", label: "Nextcloud Memories: إذا كنت تستخدم Nextcloud بالفعل" },
+    { id: "librephotos", label: "LibrePhotos: تطبيق سطح المكتب وخادم في واحد" },
+    { id: "piwigo", label: "Piwigo: الألبومات والمعارض العامة" },
+    { id: "photoview", label: "Photoview: للمصورين وملفات RAW" },
+    { id: "lychee", label: "Lychee: معرض خفيف ومبني على PHP" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "how-to-choose", label: "كيف تختار البديل المناسب؟" },
+    { id: "migration", label: "الهجرة من Google Photos: خطوات عملية" },
+    { id: "best-practices", label: "أفضل الممارسات في حفظ الصور ذاتيًا" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، أصبحت مكتبة الصور الشخصية أكثر من مجرد ذكريات. إنها سجل
+            حياتك: صور العائلة، ووثائق رسمية مصوّرة، ولقطات شاشة لمعلومات
+            حساسة. Google Photos تقدم تجربة سلسة، لكنها تضع كل هذا على
+            خوادم Google، وتستخدم صورك لتدريب نماذج الذكاء الاصطناعي،
+            وقد تغيّر شروط الخدمة أو الأسعار في أي وقت. البدائل
+            مفتوحة المصدر تقدم شيئًا مختلفًا: <strong>صورك تبقى على
+            جهازك أو خادمك</strong>، و<strong>الكود مفتوح للتدقيق</strong>،
+            و<strong>لا أحد يقرأ مكتبتك دون إذنك</strong>.
+        </p>
+
+        <p>
+            لكن المشهد ليس بديلًا واحدًا. <strong>Immich</strong> يقدم
+            أقرب تجربة إلى Google Photos، و<strong>PhotoPrism</strong>
+            يركز على البحث والفهرسة دون إجبارك على نقل مكتبتك،
+            و<strong>Ente Photos</strong> يقدم تشفيرًا من الطرف
+            إلى الطرف لا يستطيع الخادم معه رؤية صورك. هذا
+            الدليل يفكك كل بديل، ويقارن بينها في النسخ
+            الاحتياطي التلقائي، والبحث بالذكاء الاصطناعي،
+            والتشفير، ومتطلبات العتاد، ويقدم دليل قرار
+            عمليًا.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة بدائل Google Photos</h2>
+
+        <p>
+            الجدول التالي يلخص أبرز البدائل مفتوحة المصدر في 2026، مع
+            ترخيصها ونموذج التخزين والاستخدام الأمثل لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">البديل</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                            <th class="px-4 py-2 font-semibold">نسخ احتياطي تلقائي</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Immich</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">نعم (iOS وAndroid)</td>
+                            <td class="px-4 py-2">البديل الشامل لـGoogle Photos</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>PhotoPrism</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0 (CE) + ترخيص مدفوع</td>
+                            <td class="px-4 py-2">لا (WebDAV/PWA)</td>
+                            <td class="px-4 py-2">الفهرسة والبحث دون نقل المكتبة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Ente Photos</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">نعم (iOS وAndroid)</td>
+                            <td class="px-4 py-2">التشفير من الطرف إلى الطرف</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Nextcloud Memories</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">عبر تطبيق Nextcloud</td>
+                            <td class="px-4 py-2">من يستخدم Nextcloud بالفعل</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>LibrePhotos</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">سطح مكتب Windows/Linux</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Piwigo</strong></td>
+                            <td class="px-4 py-2">GPL</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">الألبومات والمعارض العامة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Photoview</strong></td>
+                            <td class="px-4 py-2">GPL</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">المصورون وملفات RAW</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Lychee</strong></td>
+                            <td class="px-4 py-2">MIT</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">معرض خفيف على استضافة PHP</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-self-host">لماذا تستضيف صورك بنفسك بدلًا من Google Photos؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-open-source-google-photos-alternatives-2026/01.webp"
+                alt="بدائل Google Photos مفتوحة المصدر"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            Google Photos مجانية حتى حد معين (15 جيجابايت مع حساب Google)،
+            لكنها ليست “مجانية” بالمعنى الكامل. الشركة تستخدم صورك
+            لتحسين نماذجها، وقد تشارك بيانات وصفية مع أطراف ثالثة.
+            كما أن مكتبتك مرتبطة بحسابك: إذا فقدت الحساب أو
+            أُغلِق، فقد تفقد الصور.
+        </p>
+
+        <p>
+            الاستضافة الذاتية تعني أن الصور تبقى على قرصك أو خادمك
+            (VPS أو NAS). أنت تتحكم في النسخ الاحتياطي، وفي من
+            يرى الصور، وفي متى تُحذف. الأدوات مفتوحة المصدر
+            تجعل هذا ممكنًا دون أن تحتاج إلى خبرة DevOps
+            عميقة: معظمها يعمل عبر Docker، وله تطبيقات
+            جوّال ترفع الصور تلقائيًا.
+        </p>
+
+        <p>
+            الثمن: أنت المسؤول عن النسخ الاحتياطي، والتحديثات،
+            والأمان. لكن إذا كنت تهتم بخصوصية صورك، فهذا
+            ثمن مقبول.
+        </p>
+
+        <h2 id="immich">Immich: البديل الأقرب لتجربة Google Photos</h2>
+
+        <p>
+            <strong>Immich</strong> هو البديل الأكثر شعبية في 2026. تجاوز
+            <strong>108 ألف نجمة</strong> على GitHub، وهو من أسرع
+            المشاريع نموًا في تاريخ المصادر المفتوحة. يقدم
+            تطبيقات أصلية لـiOS وAndroid مع <strong>نسخ
+            احتياطي تلقائي في الخلفية</strong>، وبحثًا
+            دلاليًا (Semantic Search) يفهم عبارات مثل
+            “كلب على شاطئ”، وتعرفًا على الوجوه، وعرض
+            الخرائط، ومشاركة الألبومات.
+        </p>
+
+        <p>
+            في الإصدار <strong>3.0</strong> (يوليو 2026)، أضاف
+            Immich:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Workflows:</strong> أتمتة
+                قائمة على الإضافات
+                لتنفيذ إجراءات على
+                المكتبة.
+            </li>
+            <li>
+                <strong>HLS real-time video transcoding:</strong>
+                بث الفيديو دون
+                انتظار ترميز
+                كامل.
+            </li>
+            <li>
+                <strong>تحرير غير مدمّر على
+                الجوال:</strong> تعديل
+                الصور دون
+                فقدان
+                الأصل.
+            </li>
+            <li>
+                <strong>أداة فحص سلامة
+                البيانات:</strong> مقارنة
+                تجزئات
+                نظام
+                الملفات
+                مع
+                قاعدة
+                البيانات.
+            </li>
+        </ul>
+
+        <p>
+            Immich يعمل على <strong>أربع حاويات Docker</strong>:
+            الخادم الرئيسي، وخدمة التعلم الآلي، وPostgreSQL
+            مع VectorChord، وValkey. متطلباته: <strong>4
+            vCPU و8 جيجابايت RAM</strong> كحد أدنى
+            عملي. إذا كان جهازك أضعف، يمكنك تعطيل
+            حاوية التعلم الآلي، لكنك تفقد البحث
+            الذكي.
+        </p>
+
+        <p>
+            <strong>القيد الأهم:</strong> Immich لا يقدم
+            تشفيرًا من الطرف إلى الطرف. الخادم يرى
+            الصور كملفات عادية. إذا كان نموذج
+            التهديد لديك يشمل الخادم نفسه،
+            فImmich ليس الخيار المناسب.
+        </p>
+
+        <h2 id="photoprism">PhotoPrism: البحث والفهرسة دون نقل مكتبتك</h2>
+
+        <p>
+            <strong>PhotoPrism</strong> يتبع فلسفة مختلفة. لا يطلب
+            منك نقل صورك إلى هيكل جديد؛ بل <strong>يفهرس
+            ما لديك حيث هو</strong>. يتحدث WebDAV
+            أصليًا، مما يعني أن Windows Explorer
+            أو macOS Finder يمكنه الاتصال
+            بمكتبتك كقرص شبكي. هذا يجعله
+            مثاليًا للمصورين الذين لديهم
+            مكتبات RAW كبيرة ومنظمة
+            بالفعل.
+        </p>
+
+        <p>
+            ميزاته:
+        </p>
+
+        <ul>
+            <li>
+                <strong>بحث CLIP:</strong> يفهم
+                “غروب شمس على
+                البحر” دون
+                وسوم يدوية.
+            </li>
+            <li>
+                <strong>تعرف على الوجوه:</strong> مجاني
+                في جميع
+                الإصدارات.
+            </li>
+            <li>
+                <strong>WebDAV:</strong> تكامل
+                مع أدوات
+                النسخ
+                الاحتياطي
+                الحالية.
+            </li>
+            <li>
+                <strong>متطلبات أقل:</strong> حاويتان
+                فقط (التطبيق
+                وMariaDB)،
+                و4 جيجابايت
+                RAM كافية.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> PhotoPrism لا
+            يوفر تطبيق جوّال
+            أصليًا للنسخ
+            الاحتياطي
+            التلقائي.
+            يمكنك
+            استخدام
+            WebDAV
+            أو
+            PhotoSync،
+            لكن
+            هذا
+            يضيف
+            خطوة
+            إعداد
+            للمستخدم
+            غير
+            التقني.
+            كما
+            أن
+            بعض
+            الميزات
+            (مثل
+            الترميز
+            الجغرافي
+            المتقدم)
+            تتطلب
+            ترخيصًا
+            مدفوعًا.
+        </p>
+
+        <h2 id="ente">Ente Photos: التشفير من الطرف إلى الطرف</h2>
+
+        <p>
+            <strong>Ente Photos</strong> هو الخيار الوحيد بين
+            البدائل الرئيسية الذي يقدم <strong>تشفيرًا
+            حقيقيًا من الطرف إلى الطرف</strong>. الصور
+            تُشفّر على جهازك قبل الرفع، والخادم
+            لا يرى إلا بيانات مشفرة. هذا يعني
+            أن حتى مشغّل الخادم لا يستطيع
+            رؤية صورك.
+        </p>
+
+        <p>
+            Ente يعتمد على <strong>معمارية
+            المعرفة الصفرية (Zero-Knowledge)</strong>:
+            التعلم الآلي (البحث الدلالي
+            والتعرف على الوجوه) يعمل
+            على الجهاز باستخدام
+            ONNX Runtime وMobileCLIP،
+            وليس على الخادم. الخادم
+            (Museum) مكتوب بـGo،
+            ويعمل مع PostgreSQL
+            وMinIO أو أي تخزين
+            متوافق مع S3.
+        </p>
+
+        <p>
+            متطلباته أخف من Immich: <strong>130–500
+            ميجابايت RAM</strong> للخادم في
+            الخمول. تطبيقاته (Flutter)
+            تدعم النسخ الاحتياطي
+            التلقائي. تم تدقيق
+            كوده أمنيًا عبر
+            CERN (2025) وwinfunc
+            (2026).
+        </p>
+
+        <p>
+            <strong>القيد:</strong> البحث والتعرف
+            على الوجوه أبطأ لأنهما
+            يعملان على الجهاز.
+            والهجرة من Google
+            Photos تمر عبر
+            التطبيق، وليس
+            الخادم، مما قد
+            يستغرق ساعات
+            لمكتبة
+            كبيرة.
+        </p>
+
+        <h2 id="nextcloud-memories">Nextcloud Memories: إذا كنت تستخدم Nextcloud بالفعل</h2>
+
+        <p>
+            <strong>Memories</strong> هو تطبيق لإدارة الصور
+            داخل Nextcloud. إذا كنت تشغّل Nextcloud
+            بالفعل (للملفات والتقويم وجهات الاتصال)،
+            فإن Memories يضيف عرضًا زمنيًا،
+            وتعرفًا على الوجوه، وألبومات،
+            وعرضًا على الخريطة، دون
+            خدمة منفصلة.
+        </p>
+
+        <p>
+            ميزاته:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Timeline:</strong> ترتيب
+                حسب تاريخ
+                الالتقاط من
+                EXIF.
+            </li>
+            <li>
+                <strong>Rewind:</strong> الانتقال
+                الفوري إلى
+                أي تاريخ
+                في الماضي.
+            </li>
+            <li>
+                <strong>External Sharing:</strong> مشاركة
+                الصور مع
+                أشخاص
+                خارج
+                Nextcloud.
+            </li>
+            <li>
+                <strong>Migration:</strong> استيراد
+                سهل من
+                Google Takeout.
+            </li>
+            <li>
+                <strong>أداء:</strong> مُختبر
+                على
+                مكتبات
+                تتجاوز
+                مليون
+                صورة.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> Memories ليس
+            بديلًا مستقلًا؛
+            يحتاج إلى
+            Nextcloud،
+            الذي
+            يوصي
+            بـ8
+            جيجابايت
+            RAM
+            لنسخة
+            جيدة
+            الأداء.
+            إذا
+            كنت
+            تريد
+            “صورة
+            واحدة”
+            ولا
+            تريد
+            Nextcloud،
+            فهو
+            ليس
+            الخيار
+            الأمثل.
+        </p>
+
+        <h2 id="librephotos">LibrePhotos: تطبيق سطح المكتب وخادم في واحد</h2>
+
+        <p>
+            <strong>LibrePhotos</strong> مشروع مفتوح المصدر
+            (MIT) يركز على <strong>البساطة
+            والاستقلالية</strong>. في 2026،
+            أصبح يقدم <strong>تطبيقًا
+            مستقلاً لنظام Windows</strong>
+            لا يحتاج إلى Docker
+            أو Python أو قاعدة
+            بيانات خارجية: برنامج
+            واحد يحتوي على
+            الخادم
+            والتطبيق
+            وخدمات
+            التعلم
+            الآلي.
+        </p>
+
+        <p>
+            ميزاته:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Memories:</strong> صفحة
+                تعرض
+                صور
+                “في
+                مثل
+                هذا
+                اليوم”
+                من
+                سنوات
+                ماضية.
+            </li>
+            <li>
+                <strong>ONNX Runtime:</strong> كل
+                نماذج
+                التعلم
+                الآلي
+                (الوسم،
+                البحث،
+                الوجوه)
+                تعمل
+                على
+                ONNX،
+                مما
+                يقلل
+                الحجم
+                ويسرع
+                البناء.
+            </li>
+            <li>
+                <strong>GPU:</strong> النسخة
+                المخصصة
+                لـGPU
+                تشغّل
+                النماذج
+                على
+                كرت
+                الرسوميات.
+            </li>
+            <li>
+                <strong>مراقبة
+                الملفات:</strong> الملفات
+                الجديدة
+                تظهر
+                تلقائيًا،
+                والملفات
+                المحذوفة
+                تُعلَّم
+                كمفقودة.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> النسخ
+            الاحتياطي
+            التلقائي
+            من
+            الجوال
+            ليس
+            بقوة
+            Immich
+            أو
+            Ente.
+            إذا
+            كان
+            لديك
+            مكتبة
+            على
+            جهاز
+            كمبيوتر
+            وتريد
+            فهرستها،
+            فهو
+            ممتاز.
+        </p>
+
+        <h2 id="piwigo">Piwigo: الألبومات والمعارض العامة</h2>
+
+        <p>
+            <strong>Piwigo</strong> ليس بديلًا كاملًا
+            لـGoogle Photos، بل
+            <strong>معرض صور
+            احترافي</strong>.
+            مبني
+            بـPHP
+            وMySQL،
+            ويعمل
+            على
+            استضافة
+            ويب
+            عادية.
+            يركز
+            على
+            الألبومات
+            والصلاحيات
+            والمشاركة
+            العامة.
+        </p>
+
+        <p>
+            ميزاته:
+        </p>
+
+        <ul>
+            <li>
+                <strong>إدارة ألبومات
+                متقدمة:</strong> صلاحيات
+                لكل
+                ألبوم،
+                ومشاركة
+                برابط.
+            </li>
+            <li>
+                <strong>بحث متعدد
+                المعايير:</strong> بالتاريخ،
+                والوسوم،
+                والمكان.
+            </li>
+            <li>
+                <strong>واجهة API:</strong> متاحة
+                للجميع،
+                بما
+                في
+                ذلك
+                المستضيفين
+                ذاتيًا.
+            </li>
+            <li>
+                <strong>إضافات:</strong> نظام
+                إضافات
+                ناضج
+                يسمح
+                بالتخصيص.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> Piwigo ليس
+            أداة
+            “نسخ
+            احتياطي
+            تلقائي”
+            للجوال.
+            إنه
+            معرض
+            لعرض
+            الصور
+            ومشاركتها،
+            وليس
+            لاستبدال
+            Google
+            Photos
+            كمكتبة
+            شخصية
+            تُرفع
+            تلقائيًا.
+        </p>
+
+        <h2 id="photoview">Photoview: للمصورين وملفات RAW</h2>
+
+        <p>
+            <strong>Photoview</strong> هو معرض صور
+            بسيط
+            ومصمم
+            للمصورين.
+            يرتبط
+            بشكل
+            وثيق
+            بنظام
+            الملفات:
+            الألبومات
+            هي
+            مجلدات،
+            والترتيب
+            يعكس
+            هيكل
+            الملفات.
+            يدعم
+            ملفات
+            RAW
+            وEXIF،
+            ويعرض
+            الصور
+            عالية
+            الدقة
+            بكفاءة.
+        </p>
+
+        <p>
+            ميزاته:
+        </p>
+
+        <ul>
+            <li>
+                <strong>ألبومات
+                من
+                المجلدات:</strong> لا
+                حاجة
+                إلى
+                إعادة
+                تنظيم.
+            </li>
+            <li>
+                <strong>دعم RAW:</strong> يعرض
+                ملفات
+                RAW
+                من
+                الكاميرات
+                الاحترافية.
+            </li>
+            <li>
+                <strong>إدارة
+                مستخدمين:</strong> صلاحيات
+                لكل
+                مستخدم.
+            </li>
+            <li>
+                <strong>مشاركة:</strong> روابط
+                عامة
+                للألبومات
+                أو
+                الصور
+                الفردية.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> Photoview ليس
+            أداة
+            نسخ
+            احتياطي
+            تلقائي،
+            ولا
+            يحتوي
+            على
+            بحث
+            دلالي
+            متقدم
+            مثل
+            Immich
+            أو
+            PhotoPrism.
+            إنه
+            “عارض
+            مكتبة”
+            أكثر
+            من
+            كونه
+            “مدير
+            صور”.
+        </p>
+
+        <h2 id="lychee">Lychee: معرض خفيف ومبني على PHP</h2>
+
+        <p>
+            <strong>Lychee</strong> هو معرض صور
+            خفيف
+            مكتوب
+            بـPHP،
+            ويعمل
+            على
+            استضافة
+            ويب
+            عادية.
+            في
+            2026،
+            أضاف
+            تحسينات
+            مثل
+            <strong>X-Accel
+            file
+            offloading</strong>
+            (لتسريع
+            تقديم
+            الملفات
+            عبر
+            nginx)،
+            و<strong>ألبومات
+            ذكية</strong>
+            حسب
+            التقييم
+            بالنجوم،
+            و<strong>سلة
+            محذوفات</strong>
+            تُفرغ
+            في
+            الخلفية.
+        </p>
+
+        <p>
+            ميزاته:
+        </p>
+
+        <ul>
+            <li>
+                <strong>خفيف:</strong> لا
+                يحتاج
+                إلى
+                Docker
+                أو
+                قاعدة
+                بيانات
+                ثقيلة.
+            </li>
+            <li>
+                <strong>ألبومات
+                ذكية:</strong> تجميع
+                تلقائي
+                حسب
+                التقييم
+                أو
+                التاريخ.
+            </li>
+            <li>
+                <strong>مشاركة:</strong> روابط
+                عامة
+                مع
+                كلمات
+                مرور
+                اختيارية.
+            </li>
+            <li>
+                <strong>صيانة
+                نشطة:</strong> إصدارات
+                متكررة
+                في
+                2026.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> Lychee ليس
+            بديلًا
+            كاملًا
+            لـGoogle
+            Photos.
+            لا
+            يوجد
+            بحث
+            دلالي،
+            ولا
+            تعرف
+            على
+            الوجوه
+            بشكل
+            افتراضي،
+            ولا
+            نسخ
+            احتياطي
+            تلقائي
+            من
+            الجوال.
+            إنه
+            معرض
+            لعرض
+            الصور
+            على
+            موقعك.
+        </p>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Immich</th>
+                            <th class="px-4 py-2 font-semibold">PhotoPrism</th>
+                            <th class="px-4 py-2 font-semibold">Ente</th>
+                            <th class="px-4 py-2 font-semibold">Nextcloud Memories</th>
+                            <th class="px-4 py-2 font-semibold">LibrePhotos</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>نسخ احتياطي تلقائي</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا (WebDAV)</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">عبر Nextcloud</td>
+                            <td class="px-4 py-2">محدود</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>بحث دلالي</strong></td>
+                            <td class="px-4 py-2">نعم (CLIP)</td>
+                            <td class="px-4 py-2">نعم (CLIP)</td>
+                            <td class="px-4 py-2">نعم (على الجهاز)</td>
+                            <td class="px-4 py-2">نعم (recognize)</td>
+                            <td class="px-4 py-2">نعم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>تشفير E2E</strong></td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الحد الأدنى من RAM</strong></td>
+                            <td class="px-4 py-2">6–8 GB</td>
+                            <td class="px-4 py-2">4 GB</td>
+                            <td class="px-4 py-2">1 GB</td>
+                            <td class="px-4 py-2">8 GB+</td>
+                            <td class="px-4 py-2">2–4 GB</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Docker</strong></td>
+                            <td class="px-4 py-2">4 حاويات</td>
+                            <td class="px-4 py-2">2 حاويات</td>
+                            <td class="px-4 py-2">3 حاويات + S3</td>
+                            <td class="px-4 py-2">Nextcloud</td>
+                            <td class="px-4 py-2">1 حاوية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>أفضل لـ</strong></td>
+                            <td class="px-4 py-2">البديل الشامل</td>
+                            <td class="px-4 py-2">البحث والفهرسة</td>
+                            <td class="px-4 py-2">الخصوصية</td>
+                            <td class="px-4 py-2">Nextcloud</td>
+                            <td class="px-4 py-2">سطح المكتب</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="how-to-choose">كيف تختار البديل المناسب؟</h2>
+
+        <ul>
+            <li>
+                <strong>تريد أقرب تجربة إلى Google Photos
+                (نسخ تلقائي، بحث ذكي، تطبيقات جوّال):</strong>
+                Immich.
+            </li>
+            <li>
+                <strong>لديك مكتبة كبيرة بالفعل وتريد
+                فهرستها دون نقلها:</strong>
+                PhotoPrism.
+            </li>
+            <li>
+                <strong>الخصوصية شرط لا تفاوض فيه
+                (تشفير من الطرف إلى الطرف):</strong>
+                Ente Photos.
+            </li>
+            <li>
+                <strong>تستخدم Nextcloud بالفعل:</strong>
+                Nextcloud Memories.
+            </li>
+            <li>
+                <strong>تريد تطبيق سطح مكتب مستقل
+                بدون Docker:</strong>
+                LibrePhotos.
+            </li>
+            <li>
+                <strong>تريد معرضًا عامًا أو ألبومات
+                لمشاركتها:</strong>
+                Piwigo أو Lychee.
+            </li>
+            <li>
+                <strong>أنت مصور وتعمل مع ملفات RAW:</strong>
+                Photoview.
+            </li>
+        </ul>
+
+        <h2 id="migration">الهجرة من Google Photos: خطوات عملية</h2>
+
+        <ol>
+            <li>
+                <strong>تصدير مكتبتك:</strong> استخدم
+                Google Takeout لتنزيل
+                صورك وفيديوهاتك.
+            </li>
+            <li>
+                <strong>اختر البديل:</strong> Immich
+                للانتقال الكامل، أو
+                PhotoPrism للفهرسة
+                دون نقل.
+            </li>
+            <li>
+                <strong>ثبّت البديل:</strong> عبر
+                Docker Compose، أو
+                التطبيق المستقل
+                (LibrePhotos).
+            </li>
+            <li>
+                <strong>ارفع الصور:</strong> عبر
+                تطبيق الجوال، أو
+                WebDAV، أو
+                استيراد
+                Google
+                Takeout.
+            </li>
+            <li>
+                <strong>أعد تنظيم
+                الألبومات
+                والوسوم:</strong> بعض
+                الأدوات
+                تستورد
+                البيانات
+                الوصفية
+                تلقائيًا،
+                وبعضها
+                يحتاج
+                إلى
+                إعادة
+                تنظيم.
+            </li>
+        </ol>
+
+        <h2 id="best-practices">أفضل الممارسات في حفظ الصور ذاتيًا</h2>
+
+        <ul>
+            <li>
+                <strong>طبّق قاعدة 3-2-1:</strong> ثلاث
+                نسخ،
+                على
+                وسيطين
+                مختلفين،
+                واحدة
+                خارج
+                الموقع.
+            </li>
+            <li>
+                <strong>اختبر الاستعادة:</strong> لا
+                تكتفِ
+                بالنسخ
+                الاحتياطي،
+                بل
+                جرّب
+                استعادته.
+            </li>
+            <li>
+                <strong>حدّث البرنامج:</strong> ثغرات
+                الأدوات
+                المفتوحة
+                تُصلح
+                بسرعة،
+                لكن
+                يجب
+                أن
+                تحدّث.
+            </li>
+            <li>
+                <strong>استخدم HTTPS:</strong> إذا
+                وصلت
+                إلى
+                خادمك
+                عن
+                بعد،
+                فشفّر
+                الاتصال.
+            </li>
+            <li>
+                <strong>راقب المساحة:</strong> المكتبات
+                تنمو
+                بسرعة؛
+                خطط
+                للتوسع.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تحتاج إلى
+                تشفير
+                E2E؟ ←
+                <strong>Ente</strong>
+            </li>
+            <li>
+                هل تريد
+                نسخًا
+                تلقائيًا
+                من
+                الجوال؟ ←
+                <strong>Immich
+                أو
+                Ente</strong>
+            </li>
+            <li>
+                هل لديك
+                مكتبة
+                كبيرة
+                بالفعل؟ ←
+                <strong>PhotoPrism</strong>
+            </li>
+            <li>
+                هل تستخدم
+                Nextcloud؟ ←
+                <strong>Memories</strong>
+            </li>
+            <li>
+                هل
+                تريد
+                معرضًا
+                عامًا؟ ←
+                <strong>Piwigo
+                أو
+                Lychee</strong>
+            </li>
+            <li>
+                هل
+                جرّبت
+                الاستعادة
+                من
+                النسخ
+                الاحتياطي؟ ←
+                <strong>ضروري</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://immich.app/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Immich — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.photoprism.app/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    PhotoPrism — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://ente.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Ente Photos — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://memories.gallery/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Nextcloud Memories — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://docs.librephotos.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    LibrePhotos — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://piwigo.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Piwigo — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://photoview.github.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Photoview — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://lycheeorg.dev/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Lychee — Official Website
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما أفضل بديل لـGoogle Photos في 2026؟</h3>
+        <p>
+            <strong>Immich</strong> هو الأقرب
+            تجربةً: نسخ
+            احتياطي
+            تلقائي،
+            وبحث
+            ذكي،
+            وتطبيقات
+            جوّال
+            أصلية.
+            إذا
+            كان
+            التشفير
+            شرطًا،
+            فـ<strong>Ente
+            Photos</strong>.
+            إذا
+            كنت
+            تريد
+            فهرسة
+            مكتبة
+            موجودة،
+            فـ<strong>PhotoPrism</strong>.
+        </p>
+
+        <h3>هل Immich يشفّر الصور؟</h3>
+        <p>
+            لا. Immich
+            لا
+            يقدم
+            تشفيرًا
+            من
+            الطرف
+            إلى
+            الطرف.
+            الخادم
+            يرى
+            الصور
+            كملفات
+            عادية.
+            إذا
+            كان
+            هذا
+            مهمًا
+            لك،
+            فاستخدم
+            Ente.
+        </p>
+
+        <h3>هل يمكنني استخدام PhotoPrism على
+        جهاز بذاكرة 4 جيجابايت؟</h3>
+        <p>
+            نعم. PhotoPrism
+            يتطلب
+            حاويتين
+            فقط،
+            و4
+            جيجابايت
+            RAM
+            كافية
+            لتشغيل
+            أساسي.
+            Immich
+            يحتاج
+            إلى
+            6–8
+            جيجابايت
+            بسبب
+            حاوية
+            التعلم
+            الآلي.
+        </p>
+
+        <h3>ما الفرق بين Piwigo وImmich؟</h3>
+        <p>
+            Piwigo
+            معرض
+            صور
+            للألبومات
+            والمشاركة
+            العامة،
+            وليس
+            أداة
+            نسخ
+            احتياطي
+            تلقائي
+            من
+            الجوال.
+            Immich
+            بديل
+            كامل
+            لـGoogle
+            Photos
+            مع
+            نسخ
+            تلقائي
+            وبحث
+            ذكي.
+        </p>
+
+        <h3>هل أحتاج إلى Docker لكل هذه الأدوات؟</h3>
+        <p>
+            معظمها
+            يعمل
+            عبر
+            Docker،
+            لكن
+            LibrePhotos
+            أصبح
+            يقدم
+            تطبيقًا
+            مستقلاً
+            لـWindows
+            لا
+            يحتاج
+            إلى
+            Docker.
+            Piwigo
+            وLychee
+            يعملان
+            على
+            استضافة
+            PHP
+            عادية.
+        </p>
+    </PostLayout>
+</BaseLayout>
