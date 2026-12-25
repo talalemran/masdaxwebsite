@@ -153,12 +153,12 @@ const tocItems = [
                         <tr>
                             <td class="px-4 py-2"><strong>Borrowing</strong></td>
                             <td class="px-4 py-2">استعارة بدون نقل الملكية</td>
-                            <td class="px-4 py-2"><code>fn f(s: &String)</code></td>
+                            <td class="px-4 py-2"><code>fn f(s: &amp;String)</code></td>
                         </tr>
                         <tr>
                             <td class="px-4 py-2"><strong>&amp;mut</strong></td>
                             <td class="px-4 py-2">استعارة متغيرة (مرجع واحد)</td>
-                            <td class="px-4 py-2"><code>fn f(s: &mut String)</code></td>
+                            <td class="px-4 py-2"><code>fn f(s: &amp;mut String)</code></td>
                         </tr>
                         <tr>
                             <td class="px-4 py-2"><strong>Lifetimes</strong></td>
@@ -629,7 +629,7 @@ fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
                         <tr>
                             <td class="px-4 py-2"><code>cannot borrow as mutable more than once</code></td>
                             <td class="px-4 py-2">مرجعان متغيران في نفس الوقت</td>
-                            <td class="px-4 py-2">استخدم <code>{`{ }`}</code> لتقصير العمر، أو <code>split_at_mut</code></td>
+                            <td class="px-4 py-2">استخدم <code>&#123; &#125;</code> لتقصير العمر، أو <code>split_at_mut</code></td>
                         </tr>
                     </tbody>
                 </table>
@@ -749,7 +749,7 @@ std::thread::spawn(move || {
             <li>
                 <strong>ابدأ بالمراجع:</strong> لا تنقل
                 الملكية إلا عندما تحتاج إليها.
-                المعلمة <code>&T</code> أفضل من
+                المعلمة <code>&amp;T</code> أفضل من
                 <code>T</code> في معظم الدوال.
             </li>
             <li>

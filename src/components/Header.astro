@@ -18,7 +18,7 @@ const navLinks = [
         مصدر إكس
       </a>
 
-      <nav class="hidden md:flex items-center gap-8">
+      <nav class="hidden md:flex items-center gap-8" aria-label="التنقل الرئيسي">
         {
           navLinks.map((link) => (
             <a
@@ -89,7 +89,7 @@ const navLinks = [
       &times;
     </button>
   </div>
-  <nav class="flex flex-col p-4 gap-4">
+  <nav class="flex flex-col p-4 gap-4" aria-label="التنقل المحمول">
     {
       navLinks.map((link) => (
         <a

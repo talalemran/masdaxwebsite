@@ -112,7 +112,7 @@ const relatedPosts = allPosts
 })} />
 
 <article class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-  <nav class="mb-6 text-sm font-body text-navy-400 dark:text-zinc-500">
+  <nav class="mb-6 text-sm font-body text-navy-400 dark:text-zinc-500" aria-label="مسار التنقل">
     <a href="/" class="hover:text-accent dark:hover:text-white transition-colors no-underline">الرئيسية</a>
     <span class="mx-2">/</span>
     <a href={`/category/${categories[0]}/`} class="hover:text-accent dark:hover:text-white transition-colors no-underline">{categories[0]}</a>
@@ -246,7 +246,7 @@ const relatedPosts = allPosts
     </div>
   </div>
 
-  <div id="content-ad-slot" class="my-8 hidden" aria-hidden="true">
+  <div id="content-ad-slot" class="my-8 hidden">
     <AdBanner />
   </div>
 
@@ -279,7 +279,6 @@ const relatedPosts = allPosts
     if (!target) return;
 
     slot.classList.remove('hidden');
-    slot.removeAttribute('aria-hidden');
     target.after(slot);
   }
 
