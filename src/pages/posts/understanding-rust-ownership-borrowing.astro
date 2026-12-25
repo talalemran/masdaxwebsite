@@ -1,0 +1,941 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "understanding-rust-ownership-borrowing",
+    title: "فهم نظام الملكية والاستعارة (Ownership & Borrowing) في Rust: الدليل الشامل",
+    metaTitle: "الملكية والاستعارة في Rust 2026: دليل شامل",
+    description:
+        "دليل معمق لنظام الملكية والاستعارة في Rust: القواعد الثلاث للملكية، النقل (Move) مقابل النسخ (Copy)، الاستعارة الثابتة والمتغيرة، قواعد المدقق (Borrow Checker)، الأعمار (Lifetimes)، الأخطاء الشائعة، وأنماط الحل.",
+    keywords: [
+        "Rust ownership",
+        "Rust borrowing",
+        "Rust lifetimes",
+        "Borrow checker",
+        "Rust move semantics",
+        "Rust Copy trait",
+        "Rust mutable references",
+        "Rust immutable references",
+        "نظام الملكية في Rust",
+        "الاستعارة في Rust",
+        "أعمار Rust",
+        "مدقق الاستعارة",
+        "Rust 2026",
+    ],
+    category: "برمجة",
+    author: "طلال عمران",
+    date: "25 ديسمبر 2026",
+    pubDate: new Date("2026-12-25"),
+    tags: ["Rust", "برمجة", "أمان الذاكرة", "أنظمة", "ملكية", "استعارة"],
+    thumbnail: "/images/understanding-rust-ownership-borrowing.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة الملكية والاستعارة" },
+    { id: "why-ownership", label: "لماذا الملكية؟ المشكلة التي تحلها Rust" },
+    { id: "ownership-rules", label: "قواعد الملكية الثلاث" },
+    { id: "move-semantics", label: "النقل (Move): عندما تنتقل الملكية" },
+    { id: "copy-trait", label: "سمة Copy: الأنواع التي تُنسخ تلقائيًا" },
+    { id: "clone", label: "Clone: النسخ الصريح" },
+    { id: "references", label: "المراجع (References): الاستعارة بدون ملكية" },
+    { id: "mutable-references", label: "المراجع المتغيرة: مرجع واحد فقط" },
+    { id: "borrow-checker", label: "مدقق الاستعارة (Borrow Checker): القواعد العملية" },
+    { id: "lifetimes", label: "الأعمار (Lifetimes): كيف تضمن أن المراجع حية" },
+    { id: "common-errors", label: "الأخطاء الشائعة وحلولها" },
+    { id: "patterns", label: "أنماط الاستخدام اليومي" },
+    { id: "smart-pointers", label: "مؤشرات ذكية: Box وRc وArc" },
+    { id: "best-practices", label: "أفضل الممارسات في كتابة كود Rust" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            إذا كان هناك مفهوم واحد يفصل بين من "يستخدم" Rust ومن
+            "يفهمها"، فهو <strong>الملكية (Ownership)</strong>.
+            إنها الميزة التي تجعل Rust مختلفة عن C++ وعن Python
+            معًا: لا جامع قمامة (Garbage Collector) كما في
+            Python، ولا إدارة يدوية للذاكرة كما في C++. بدلًا
+            من ذلك، نظام ملكية يفرضه المترجم في وقت
+            الترجمة. النتيجة: <strong>أمان الذاكرة دون
+            تكلفة أداء</strong>.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بشرح "كل قيمة لها مالك واحد".
+            إنه يفكك النظام من الداخل: <strong>لماذا وُجدت
+            الملكية؟</strong>، و<strong>كيف تعمل قواعدها
+            الثلاث؟</strong>، و<strong>ما الفرق بين النقل
+            والنسخ؟</strong>، و<strong>كيف يعمل المدقق
+            (Borrow Checker)؟</strong>، و<strong>ما هي
+            الأعمار (Lifetimes)؟</strong>، مع أمثلة كود
+            واقعية، وأخطاء شائعة، وأنماط الحل. الهدف أن
+            تخرج بفهم عملي يستمر معك في كل سطر Rust
+            تكتبه.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة الملكية والاستعارة</h2>
+
+        <p>
+            الجدول التالي يلخص المفاهيم الأساسية التي يغطيها
+            الدليل، مع مثال سريع لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المفهوم</th>
+                            <th class="px-4 py-2 font-semibold">المعنى</th>
+                            <th class="px-4 py-2 font-semibold">مثال</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Ownership</strong></td>
+                            <td class="px-4 py-2">كل قيمة لها مالك واحد</td>
+                            <td class="px-4 py-2"><code>let s = String::from("hi");</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Move</strong></td>
+                            <td class="px-4 py-2">نقل الملكية دون نسخ</td>
+                            <td class="px-4 py-2"><code>let t = s;</code> (s لم يعد صالحًا)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Copy</strong></td>
+                            <td class="px-4 py-2">نسخ تلقائي للأنواع البسيطة</td>
+                            <td class="px-4 py-2"><code>let x = 5; let y = x;</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Clone</strong></td>
+                            <td class="px-4 py-2">نسخ عميق صريح</td>
+                            <td class="px-4 py-2"><code>let t = s.clone();</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Borrowing</strong></td>
+                            <td class="px-4 py-2">استعارة بدون نقل الملكية</td>
+                            <td class="px-4 py-2"><code>fn f(s: &String)</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>&amp;mut</strong></td>
+                            <td class="px-4 py-2">استعارة متغيرة (مرجع واحد)</td>
+                            <td class="px-4 py-2"><code>fn f(s: &mut String)</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Lifetimes</strong></td>
+                            <td class="px-4 py-2">ضمان أن المراجع لا تعيش أطول من بياناتها</td>
+                            <td class="px-4 py-2"><code>fn f&lt;'a&gt;(s: &amp;'a str) -&gt; &amp;'a str</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Borrow Checker</strong></td>
+                            <td class="px-4 py-2">مدقق وقت الترجمة يفرض القواعد</td>
+                            <td class="px-4 py-2">يرفض الكود غير الآمن</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-ownership">لماذا الملكية؟ المشكلة التي تحلها Rust</h2>
+
+        <p>
+            <img
+                src="/images/articles/understanding-rust-ownership-borrowing/01.webp"
+                alt="نظام الملكية والاستعارة في Rust"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            قبل Rust، كانت إدارة الذاكرة في لغات الأنظمة تُحل
+            بطريقتين: <strong>يدويًا</strong> (C وC++)،
+            أو <strong>بجامع قمامة</strong> (Java، Go،
+            Python). الأولى سريعة لكنها خطرة: كل تحرير
+            للذاكرة مسؤولية المبرمج، وأي خطأ يتحول
+            إلى ثغرة. الثانية آمنة لكنها تدفع ثمنًا
+            في الأداء وزمن الاستجابة.
+        </p>
+
+        <p>
+            Rust تقدم طريقًا ثالثًا: <strong>نظام ملكية
+            يُفرَض وقت الترجمة</strong>. لا جامع قمامة
+            يستهلك وقت التشغيل، ولا تحرير يدوي يسبب
+            ثغرات. بدلًا من ذلك، المترجم يتابع من
+            يملك كل قطعة بيانات، ومتى تُحرر، ومن
+            يحق له الوصول إليها. إذا كان الكود
+            آمنًا، فسيُترجم. إذا لم يكن، فلن
+            يُترجم أصلًا.
+        </p>
+
+        <p>
+            هذا يحل ثلاث فئات من الثغرات دفعة واحدة:
+            <strong>Use-After-Free</strong> (استخدام
+            ذاكرة بعد تحريرها)، و<strong>Double-Free</strong>
+            (تحرير نفس الذاكرة مرتين)، و<strong>Data
+            Races</strong> (تعديل نفس البيانات من
+            خيطين دون مزامنة). كلها كانت من
+            أكثر الثغرات شيوعًا في C وC++.
+        </p>
+
+        <h2 id="ownership-rules">قواعد الملكية الثلاث</h2>
+
+        <p>
+            نظام الملكية يقوم على ثلاث قواعد بسيطة:
+        </p>
+
+        <ol>
+            <li>
+                <strong>كل قيمة في Rust لها مالك واحد
+                (Owner)</strong> — متغير واحد
+                مسؤول عن تحريرها.
+            </li>
+            <li>
+                <strong>عندما يخرج المالك من النطاق
+                (Scope)، تُحرَّر القيمة</strong> —
+                تلقائيًا، عبر استدعاء
+                <code>drop</code>.
+            </li>
+            <li>
+                <strong>لا يمكن أن يكون للقيمة أكثر
+                من مالك واحد في نفس الوقت</strong>
+                — إذا نُقلت الملكية، لم يعد
+                المالك القديم صالحًا.
+            </li>
+        </ol>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fn main() {
+    // s هي المالكة للسلسلة
+    let s = String::from("hello");
+    println!("{}", s); // يعمل
+
+    {
+        // نطاق داخلي
+        let inner = String::from("inner");
+        println!("{}", inner);
+    } // inner تخرج من النطاق، تُحرَّر هنا
+
+    // println!("{}", inner); // خطأ: inner لم تعد موجودة
+}`}</code></pre>
+
+        <p>
+            لاحظ أن التحرير تلقائي: عندما تخرج
+            <code>inner</code> من النطاق، يستدعي
+            Rust <code>Drop::drop</code> تلقائيًا،
+            وتُحرَّر الذاكرة. لا حاجة إلى
+            <code>free()</code>.
+        </p>
+
+        <h2 id="move-semantics">النقل (Move): عندما تنتقل الملكية</h2>
+
+        <p>
+            عندما تسند قيمة من متغير إلى آخر، أو تمررها
+            إلى دالة، فإن Rust <strong>ينقل الملكية</strong>
+            بدلًا من نسخها. هذا هو <strong>Move</strong>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1; // s1 نُقلت إلى s2
+
+    // println!("{}", s1); // خطأ: s1 لم تعد صالحة
+    println!("{}", s2); // يعمل
+
+    // تمرير إلى دالة ينقل الملكية أيضًا
+    takes_ownership(s2);
+
+    // println!("{}", s2); // خطأ: s2 نُقلت إلى takes_ownership
+}
+
+fn takes_ownership(some_string: String) {
+    println!("{}", some_string);
+} // some_string تُحرَّر هنا`}</code></pre>
+
+        <p>
+            لماذا هذا مفيد؟ لأن النقل يمنع
+            <strong>النسخ المزدوج</strong> (Double-Copy)
+            ويجعل من الصعب إنشاء مراجع معلقة. الفكرة:
+            إذا كان هناك مالك واحد فقط، فلا يمكن أن
+            يكون هناك مؤشران يشيران إلى نفس البيانات
+            ويحاولان تحريرها.
+        </p>
+
+        <p>
+            لكن هذا يخلق مشكلة: كيف تستخدم نفس السلسلة
+            في دالة دون فقدانها؟ الحل: <strong>الاستعارة
+            (Borrowing)</strong> — سنصل إليها بعد
+            قليل.
+        </p>
+
+        <h2 id="copy-trait">سمة Copy: الأنواع التي تُنسخ تلقائيًا</h2>
+
+        <p>
+            ليس كل شيء يُنقل. الأنواع البسيطة (الأعداد،
+            الأحرف، القيم المنطقية) تُنسخ تلقائيًا
+            بدلًا من نقل الملكية. هذا لأنها تعيش على
+            <strong>المكدس (Stack)</strong> ولا تحتاج
+            إلى تحرير ذاكرة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fn main() {
+    let x = 5;
+    let y = x; // نسخ، لا نقل
+
+    println!("{} {}", x, y); // كلاهما صالح
+
+    let a = true;
+    let b = a;
+
+    println!("{} {}", a, b);
+}
+
+// الأنواع التي تتبع Copy:
+// i8, i16, i32, i64, i128, u8..u128
+// f32, f64
+// bool, char
+// &T (المراجع الثابتة)
+// tuples/darrays من أنواع Copy`}</code></pre>
+
+        <p>
+            لماذا؟ لأن هذه الأنواع لا تحتاج إلى
+            تحرير — لا تحتوي على مؤشرات إلى ذاكرة
+            مكدسة. يمكن نسخها بايتًا بايتًا دون
+            أي تكلفة. لهذا فإن Rust يُطبّق
+            <code>Copy</code> trait تلقائيًا عليها.
+        </p>
+
+        <p>
+            <strong>ملاحظة مهمة:</strong> الأنواع
+            التي تحتوي على <code>String</code> أو
+            <code>Vec</code> أو أي شيء يحتوي على
+            ذاكرة مكدسة <strong>لا يمكن أن تكون
+            Copy</strong>. لأنه إذا نسخت بايتاتها،
+            لكان لديك مؤشران إلى نفس الذاكرة،
+            وهذا يخالف قواعد الملكية.
+        </p>
+
+        <h2 id="clone">Clone: النسخ الصريح</h2>
+
+        <p>
+            إذا كنت تحتاج إلى نسخة مستقلة من قيمة
+            غير Copy (مثل <code>String</code>)،
+            فيمكنك استدعاء <code>.clone()</code>.
+            هذا نسخ عميق (Deep Copy) صريح.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fn main() {
+    let s1 = String::from("hello");
+    let s2 = s1.clone(); // نسخ عميق
+
+    println!("{} {}", s1, s2); // كلاهما صالح
+}`}</code></pre>
+
+        <p>
+            الفرق: <code>clone()</code> ينسخ
+            <strong>كل البايتات</strong> (بما فيها
+            الذاكرة المكدسة)، مما يستهلك وقتًا
+            وذاكرة. لهذا لا ينصح باستخدامه في
+            الحلقات الحارة، إلا إذا كنت تحتاج
+            فعلًا إلى نسخة مستقلة.
+        </p>
+
+        <h2 id="references">المراجع (References): الاستعارة بدون ملكية</h2>
+
+        <p>
+            إذا كنت تريد استخدام قيمة دون نقل ملكيتها،
+            فاستخدم <strong>مرجعًا (Reference)</strong>.
+            المراجع تُرمز بـ<code>&amp;</code>،
+            ولا تنقل الملكية.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fn main() {
+    let s = String::from("hello");
+    let len = calculate_length(&s); // نمرر مرجعًا
+
+    println!("length of '{}' = {}", s, len); // s لا تزال صالحة
+}
+
+fn calculate_length(s: &String) -> usize {
+    s.len()
+} // s هنا مرجع، لا يُحرَّر شيء`}</code></pre>
+
+        <p>
+            هذا هو <strong>الاستعارة الثابتة
+            (Immutable Borrow)</strong>. المتغير
+            <code>s</code> في <code>main</code>
+            يظل المالك، والدالة
+            <code>calculate_length</code> ترى
+            مرجعًا إليه. يمكنها قراءته، لكن لا
+            يمكنها تعديله.
+        </p>
+
+        <p>
+            القاعدة: يمكنك أن يكون لديك <strong>عدد
+            غير محدود من المراجع الثابتة</strong>
+            في نفس الوقت، لأن القراءة لا تُغيّر
+            شيئًا.
+        </p>
+
+        <h2 id="mutable-references">المراجع المتغيرة: مرجع واحد فقط</h2>
+
+        <p>
+            إذا كنت تريد تعديل القيمة، فاستخدم
+            <strong>مرجعًا متغيرًا (Mutable
+            Reference)</strong>، يُرمز بـ
+            <code>&amp;mut</code>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fn main() {
+    let mut s = String::from("hello");
+    change(&mut s);
+
+    println!("{}", s); // "hello, world"
+}
+
+fn change(s: &mut String) {
+    s.push_str(", world");
+}`}</code></pre>
+
+        <p>
+            لكن المراجع المتغيرة تخضع لقيد صارم:
+            <strong>لا يمكن أن يكون لديك أكثر من
+            مرجع متغير واحد إلى قيمة في نفس
+            الوقت</strong>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fn main() {
+    let mut s = String::from("hello");
+
+    let r1 = &mut s;
+    let r2 = &mut s; // خطأ: لا يمكن وجود مرجعين متغيرين
+
+    println!("{}, {}", r1, r2);
+}`}</code></pre>
+
+        <p>
+            لماذا هذا القيد؟ لأنه يمنع <strong>Data
+            Races</strong>: إذا كان بإمكان خيطين
+            تعديل نفس البيانات في نفس الوقت، فقد
+            يحدث تلف. نفس القيد ينطبق على الخيوط
+            (Threads) — لهذا Rust آمنة في التزامن
+            بشكل افتراضي.
+        </p>
+
+        <p>
+            القاعدة الكاملة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>إما</strong> مرجع متغير
+                <strong>واحد</strong>،
+            </li>
+            <li>
+                <strong>أو</strong> عدد غير
+                محدود من المراجع الثابتة،
+            </li>
+            <li>
+                <strong>لكن ليس الاثنين معًا</strong>.
+            </li>
+        </ul>
+
+        <h2 id="borrow-checker">مدقق الاستعارة (Borrow Checker): القواعد العملية</h2>
+
+        <p>
+            <strong>مدقق الاستعارة (Borrow Checker)</strong>
+            هو الجزء من المترجم الذي يفحص كل مرجع
+            ويتأكد من أنه لا ينتهك القواعد. يعمل
+            في وقت الترجمة، فلا تكلفة في وقت
+            التشغيل.
+        </p>
+
+        <p>
+            القواعد الأساسية التي يفرضها:
+        </p>
+
+        <ul>
+            <li>
+                <strong>مرجع واحد متغير</strong> أو
+                <strong>مراجع ثابتة متعددة</strong>
+                — لكن ليس الاثنين معًا.
+            </li>
+            <li>
+                <strong>لا يمكن أن يوجد مرجع معلق
+                (Dangling Reference)</strong> —
+                مرجع يشير إلى بيانات تم
+                تحريرها.
+            </li>
+            <li>
+                <strong>البيانات المعارة لا
+                يمكن نقلها (Move) أو
+                حذفها</strong> أثناء فترة
+                الاستعارة.
+            </li>
+        </ul>
+
+        <p>
+            مثال على الخطأ الشائع:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fn main() {
+    let s = String::from("hello");
+    let r = &s;
+
+    // println!("{}", s); // يعمل: s معارة بشكل ثابت
+    // drop(s); // خطأ: لا يمكن تحرير s بينما r مستعارة
+
+    println!("{}", r);
+}`}</code></pre>
+
+        <p>
+            المدقق سيرفض <code>drop(s)</code> لأن
+            <code>r</code> لا تزال تشير إلى
+            <code>s</code>. هذا يمنع
+            Use-After-Free.
+        </p>
+
+        <h2 id="lifetimes">الأعمار (Lifetimes): كيف تضمن أن المراجع حية</h2>
+
+        <p>
+            <strong>الأعمار (Lifetimes)</strong> هي
+            طريقة Rust للتعبير عن "كم يعيش
+            مرجع؟" و"هل البيانات التي يشير إليها
+            أطول منه؟". عادةً ما يستنتجها المترجم،
+            لكنك تحتاج إلى كتابتها يدويًا في
+            الحالات المعقدة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// مثال: أعمار تلقائية
+fn longest(x: &str, y: &str) -> &str {
+    if x.len() > y.len() { x } else { y }
+}
+
+// المترجم سيرفض هذا: لا يعرف أي مرجع سيُعاد
+// الحل: تحديد العمر
+fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() > y.len() { x } else { y }
+}`}</code></pre>
+
+        <p>
+            ما يعنيه <code>&amp;'a str</code>: "المرجع
+            حي طالما أن 'a حي". والمترجم يستخدم
+            هذا ليتحقق من أن البيانات الأصلية
+            تعيش أطول من المراجع.
+        </p>
+
+        <p>
+            النقطة المهمة: الأعمار
+            <strong>لا تغير</strong> عمر أي
+            شيء. إنها فقط <strong>توصف</strong>
+            العلاقات بين الأعمار. المترجم
+            يستخدمها للتحقق، لكنه لا يمدد
+            عمر أي قيمة.
+        </p>
+
+        <p>
+            في 90% من الكود، لا تحتاج إلى كتابة
+            أعمار يدويًا. المترجم يستنتجها من
+            السياق. تحتاج إليها فقط عندما:
+        </p>
+
+        <ul>
+            <li>
+                تُعيد مرجعًا من دالة تشير إلى
+                أكثر من وسيط.
+            </li>
+            <li>
+                تخزن مراجع داخل بنى بيانات.
+            </li>
+            <li>
+                تكتب دوالًا عامة (Generics) مع
+                مراجع.
+            </li>
+        </ul>
+
+        <h2 id="common-errors">الأخطاء الشائعة وحلولها</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الخطأ</th>
+                            <th class="px-4 py-2 font-semibold">السبب</th>
+                            <th class="px-4 py-2 font-semibold">الحل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><code>use of moved value</code></td>
+                            <td class="px-4 py-2">القيمة نُقلت إلى متغير آخر</td>
+                            <td class="px-4 py-2">استخدم <code>.clone()</code>، أو مرر مرجعًا <code>&amp;</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>cannot borrow as mutable, already borrowed as immutable</code></td>
+                            <td class="px-4 py-2">مرجع متغير ومرجع ثابت في نفس الوقت</td>
+                            <td class="px-4 py-2">قصّر عمر الاستعارة، أو استخدم <code>RefCell</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>does not live long enough</code></td>
+                            <td class="px-4 py-2">مرجع يعيش أطول من بياناته</td>
+                            <td class="px-4 py-2">أضف عمرًا، أو استخدم <code>String</code> بدلًا من <code>&amp;str</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>cannot move out of borrowed content</code></td>
+                            <td class="px-4 py-2">نقل قيمة من مرجع</td>
+                            <td class="px-4 py-2">استخدم <code>.clone()</code>، أو <code>std::mem::take</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>cannot borrow as mutable more than once</code></td>
+                            <td class="px-4 py-2">مرجعان متغيران في نفس الوقت</td>
+                            <td class="px-4 py-2">استخدم <code>{`{ }`}</code> لتقصير العمر، أو <code>split_at_mut</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="patterns">أنماط الاستخدام اليومي</h2>
+
+        <p>
+            بمرور الوقت، تتعلم أنماطًا تجعل الكود
+            أكثر انسيابية:
+        </p>
+
+        <h3>1. تمرير المراجع بدلًا من القيم</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// سيئ: ينقل الملكية
+fn process(data: Vec<i32>) { /* ... */ }
+
+// أفضل: يستعير
+fn process(data: &[i32]) { /* ... */ }
+
+fn main() {
+    let v = vec![1, 2, 3];
+    process(&v);
+    process(&v); // v لا تزال صالحة
+}`}</code></pre>
+
+        <h3>2. إعادة المراجع من الدوال</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// إعادة مرجع إلى قيمة محلية: خطأ
+fn bad() -> &str {
+    let s = String::from("hello");
+    &s // s تُحرَّر عند نهاية الدالة
+}
+
+// الحل: أعد الملكية
+fn good() -> String {
+    String::from("hello")
+}`}</code></pre>
+
+        <h3>3. قصّر عمر الاستعارة</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fn main() {
+    let mut v = vec![1, 2, 3];
+
+    // استعارة ثابتة قصيرة
+    let len = v.len();
+    println!("len = {}", len);
+
+    // الآن يمكن التعديل
+    v.push(4);
+}`}</code></pre>
+
+        <h2 id="smart-pointers">مؤشرات ذكية: Box وRc وArc</h2>
+
+        <p>
+            نظام الملكية يغطي 90% من الحالات، لكن بعض
+            الحالات تحتاج إلى مرونة أكثر. هنا تأتي
+            <strong>المؤشرات الذكية (Smart
+            Pointers)</strong>:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>Box&lt;T&gt;</code>:</strong>
+                ملكية وحيدة لكن على الكومة (Heap).
+                مفيد للأنواع الكبيرة أو
+                الدوال العودية.
+            </li>
+            <li>
+                <strong><code>Rc&lt;T&gt;</code>:</strong>
+                ملكية مشتركة (Reference
+                Counting)، لخيط واحد
+                فقط.
+            </li>
+            <li>
+                <strong><code>Arc&lt;T&gt;</code>:</strong>
+                ملكية مشتركة آمنة للخيوط
+                (Atomic Reference
+                Counting).
+            </li>
+            <li>
+                <strong><code>RefCell&lt;T&gt;</code>:</strong>
+                استعارة متغيرة في وقت
+                التشغيل، تخالف قواعد
+                المدقق (بحذر).
+            </li>
+            <li>
+                <strong><code>Mutex&lt;T&gt;</code>:</strong>
+                حماية البيانات بين
+                الخيوط.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`use std::rc::Rc;
+use std::sync::Arc;
+use std::sync::Mutex;
+
+// Rc: ملكية مشتركة
+let data = Rc::new(vec![1, 2, 3]);
+let clone1 = Rc::clone(&data);
+let clone2 = Rc::clone(&data);
+// data, clone1, clone2 كلها تشير إلى نفس Vec
+
+// Arc + Mutex: ملكية مشتركة آمنة للخيوط
+let shared = Arc::new(Mutex::new(0));
+let shared_clone = Arc::clone(&shared);
+
+std::thread::spawn(move || {
+    let mut num = shared_clone.lock().unwrap();
+    *num += 1;
+});`}</code></pre>
+
+        <h2 id="best-practices">أفضل الممارسات في كتابة كود Rust</h2>
+
+        <ul>
+            <li>
+                <strong>ابدأ بالمراجع:</strong> لا تنقل
+                الملكية إلا عندما تحتاج إليها.
+                المعلمة <code>&T</code> أفضل من
+                <code>T</code> في معظم الدوال.
+            </li>
+            <li>
+                <strong>استخدم <code>&amp;str</code>
+                بدلًا من <code>&amp;String</code>:</strong>
+                <code>&amp;str</code> أكثر عمومية
+                وتعمل مع <code>String</code>
+                و<code>&amp;str</code>.
+            </li>
+            <li>
+                <strong>لا تستخدم <code>.clone()</code>
+                كحل أول:</strong> إذا كان المدقق
+                يشتكي، فحاول فهم السبب قبل
+                النسخ.
+            </li>
+            <li>
+                <strong>استخدم <code>RefCell</code>
+                و<code>Rc</code> بحذر:</strong>
+                إنها تكسر ضمانات الملكية
+                وقت الترجمة، وقد تسبب
+                تسريبات ذاكرة أو أخطاء
+                وقت التشغيل.
+            </li>
+            <li>
+                <strong>وثّق الأعمار:</strong> إذا
+                اضطررت إلى كتابة lifetimes
+                يدويًا، فأضف تعليقًا يشرح
+                العلاقة.
+            </li>
+            <li>
+                <strong>اقرأ رسائل المدقق:</strong>
+                Rust يعطي رسائل خطأ مفصلة
+                ومفيدة. غالبًا ما تحتوي
+                على اقتراح الحل.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تفهم القواعد الثلاث
+                للملكية؟ ← <strong>نعم</strong>
+            </li>
+            <li>
+                هل تعرف الفرق بين
+                <code>Move</code> و<code>Copy</code>؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تستخدم المراجع بدلًا
+                من نقل الملكية؟ ←
+                <strong>نعم، افتراضيًا</strong>
+            </li>
+            <li>
+                هل تعرف قيد المراجع
+                المتغيرة (واحد فقط)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تفهم لماذا يحتاج
+                المترجم إلى الأعمار؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل تعرف متى تستخدم
+                <code>Rc</code> أو
+                <code>Arc</code>؟ ←
+                <strong>نعم، للحالات
+                الخاصة</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    The Rust Book — Understanding Ownership
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    The Rust Book — Validating References with Lifetimes
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://doc.rust-lang.org/rust-by-example/scope/borrow.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Rust by Example — Borrowing
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://doc.rust-lang.org/nomicon/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    The Rustonomicon — Unsafe Rust
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/rust-lang/rustlings"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Rustlings — Ownership Exercises
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://doc.rust-lang.org/std/rc/index.html"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    std::rc — Rust Documentation
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل نظام الملكية فريد في Rust؟</h3>
+        <p>
+            نعم. لغات أخرى (مثل C++ مع smart pointers)
+            تقدم أفكارًا مشابهة، لكن Rust
+            تفرض القواعد <strong>في المترجم</strong>
+            وتجعلها جزءًا من نظام الأنواع.
+            هذا يجعله غير قابل للتجاوز في
+            الكود الآمن.
+        </p>
+
+        <h3>هل الملكية تجعل Rust بطيئة؟</h3>
+        <p>
+            لا. القواعد تُفرض وقت الترجمة،
+            وليس وقت التشغيل. لا يوجد
+            فحص في وقت التشغيل، ولا جامع
+            قمامة. الأداء قريب من C.
+        </p>
+
+        <h3>ما الفرق بين <code>&amp;T</code> و<code>T</code>؟</h3>
+        <p>
+            <code>T</code> يعني "نقل الملكية"،
+            و<code>&amp;T</code> يعني "استعارة".
+            استخدم <code>&amp;T</code> عندما
+            تريد قراءة فقط، و<code>T</code>
+            عندما تريد نقل المسؤولية
+            (مثل الإرجاع أو التخزين
+            في بنية).
+        </p>
+
+        <h3>هل أحتاج إلى كتابة lifetimes دائمًا؟</h3>
+        <p>
+            لا. المترجم يستنتجها في معظم الحالات.
+            تحتاج إليها فقط عندما يعجز عن
+            الاستنتاج، مثل الدوال التي
+            تعيد مراجع أو تخزن مراجع في
+            بنى بيانات.
+        </p>
+
+        <h3>متى أستخدم <code>Rc</code> و<code>Arc</code>؟</h3>
+        <p>
+            <code>Rc</code> عندما تحتاج إلى
+            ملكية مشتركة في خيط واحد
+            (مثل أشجار أو رسوم بيانية).
+            <code>Arc</code> عندما تحتاج إلى
+            مشاركة بين الخيوط (بالتزامن
+            مع <code>Mutex</code> أو
+            <code>RwLock</code>).
+        </p>
+    </PostLayout>
+</BaseLayout>
