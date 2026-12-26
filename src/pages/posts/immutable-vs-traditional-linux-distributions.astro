@@ -1,0 +1,1170 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "immutable-vs-traditional-linux-distributions",
+    title: "الفرق بين التوزيعات الثابتة (Immutable) والتقليدية في لينكس: دليل شامل",
+    metaTitle: "التوزيعات الثابتة مقابل التقليدية في لينكس: الفرق الكامل",
+    description:
+        "دليل معمق للفرق بين التوزيعات الثابتة (Immutable) والتقليدية في لينكس: الجذر للقراءة فقط، التحديثات الذرية، التراجع (Rollback)، rpm-ostree وtransactional-update وNix، Flatpak والحاويات، المزايا والعيوب، ومتى تختار كل نوع.",
+    keywords: [
+        "التوزيعات الثابتة لينكس",
+        "Immutable Linux",
+        "rpm-ostree",
+        "Fedora Silverblue",
+        "openSUSE MicroOS",
+        "NixOS",
+        "transactional-update",
+        "read-only root",
+        "atomic updates",
+        "توزيعات لينكس غير قابلة للتغيير",
+        "الفرق بين التوزيعات الثابتة والتقليدية",
+        "Fedora Kinoite",
+        "Bazzite",
+        "SteamOS",
+    ],
+    category: "لينكس",
+    author: "طلال عمران",
+    date: "26 ديسمبر",
+    pubDate: new Date("2026-12-26"),
+    tags: ["لينكس", "توزيعات", "Immutable", "rpm-ostree", "NixOS", "Silverblue"],
+    thumbnail: "/images/immutable-vs-traditional-linux-distributions.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: الثابتة مقابل التقليدية" },
+    { id: "what-is-immutable", label: "ما معنى 'ثابتة' (Immutable)؟" },
+    { id: "traditional-model", label: "النموذج التقليدي: الجذر قابل للكتابة" },
+    { id: "immutable-model", label: "النموذج الثابت: الجذر للقراءة فقط" },
+    { id: "update-mechanism", label: "آلية التحديث: ذرية مقابل تدريجية" },
+    { id: "rollback", label: "التراجع (Rollback): شبكة الأمان" },
+    { id: "package-management", label: "إدارة الحزم: rpm-ostree وtransactional-update وNix" },
+    { id: "applications", label: "التطبيقات: Flatpak والحاويات" },
+    { id: "config-changes", label: "تعديل الإعدادات: /etc overlay والمشاكل" },
+    { id: "examples", label: "أمثلة: Silverblue وMicroOS وNixOS وSteamOS" },
+    { id: "pros-cons", label: "المزايا والعيوب: مقارنة صريحة" },
+    { id: "use-cases", label: "متى تختار الثابتة ومتى تبقى على التقليدية؟" },
+    { id: "best-practices", label: "أفضل الممارسات في كلا العالمين" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            لسنوات طويلة، كانت الصورة الذهنية لتوزيعة لينكس واحدة:
+            <strong>نظام تملكه، تعدّل فيه كما تشاء، وتتحكم
+            في كل ملف</strong>. الجذر (<code>/</code>) قرص
+            قابل للكتابة، و<code>apt install</code> أو
+            <code>dnf install</code> يضيف الملفات حيثما
+            شاء، وتحديث النظام يعدّل الجذر مباشرة.
+            هذا النموذج أنتج مرونة هائلة، لكنه
+            أنتج أيضًا مشاكل مزمنة: تحديث يفسد
+            الإقلاع، مكتبة تتعارض مع أخرى،
+            وملفات "متبقية" تتراكم لسنوات.
+        </p>
+
+        <p>
+            في السنوات الأخيرة، ظهر نموذج مختلف:
+            <strong>التوزيعات الثابتة (Immutable
+            Distributions)</strong>. الفكرة: النظام
+            الأساسي للقراءة فقط، والتحديثات تُطبَّق
+            <strong>كطبقة ذرية (Atomic)</strong>
+            جديدة كاملة، ويمكن التراجع عنها
+            في ثوانٍ. التطبيقات تُثبَّت في
+            حاويات (Flatpak)، والبيئة معزولة
+            عن النظام. هذا الدليل يفكك الفرق
+            بين النموذجين: كيف يعمل كل منهما،
+            وما هي مزايا كل نموذج وعيوبه،
+            ومتى تختار الثابتة ومتى تبقى على
+            التقليدية.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: الثابتة مقابل التقليدية</h2>
+
+        <p>
+            الجدول التالي يلخص الفروق الجوهرية بين النموذجين
+            عبر المحاور الأساسية:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">التقليدية</th>
+                            <th class="px-4 py-2 font-semibold">الثابتة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>الجذر</strong></td>
+                            <td class="px-4 py-2">قابل للكتابة</td>
+                            <td class="px-4 py-2">للقراءة فقط (Read-Only)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>آلية التحديث</strong></td>
+                            <td class="px-4 py-2">تحديث حزم فردية</td>
+                            <td class="px-4 py-2">صورة جديدة كاملة أو ذرية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التراجع</strong></td>
+                            <td class="px-4 py-2">صعب (Snapper إن وُجد)</td>
+                            <td class="px-4 py-2">أمر واحد</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التطبيقات</strong></td>
+                            <td class="px-4 py-2">مدير الحزم التقليدي</td>
+                            <td class="px-4 py-2">Flatpak وحاويات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التخصيص العميق</strong></td>
+                            <td class="px-4 py-2">حرية كاملة</td>
+                            <td class="px-4 py-2">محدود (لكن ممكن)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>المتانة</strong></td>
+                            <td class="px-4 py-2">قد تنكسر بعد التحديثات</td>
+                            <td class="px-4 py-2">أكثر استقرارًا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>المجتمع</strong></td>
+                            <td class="px-4 py-2">أكبر بكثير</td>
+                            <td class="px-4 py-2">أصغر</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="what-is-immutable">ما معنى "ثابتة" (Immutable)؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/immutable-vs-traditional-linux-distributions/01.webp"
+                alt="التوزيعات الثابتة مقابل التقليدية"
+                width="1200"
+                height="682"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            كلمة "ثابتة" قد تكون مضللة. النظام ليس ثابتًا
+            بالمعنى المطلق: يمكنك تثبيت التطبيقات،
+            وتعديل الإعدادات، وكتابة الملفات،
+            وتثبيت الإضافات. الثابت هو <strong>الجذر
+            الأساسي</strong> — الملفات التي يتكون
+            منها نظام التشغيل: النواة، والمكتبات،
+            والأدوات الأساسية، ومدير النظام.
+            هذه الملفات <strong>محمية من التعديل
+            المباشر</strong>.
+        </p>
+
+        <p>
+            الفكرة الأساسية: <strong>النظام يُدار ككيان
+            واحد، لا كمجموعة من الحزم المتفرقة</strong>.
+            بدلًا من أن تعدّل ملفًا هنا وتثبت حزمة هناك،
+            فإنك تصف "ما تريد"، والنظام يبني
+            صورة جديدة مطابقة لهذه الصورة.
+        </p>
+
+        <p>
+            هذا النموذج ليس جديدًا تمامًا. NixOS طبقته
+            منذ سنوات، وopenSUSE MicroOS، وFedora
+            Silverblue، وEndless OS، وSteamOS كلها
+            تتبنى هذا المبدأ بطرق مختلفة. لكن
+            الفكرة انتشرت أكثر مؤخرًا مع تزايد
+            الحاجة إلى أنظمة لا تتعطل بسهولة.
+        </p>
+
+        <h2 id="traditional-model">النموذج التقليدي: الجذر قابل للكتابة</h2>
+
+        <p>
+            في التوزيعة التقليدية (Ubuntu، Fedora
+            Workstation، Debian، Arch)، النظام يُدار
+            عبر مدير الحزم:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# مثال: تحديث في Ubuntu
+sudo apt update
+sudo apt upgrade
+
+# مثال: تثبيت حزمة
+sudo apt install nginx
+
+# مثال: في Fedora
+sudo dnf upgrade
+sudo dnf install nginx`}</code></pre>
+
+        <p>
+            ما يحدث خلف الكواليس:
+        </p>
+
+        <ul>
+            <li>
+                مدير الحزم يقرأ الحزم من المستودعات.
+            </li>
+            <li>
+                يتحقق من الاعتماديات.
+            </li>
+            <li>
+                يثبت الحزم في الجذر (<code>/usr</code>
+                غالبًا).
+            </li>
+            <li>
+                يحدّث ملفات التكوين، والمكتبات،
+                والخدمات.
+            </li>
+        </ul>
+
+        <p>
+            هذا النموذج <strong>مرن جدًا</strong>. يمكنك
+            تعديل أي ملف، تثبيت أي حزمة، تغيير أي
+            مكتبة. لكنه يحمل مخاطر:
+        </p>
+
+        <ul>
+            <li>
+                <strong>الاعتماديات المتضاربة:</strong> حزمة
+                تحتاج إلى مكتبة إصدار معين،
+                وحزمة أخرى تحتاج إلى إصدار
+                مختلف.
+            </li>
+            <li>
+                <strong>التحديثات الكاسرة:</strong> إذا
+                انقطع الاتصال أثناء التحديث،
+                قد يترك النظام في حالة
+                غير متسقة.
+            </li>
+            <li>
+                <strong>الملفات المتبقية:</strong> ملفات
+                تبقى بعد حذف الحزمة قد
+                تسبب مشاكل لاحقًا.
+            </li>
+            <li>
+                <strong>التخصيص الزائد:</strong> بعد
+                سنوات من التعديل اليدوي،
+                يصعب تذكر ما تغيّر.
+            </li>
+        </ul>
+
+        <h2 id="immutable-model">النموذج الثابت: الجذر للقراءة فقط</h2>
+
+        <p>
+            في النموذج الثابت، <code>/usr</code> (والجذر
+            عمومًا) <strong>مركّب للقراءة فقط</strong>.
+            لا يمكن لأي عملية الكتابة فيه. هذا
+            يغير كل شيء:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لا يمكن لبرنامج تثبيت مكتبة
+                في <code>/usr/lib</code>:</strong>
+                تلك المنطقة للقراءة فقط.
+            </li>
+            <li>
+                <strong>لا يمكن لملف التكوين أن
+                يتغير في <code>/etc</code>:</strong>
+                التعديلات تُوجَّه إلى
+                طبقة قابلة للكتابة
+                (Overlay).
+            </li>
+            <li>
+                <strong>البيانات المستخدمة والملفات
+                تُكتب في <code>/var</code>
+                و<code>/home</code>:</strong>
+                هذان المجلدان قابلان
+                للكتابة.
+            </li>
+        </ul>
+
+        <p>
+            كيف تُحدَّث النظام إذن؟ عبر بناء
+            <strong>صورة جديدة كاملة</strong>
+            من الجذر. هذه الصورة تُنزَّل،
+            وتُطبَّق في عملية ذرية واحدة:
+            إما تنجح بالكامل، أو لا
+            يتغير شيء.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# مثال: تحديث في Fedora Silverblue
+sudo rpm-ostree upgrade
+
+# بعد إعادة التشغيل، النظام الجديد يُفعَّل
+
+# التراجع (Rollback)
+sudo rpm-ostree rollback`}</code></pre>
+
+        <p>
+            الفرق الجوهري: <strong>لا يمكن أن يترك
+            التحديث النظام في حالة نصف مكتمل</strong>.
+            إما أن تكون هناك صورة جديدة، أو
+            الصورة القديمة. هذا يقلل كثيرًا من
+            مخاطر "تحديث كسر النظام".
+        </p>
+
+        <h2 id="update-mechanism">آلية التحديث: ذرية مقابل تدريجية</h2>
+
+        <p>
+            الفرق الأساسي بين النموذجين هو في آلية
+            التحديث:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">التحديث التدريجي</th>
+                            <th class="px-4 py-2 font-semibold">التحديث الذري</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>آلية العمل</strong></td>
+                            <td class="px-4 py-2">حزمة بحزمة</td>
+                            <td class="px-4 py-2">صورة جديدة كاملة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الحالة الوسطية</strong></td>
+                            <td class="px-4 py-2">ممكنة (في حال انقطاع)</td>
+                            <td class="px-4 py-2">مستحيلة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>التراجع</strong></td>
+                            <td class="px-4 py-2">صعب</td>
+                            <td class="px-4 py-2">أمر واحد</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الاختبار</strong></td>
+                            <td class="px-4 py-2">كل حزمة على حدة</td>
+                            <td class="px-4 py-2">الصورة كاملة قبل التطبيق</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>السرعة</strong></td>
+                            <td class="px-4 py-2">أسرع في التحديثات الصغيرة</td>
+                            <td class="px-4 py-2">أبطأ في التنزيل</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="rollback">التراجع (Rollback): شبكة الأمان</h2>
+
+        <p>
+            واحدة من أهم مزايا التوزيعات الثابتة هي
+            <strong>التراجع السهل</strong>. إذا
+            حدث تحديث وكسر شيئًا، يمكنك العودة
+            إلى الإصدار السابق بأمر واحد:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# على Fedora Silverblue
+sudo rpm-ostree rollback
+
+# على openSUSE MicroOS
+sudo transactional-update rollback
+
+# على NixOS
+sudo nixos-rebuild switch --rollback`}</code></pre>
+
+        <p>
+            هذا يعمل لأن النظام يحتفظ بـ<strong>صور
+            متعددة</strong> للإصدارات السابقة
+            (أو "توليدات" Generations في
+            حالة NixOS). عند التراجع،
+            يُعاد تفعيل الصورة القديمة
+            في الإقلاع التالي.
+        </p>
+
+        <p>
+            في التوزيعات التقليدية، التراجع
+            ممكن لكنه ليس افتراضيًا. Snapper
+            في openSUSE Leap وTumbleweed يمكنه
+            إنشاء لقطات (Snapshots) تلقائية
+            قبل كل تحديث، والتراجع عن
+            لقطة عبر أمر واحد. لكن
+            هذا يحتاج إلى إعداد
+            مسبق، وليس كل
+            التوزيعات تدعمه
+            افتراضيًا.
+        </p>
+
+        <h2 id="package-management">إدارة الحزم: rpm-ostree وtransactional-update وNix</h2>
+
+        <p>
+            كل توزيعة ثابتة تطور مدير حزم خاصًا بها
+            يتعامل مع النموذج الجديد:
+        </p>
+
+        <h3>rpm-ostree (Fedora Silverblue وKinoite)</h3>
+
+        <p>
+            <code>rpm-ostree</code> هو مدير الحزم
+            في Fedora Silverblue (نسخة GNOME)
+            وKinoite (نسخة KDE). إنه مبني على
+            تقنيات OSTree (تخزين متفرع) وrpm.
+            الأمر <code>rpm-ostree install</code>
+            يضيف حزمة إلى الصورة الأساسية،
+            مما يتطلب إعادة بناء الصورة
+            وإعادة التشغيل.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تثبيت حزمة نظام
+sudo rpm-ostree install htop
+
+# عرض الحزم المتراكبة (Layered Packages)
+rpm-ostree status
+
+# إزالة حزمة
+sudo rpm-ostree uninstall htop`}</code></pre>
+
+        <p>
+            <strong>نقطة مهمة:</strong> rpm-ostree
+            مصمم <strong>للحد الأدنى</strong> من
+            حزم النظام. للتطبيقات العادية،
+            استخدم Flatpak. هذا يمنع
+            تراكم الحزم المتراكبة
+            ويبقي النظام قريبًا من
+            الصورة الأصلية.
+        </p>
+
+        <h3>transactional-update (openSUSE MicroOS وLeap Micro)</h3>
+
+        <p>
+            openSUSE تتبع نهجًا مختلفًا قليلًا:
+            <code>transactional-update</code>
+            ينشئ <strong>لقطة جديدة (Snapshot)</strong>
+            من نظام الملفات (Btrfs)، ويطبق
+            التغييرات عليها، ثم يجعلها
+            الجذر الحالي في الإقلاع
+            التالي. إذا فشل شيء،
+            اللقطة القديمة لا تزال
+            موجودة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تحديث النظام
+sudo transactional-update up
+
+# تثبيت حزمة
+sudo transactional-update pkg install htop
+
+# إعادة التشغيل لتفعيل التغيير
+sudo systemctl reboot`}</code></pre>
+
+        <h3>Nix (NixOS)</h3>
+
+        <p>
+            <strong>NixOS</strong> يذهب إلى أبعد من ذلك:
+            <strong>كل شيء في النظام يُعرَّف في
+            ملفات Nix</strong>. لا يمكنك تثبيت
+            حزمة بشكل إمبراطوري؛ بل تكتب
+            إعداداتك في <code>configuration.nix</code>،
+            وتعيد بناء النظام. هذا يعني أن
+            نظامك <strong>قابل للتكرار</strong>
+            بمعنى حرفي: يمكنك نسخ ملفاتك
+            وبناء نفس النظام على جهاز آخر.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# /etc/nixos/configuration.nix
+{
+  environment.systemPackages = with pkgs; [
+    firefox
+    git
+    vim
+  ];
+
+  services.openssh.enable = true;
+  users.users.ali = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" ];
+  };
+}
+
+# إعادة بناء النظام
+sudo nixos-rebuild switch`}</code></pre>
+
+        <h2 id="applications">التطبيقات: Flatpak والحاويات</h2>
+
+        <p>
+            في النموذج الثابت، تثبيت التطبيقات ينتقل
+            إلى آليات أخرى:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Flatpak:</strong> المعيار
+                الفعلي للتطبيقات السطحية. كل
+                تطبيق يعمل في بيئة معزولة،
+                مع اعتمادياته الخاصة، ولا
+                يعتمد على مكتبات النظام
+                إلا بما هو ضروري.
+            </li>
+            <li>
+                <strong>Snap:</strong> بديل من
+                Canonical، لكنه أقل شيوعًا
+                في التوزيعات الثابتة.
+            </li>
+            <li>
+                <strong>AppImage:</strong> ملف تنفيذي
+                محمول، يشغّل التطبيق دون
+                تثبيت.
+            </li>
+            <li>
+                <strong>الحاويات (Podman، Distrobox):</strong>
+                لتشغيل توزيعات أخرى داخل
+                النظام، دون لمس
+                الجذر.
+            </li>
+        </ul>
+
+        <p>
+            هذا الفصل بين <strong>النظام</strong>
+            و<strong>التطبيقات</strong> هو جوهر
+            التوزيعات الثابتة: النظام مستقر،
+            والتطبيقات مرنة.
+        </p>
+
+        <h2 id="config-changes">تعديل الإعدادات: /etc overlay وtraps</h2>
+
+        <p>
+            إذا كان الجذر للقراءة فقط، فكيف تعدّل
+            ملفات التكوين في <code>/etc</code>؟
+            الإجابة: <strong>طبقة Overlay</strong>.
+            عندما تعدّل <code>/etc/ssh/sshd_config</code>،
+            التغيير يُكتب في طبقة فوق النظام
+            الأساسي، وليس في النظام نفسه.
+        </p>
+
+        <p>
+            على Fedora Silverblue، التغييرات في
+            <code>/etc</code> تُحفظ في
+            <code>/etc</code> من خلال آلية
+            خاصة بـrpm-ostree. لكن هذا
+            يعني أن بعض الأدوات التي
+            تكتب إلى <code>/etc</code>
+            أو <code>/usr</code>
+            مباشرة قد لا تعمل.
+        </p>
+
+        <p>
+            <strong>القيد الأكبر:</strong> بعض
+            البرامج تفترض أن بإمكانها الكتابة
+            في أي مكان في الجذر. هذه البرامج
+            قد لا تعمل على توزيعة ثابتة دون
+            تعديل. مثلًا، بعض مثبتات الحزم
+            التي تكتب إلى <code>/usr/lib</code>،
+            أو بعض الأدوات التي تعدل
+            ملفات في <code>/usr</code>
+            دون علم النظام.
+        </p>
+
+        <h2 id="examples">أمثلة: Silverblue وMicroOS وNixOS وSteamOS</h2>
+
+        <p>
+            أهم التوزيعات الثابتة اليوم:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Fedora Silverblue:</strong> نسخة
+                Fedora Workstation بجذر
+                للقراءة فقط وGNOME.
+                مناسبة للمطورين الذين
+                يريدون استقرارًا مع
+                أدوات حديثة.
+            </li>
+            <li>
+                <strong>Fedora Kinoite:</strong> مثل
+                Silverblue لكن بـKDE
+                Plasma.
+            </li>
+            <li>
+                <strong>Bazzite:</strong> نسخة
+                موجهة للألعاب، مبنية
+                على Silverblue، مع
+                دعم تعريفات NVIDIA
+                وتحسينات للألعاب.
+            </li>
+            <li>
+                <strong>openSUSE MicroOS:</strong> توزيعة
+                ثابتة موجهة للخوادم
+                والحاويات، مع
+                transactional-update.
+            </li>
+            <li>
+                <strong>openSUSE Aeon:</strong> نسخة
+                سطح مكتب من MicroOS.
+            </li>
+            <li>
+                <strong>NixOS:</strong> توزيعة
+                ثابتة بالكامل، مع
+                نظام بناء فريد.
+                مناسبة للمستخدمين
+                المتقدمين.
+            </li>
+            <li>
+                <strong>SteamOS:</strong> نظام
+                Steam Deck، ثابت
+                بجذر للقراءة فقط،
+                مع واجهة الألعاب.
+            </li>
+            <li>
+                <strong>Endless OS:</strong> موجهة
+                للتعليم والأسواق
+                الناشئة، مع
+                تطبيقات
+                مثبتة
+                مسبقًا.
+            </li>
+        </ul>
+
+        <h2 id="pros-cons">المزايا والعيوب: مقارنة صريحة</h2>
+
+        <h3>مزايا التوزيعات الثابتة</h3>
+
+        <ul>
+            <li>
+                <strong>استقرار أعلى:</strong> التحديث
+                لا يترك النظام في حالة
+                نصف مكتملة.
+            </li>
+            <li>
+                <strong>تراجع سهل:</strong> أمر واحد
+                للعودة إلى الإصدار
+                السابق.
+            </li>
+            <li>
+                <strong>أمان أعلى:</strong> الجذر
+                للقراءة فقط يقلل من
+                تأثير الاختراقات
+                التي تحاول
+                تعديل النظام.
+            </li>
+            <li>
+                <strong>تكرار أفضل:</strong> النظام
+                قابل للتكرار
+                بسهولة أكبر.
+            </li>
+            <li>
+                <strong>صيانة أقل:</strong> لا تراكم
+                للملفات المتبقية.
+            </li>
+        </ul>
+
+        <h3>عيوب التوزيعات الثابتة</h3>
+
+        <ul>
+            <li>
+                <strong>منحنى تعلم:</strong> تحتاج إلى
+                فهم نموذج جديد
+                للتفكير.
+            </li>
+            <li>
+                <strong>قيود على التخصيص:</strong> بعض
+                البرامج لا تعمل دون
+                تعديل.
+            </li>
+            <li>
+                <strong>مجتمع أصغر:</strong> عدد
+                المستخدمين أقل،
+                والمشاكل أقل
+                توثيقًا.
+            </li>
+            <li>
+                <strong>إعادة تشغيل متكررة:</strong> كل
+                تثبيت حزمة نظام
+                قد يتطلب
+                إعادة تشغيل.
+            </li>
+            <li>
+                <strong>الاعتماد على Flatpak:</strong> بعض
+                التطبيقات غير
+                متوفرة بهذه
+                الصيغة.
+            </li>
+        </ul>
+
+        <h3>مزايا التوزيعات التقليدية</h3>
+
+        <ul>
+            <li>
+                <strong>حرية كاملة:</strong> يمكنك
+                تعديل أي ملف
+                في النظام.
+            </li>
+            <li>
+                <strong>مجتمع أكبر:</strong> توثيق
+                أوسع، وحلول
+                أسرع.
+            </li>
+            <li>
+                <strong>مرونة في الحزم:</strong> كل
+                التطبيقات متوفرة
+                عبر مدير الحزم
+                التقليدي.
+            </li>
+            <li>
+                <strong>أدوات ناضجة:</strong> أدوات
+                مثل <code>apt</code>
+                و<code>dnf</code>
+                مألوفة
+                للجميع.
+            </li>
+        </ul>
+
+        <h3>عيوب التوزيعات التقليدية</h3>
+
+        <ul>
+            <li>
+                <strong>تحديثات قد تكسر النظام:</strong>
+                تحديث واحد سيئ
+                قد يمنع
+                الإقلاع.
+            </li>
+            <li>
+                <strong>تراكم الملفات:</strong> بعد
+                سنوات، النظام
+                يتضخم.
+            </li>
+            <li>
+                <strong>اعتماديات معقدة:</strong> قد
+                تنشأ تعارضات
+                يصعب حلها.
+            </li>
+        </ul>
+
+        <h2 id="use-cases">متى تختار الثابتة ومتى تبقى على التقليدية؟</h2>
+
+        <ul>
+            <li>
+                <strong>اختر الثابتة إذا:</strong>
+                كنت
+                تريد
+                استقرارًا
+                دون
+                صيانة
+                مستمرة،
+                أو
+                جهازًا
+                يعمل
+                في
+                بيئة
+                لا
+                تريد
+                أن
+                يتعطل
+                فيها
+                النظام،
+                أو
+                أنت
+                مطور
+                يريد
+                نظامًا
+                قابلاً
+                للتكرار،
+                أو
+                تريد
+                تراجعًا
+                سهلاً
+                بعد
+                التحديثات.
+            </li>
+            <li>
+                <strong>ابقَ على التقليدية إذا:</strong>
+                تحتاج
+                إلى
+                تثبيت
+                برامج
+                قديمة
+                تعتمد
+                على
+                الكتابة
+                في
+                الجذر،
+                أو
+                تريد
+                تخصيصًا
+                عميقًا،
+                أو
+                تعتمد
+                على
+                أدوات
+                لا
+                تزال
+                غير
+                متوافقة
+                مع
+                النموذج
+                الثابت،
+                أو
+                تعمل
+                على
+                أجهزة
+                قديمة
+                لا
+                تدعم
+                التوزيعات
+                الحديثة.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في كلا العالمين</h2>
+
+        <ul>
+            <li>
+                <strong>اقرأ عن النموذج قبل التبديل:</strong> لا
+                تنتقل
+                إلى
+                توزيعة
+                ثابتة
+                فقط
+                لأنها
+                "عصرية".
+                افهم
+                القيود.
+            </li>
+            <li>
+                <strong>على التقليدية، استخدم Snapshots:</strong>
+                إذا
+                كانت
+                توزيعتك
+                تدعم
+                Btrfs
+                وSnapper،
+                ففعّلهما.
+                هذا
+                يمنحك
+                بعض
+                فوائد
+                التوزيعات
+                الثابتة
+                دون
+                تغيير
+                التوزيعة.
+            </li>
+            <li>
+                <strong>على الثابتة، اعتمد على Flatpak:</strong>
+                لا
+                تستخدم
+                rpm-ostree
+                أو
+                transactional-update
+                لتثبيت
+                تطبيقات
+                عادية.
+            </li>
+            <li>
+                <strong>راقب الحزم المتراكبة:</strong> على
+                Silverblue،
+                <code>rpm-ostree
+                status</code>
+                يخبرك
+                كم
+                حزمة
+                أضفت.
+                كلما
+                قلّت،
+                كان
+                أفضل.
+            </li>
+            <li>
+                <strong>لا تعدل الجذر يدويًا:</strong> إذا
+                اضطررت،
+                وثّق
+                ما
+                فعلت.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تفهم
+                الفرق
+                بين
+                النموذجين؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تحتاج
+                إلى
+                استقرار
+                وتراجع
+                سهل؟ ←
+                <strong>ثابتة</strong>
+            </li>
+            <li>
+                هل
+                تحتاج
+                إلى
+                تخصيص
+                عميق؟ ←
+                <strong>تقليدية</strong>
+            </li>
+            <li>
+                هل
+                تعتمد
+                على
+                برامج
+                قديمة؟ ←
+                <strong>تقليدية</strong>
+            </li>
+            <li>
+                هل
+                تريد
+                نظامًا
+                قابلاً
+                للتكرار؟ ←
+                <strong>ثابتة
+                أو
+                NixOS</strong>
+            </li>
+            <li>
+                هل
+                فعّلت
+                Snapshots
+                على
+                التقليدية؟ ←
+                <strong>مستحسن</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://silverblue.fedoraproject.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Fedora Silverblue — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://microos.opensuse.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    openSUSE MicroOS — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://nixos.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    NixOS — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://coreos.github.io/rpm-ostree/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    rpm-ostree — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://en.opensuse.org/Portal:Transactionals"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    openSUSE — Transactional Updates
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://flatpak.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Flatpak — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://bazzite.gg/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Bazzite — Gaming Immutable Distribution
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل التوزيعات الثابتة أبطأ؟</h3>
+        <p>
+            لا بشكل
+            ملحوظ. قد
+            يكون
+            التحديث
+            أبطأ
+            في
+            التنزيل
+            لأنه
+            ينزّل
+            صورة
+            كاملة،
+            لكن
+            الأداء
+            في
+            وقت
+            التشغيل
+            مشابه.
+        </p>
+
+        <h3>هل يمكنني تعديل ملفات النظام؟</h3>
+        <p>
+            يمكنك
+            تعديل
+            الإعدادات
+            في
+            <code>/etc</code>
+            عبر
+            طبقة
+            Overlay،
+            لكن
+            لا
+            يمكنك
+            تعديل
+            ملفات
+            في
+            <code>/usr</code>
+            مباشرة.
+            هذا
+            مقصود.
+        </p>
+
+        <h3>هل التوزيعات الثابتة مناسبة للمبتدئين؟</h3>
+        <p>
+            نعم،
+            في
+            الواقع،
+            بعضها
+            مثل
+            Endless
+            OS
+            موجه
+            للمبتدئين.
+            لكن
+            المطورين
+            الذين
+            اعتادوا
+            على
+            تثبيت
+            الحزم
+            عبر
+            مدير
+            الحزم
+            قد
+            يجدون
+            صعوبة
+            في
+            البداية.
+        </p>
+
+        <h3>هل يمكنني تشغيل التطبيقات القديمة؟</h3>
+        <p>
+            نعم،
+            عبر
+            Distrobox
+            أو
+            الحاويات،
+            يمكنك
+            تشغيل
+            توزيعة
+            تقليدية
+            داخل
+            التوزيعة
+            الثابتة،
+            وتثبيت
+            ما
+            تريد
+            فيها.
+        </p>
+
+        <h3>هل NixOS أفضل من Silverblue؟</h3>
+        <p>
+            لا
+            يوجد
+            "أفضل".
+            NixOS
+            أكثر
+            جذرية
+            في
+            نموذجها،
+            وأكثر
+            تعقيدًا
+            للمبتدئين.
+            Silverblue
+            وMicroOS
+            يقتربان
+            أكثر
+            من
+            النموذج
+            التقليدي،
+            مما
+            يجعلهما
+            أسهل
+            في
+            الانتقال.
+        </p>
+    </PostLayout>
+</BaseLayout>
