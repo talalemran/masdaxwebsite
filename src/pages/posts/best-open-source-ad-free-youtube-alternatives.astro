@@ -1,0 +1,1364 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-open-source-ad-free-youtube-alternatives",
+    title: "أفضل بدائل YouTube مفتوحة المصدر والخالية من الإعلانات: دليل شامل",
+    metaTitle: "أفضل بدائل YouTube مفتوحة المصدر بدون إعلانات",
+    description:
+        "دليل معمق لأفضل بدائل YouTube مفتوحة المصدر والخالية من الإعلانات: Invidious، Piped، FreeTube، NewPipe، LibreTube، PeerTube، SkyTube، Yattee. مقارنة في الخصوصية، الاستضافة الذاتية، المنصات، والقيود الواقعية.",
+    keywords: [
+        "بدائل YouTube مفتوحة المصدر",
+        "Invidious",
+        "Piped",
+        "FreeTube",
+        "NewPipe",
+        "LibreTube",
+        "PeerTube",
+        "SkyTube",
+        "Yattee",
+        "YouTube بدون إعلانات",
+        "YouTube بدون تتبع",
+        "open source YouTube frontend",
+        "self-hosted YouTube",
+        "بديل يوتيوب",
+    ],
+    category: "ألعاب وترفيه",
+    author: "طلال عمران",
+    date: "27 ديسمبر 2026",
+    pubDate: new Date("2026-12-27"),
+    tags: ["يوتيوب", "خصوصية", "مفتوح المصدر", "Invidious", "Piped", "PeerTube", "بث فيديو"],
+    thumbnail: "/images/best-open-source-ad-free-youtube-alternatives.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة البدائل" },
+    { id: "why-alternatives", label: "لماذا بدائل YouTube؟ المشكلة التي يحلها كل بديل" },
+    { id: "frontends-vs-platforms", label: "واجهات أمامية أم منصات مستقلة؟" },
+    { id: "invidious", label: "Invidious: الواجهة الخفيفة التي لا تحتاج JavaScript" },
+    { id: "piped", label: "Piped: الأداء والتكامل مع SponsorBlock" },
+    { id: "freetube", label: "FreeTube: تجربة سطح المكتب الكاملة" },
+    { id: "newpipe", label: "NewPipe: عميل أندرويد الخفيف" },
+    { id: "libretube", label: "LibreTube: واجهة أندرويد عصرية" },
+    { id: "skytube", label: "SkyTube: تحكم محلي وقوائم حظر" },
+    { id: "yattee", label: "Yattee: لمنصة Apple" },
+    { id: "peertube", label: "PeerTube: البديل المستقل حقًا" },
+    { id: "other-tools", label: "أدوات مساعدة: youtube-local وLibRedirect" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "self-hosting", label: "الاستضافة الذاتية: Invidious وPiped" },
+    { id: "limitations", label: "القيود الواقعية: لماذا قد لا تعمل" },
+    { id: "how-to-choose", label: "كيف تختار البديل المناسب؟" },
+    { id: "best-practices", label: "أفضل الممارسات في مشاهدة YouTube بخصوصية" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            YouTube أكبر منصة فيديو في العالم، لكنها ليست محايدة. الإعلانات
+            ت interrupting المشاهدة، والتوصيات تدفعك نحو محتوى
+            مصمم لزيادة وقت الشاشة، والتتبع يبني عنك
+            ملفًا تفصيليًا. البدائل مفتوحة المصدر لا
+            تحل مشكلة “المحتوى” — فمعظمها واجهات
+            أمامية تعرض مكتبة YouTube نفسها — لكنها
+            تحل مشكلة <strong>كيف تشاهد</strong>:
+            بدون إعلانات، وبدون تتبع، وبتحكم
+            كامل في بياناتك.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بقائمة أسماء. إنه يفكك
+            الفرق بين <strong>الواجهات الأمامية
+            (Frontends)</strong> مثل Invidious
+            وPiped، و<strong>تطبيقات سطح المكتب
+            والأندرويد</strong> مثل FreeTube
+            وNewPipe، و<strong>المنصات المستقلة
+            حقًا</strong> مثل PeerTube. سنمر
+            على القيود الواقعية: هذه الأدوات
+            ليست مثالية، وقد تنكسر عندما
+            يغيّر YouTube أنظمته. الهدف
+            أن تختار البديل المناسب
+            لجهازك واحتياجك.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة البدائل</h2>
+
+        <p>
+            الجدول التالي يلخص أبرز البدائل مفتوحة المصدر، مع المنصة
+            التي تدعمها، ونوعها، والاستخدام الأمثل لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">البديل</th>
+                            <th class="px-4 py-2 font-semibold">النوع</th>
+                            <th class="px-4 py-2 font-semibold">المنصات</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Invidious</strong></td>
+                            <td class="px-4 py-2">واجهة ويب</td>
+                            <td class="px-4 py-2">المتصفح</td>
+                            <td class="px-4 py-2">مشاهدة خفيفة بدون JavaScript</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Piped</strong></td>
+                            <td class="px-4 py-2">واجهة ويب</td>
+                            <td class="px-4 py-2">المتصفح</td>
+                            <td class="px-4 py-2">أداء أفضل وتكامل SponsorBlock</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>FreeTube</strong></td>
+                            <td class="px-4 py-2">تطبيق سطح مكتب</td>
+                            <td class="px-4 py-2">Windows، macOS، Linux</td>
+                            <td class="px-4 py-2">تجربة كاملة دون متصفح</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>NewPipe</strong></td>
+                            <td class="px-4 py-2">تطبيق أندرويد</td>
+                            <td class="px-4 py-2">Android</td>
+                            <td class="px-4 py-2">خفيف، بلا خدمات Google</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>LibreTube</strong></td>
+                            <td class="px-4 py-2">تطبيق أندرويد</td>
+                            <td class="px-4 py-2">Android</td>
+                            <td class="px-4 py-2">واجهة عصرية عبر Piped</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>SkyTube</strong></td>
+                            <td class="px-4 py-2">تطبيق أندرويد</td>
+                            <td class="px-4 py-2">Android</td>
+                            <td class="px-4 py-2">حظر القنوات والفيديوهات</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Yattee</strong></td>
+                            <td class="px-4 py-2">تطبيق Apple</td>
+                            <td class="px-4 py-2">iOS، macOS، tvOS</td>
+                            <td class="px-4 py-2">مستخدمي أجهزة Apple</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>PeerTube</strong></td>
+                            <td class="px-4 py-2">منصة مستقلة</td>
+                            <td class="px-4 py-2">الويب، التطبيقات</td>
+                            <td class="px-4 py-2">نشر ومشاهدة محتوى لامركزي</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-alternatives">لماذا بدائل YouTube؟ المشكلة التي يحلها كل بديل</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-open-source-ad-free-youtube-alternatives/01.webp"
+                alt="بدائل YouTube مفتوحة المصدر بدون إعلانات"
+                width="1200"
+                height="682"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            المشكلة الأولى هي <strong>الإعلانات</strong>. YouTube تعرض
+            إعلانات قبل الفيديو وأثناءه، وبعضها غير قابل
+            للتخطي. البدائل مفتوحة المصدر لا تعرض
+            إعلانات لأنها لا تعتمد على نموذج
+            إعلاني.
+        </p>
+
+        <p>
+            المشكلة الثانية هي <strong>التتبع</strong>. YouTube
+            تسجل ما تشاهده، ومتى، ومن أين، وتبني
+            ملفًا تفصيليًا. البدائل تتعامل مع
+            YouTube كخادم محتوى فقط، ولا ترسل
+            إليه معرّفاتك. بعضها (مثل Invidious)
+            لا يستخدم JavaScript أصلًا، مما
+            يمنع بصمة المتصفح.
+        </p>
+
+        <p>
+            المشكلة الثالثة هي <strong>الحساب</strong>. بعض
+            البدائل تعمل دون حساب Google،
+            وتحفظ اشتراكاتك محليًا. هذا
+            يعني أنك لا تحتاج إلى تسجيل
+            الدخول لمشاهدة المحتوى
+            الذي تتابعه.
+        </p>
+
+        <p>
+            لكن يجب أن تكون واقعيًا: هذه البدائل
+            <strong>ليست بدائل كاملة لـYouTube
+            كمكتبة محتوى</strong>. إنها تعرض
+            نفس الفيديوهات، لكنها لا تملك
+            المحتوى. وإذا غيّر YouTube
+            أنظمته، فقد تنكسر هذه
+            الأدوات مؤقتًا حتى
+            يتم تحديثها.
+        </p>
+
+        <h2 id="frontends-vs-platforms">واجهات أمامية أم منصات مستقلة؟</h2>
+
+        <p>
+            الفرق الجوهري:
+        </p>
+
+        <ul>
+            <li>
+                <strong>الواجهات الأمامية (Frontends):</strong>
+                Invidious، Piped، FreeTube، NewPipe.
+                هذه الأدوات <strong>تعرض محتوى
+                YouTube</strong> بطريقة مختلفة.
+                أنت تشاهد نفس الفيديوهات، لكن
+                دون إعلانات أو تتبع.
+            </li>
+            <li>
+                <strong>المنصات المستقلة:</strong>
+                PeerTube. هذه منصة مختلفة
+                تمامًا. المحتوى يُرفع إليها
+                مباشرة، وليس من YouTube.
+                إنها بديل حقيقي لمن يريد
+                نشر الفيديو، وليس مجرد
+                طريقة لمشاهدة YouTube.
+            </li>
+        </ul>
+
+        <p>
+            إذا كنت تريد “مشاهدة YouTube بدون إعلانات”،
+            فأنت تحتاج إلى واجهة أمامية. إذا
+            كنت تريد “منصة فيديو لا يتحكم
+            فيها Google”، فأنت تحتاج إلى
+            PeerTube.
+        </p>
+
+        <h2 id="invidious">Invidious: الواجهة الخفيفة التي لا تحتاج JavaScript</h2>
+
+        <p>
+            <strong>Invidious</strong> هو واجهة أمامية
+            لـYouTube مكتوبة بلغة Crystal، ومفتوحة
+            المصدر (AGPL-3.0). يمكنك استخدامه
+            عبر <strong>نسخة عامة (Public
+            Instance)</strong> أو استضافته
+            بنفسك. الميزة الأبرز: <strong>لا
+            يحتاج إلى JavaScript</strong>
+            لتشغيل الفيديو. هذا يجعله
+            سريعًا على الأجهزة القديمة،
+            ويمنع بصمة المتصفح.
+        </p>
+
+        <p>
+            الميزات الأساسية:
+        </p>
+
+        <ul>
+            <li>
+                بدون إعلانات، وبدون تتبع.
+            </li>
+            <li>
+                اشتراكات مستقلة عن حساب Google،
+                مع إشعارات للقنوات المشترك بها.
+            </li>
+            <li>
+                وضع الصوت فقط (مع تشغيل في
+                الخلفية على الجوال).
+            </li>
+            <li>
+                استيراد الاشتراكات من YouTube
+                وNewPipe وFreeTube، وتصديرها
+                إليها.
+            </li>
+            <li>
+                واجهة API للمطورين.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> Invidious يعتمد
+            على استخراج البيانات من YouTube
+            دون استخدام API الرسمي. هذا
+            يجعله عرضة للكسر عندما تغيّر
+            YouTube أنظمتها. بعض النسخ
+            العامة قد تكون بطيئة أو
+            محظورة. كما أن Invidious
+            لا يدعم تسجيل الدخول
+            بحساب Google، لذا لا
+            يمكنك الوصول إلى
+            المحتوى المدفوع
+            أو الخاص.
+        </p>
+
+        <h2 id="piped">Piped: الأداء والتكامل مع SponsorBlock</h2>
+
+        <p>
+            <strong>Piped</strong> هو واجهة أمامية
+            أخرى لـYouTube، مكتوبة بـVue
+            وJava، ومفتوحة المصدر. يركز
+            على <strong>الأداء</strong>
+            و<strong>التكامل مع
+            SponsorBlock</strong> (لتخطي
+            الرعايات داخل الفيديوهات).
+            مثل Invidious، يمكنك
+            استخدامه عبر نسخة
+            عامة أو استضافته
+            بنفسك.
+        </p>
+
+        <p>
+            الميزات:
+        </p>
+
+        <ul>
+            <li>
+                بدون إعلانات، وبدون تتبع.
+            </li>
+            <li>
+                تكامل مع SponsorBlock
+                وReturn YouTube Dislike.
+            </li>
+            <li>
+                دعم 4K، وتشغيل الصوت فقط،
+                وPWA.
+            </li>
+            <li>
+                واجهة API عامة.
+            </li>
+            <li>
+                موازنة حمل متعددة
+                المناطق (Multi-region
+                load-balancing).
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> Piped يعتمد
+            أيضًا على استخراج البيانات،
+            وقد يتأثر بتغييرات YouTube.
+            بعض النسخ العامة قد
+            تكون محظورة من
+            YouTube.
+        </p>
+
+        <h2 id="freetube">FreeTube: تجربة سطح المكتب الكاملة</h2>
+
+        <p>
+            <strong>FreeTube</strong> هو تطبيق
+            سطح مكتب لـYouTube، مفتوح
+            المصدر (AGPL-3.0)، يعمل
+            على Windows وmacOS
+            وLinux. يخزن
+            اشتراكاتك، وقوائم
+            التشغيل، وسجل
+            المشاهدة على
+            جهازك، ولا
+            يستخدم
+            كوكيز
+            Google
+            أو
+            سكربتاتها.
+        </p>
+
+        <p>
+            يمكنه العمل عبر
+            <strong>واجهة Invidious
+            API</strong> أو
+            <strong>استخراج محلي
+            (Local API)</strong>.
+            هذا يجعله أكثر
+            مرونة من
+            الواجهات
+            المعتمدة
+            على
+            نسخة
+            عامة
+            فقط.
+        </p>
+
+        <p>
+            الميزات:
+        </p>
+
+        <ul>
+            <li>
+                بدون إعلانات، وبدون تتبع.
+            </li>
+            <li>
+                اشتراكات محلية، وسجل
+                مشاهدة محلي.
+            </li>
+            <li>
+                دعم SponsorBlock
+                وReturn YouTube
+                Dislike.
+            </li>
+            <li>
+                تشغيل في الخلفية،
+                وتنزيل الفيديوهات.
+            </li>
+            <li>
+                واجهة مشابهة لـYouTube.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> FreeTube
+            تطبيق سطح مكتب، وليس
+            متصفحًا. قد يتأثر
+            بتغييرات YouTube،
+            لكنه غالبًا
+            يتحدّث
+            بسرعة.
+        </p>
+
+        <h2 id="newpipe">NewPipe: عميل أندرويد الخفيف</h2>
+
+        <p>
+            <strong>NewPipe</strong> هو عميل
+            YouTube خفيف لأندرويد،
+            مفتوح المصدر
+            (GPL-3.0)، لا
+            يحتاج إلى
+            خدمات
+            Google
+            Play
+            أو
+            حساب
+            Google.
+            يعمل
+            على
+            الأجهزة
+            القديمة
+            و“منزوعة
+            الجوجل”
+            (De-Googled).
+        </p>
+
+        <p>
+            الميزات:
+        </p>
+
+        <ul>
+            <li>
+                بدون إعلانات، وبدون
+                تتبع.
+            </li>
+            <li>
+                تشغيل في الخلفية،
+                ونافذة عائمة
+                (Picture-in-Picture).
+            </li>
+            <li>
+                تنزيل الفيديوهات
+                والصوت.
+            </li>
+            <li>
+                دعم YouTube Music
+                وPeerTube وSoundCloud
+                وBandcamp.
+            </li>
+            <li>
+                اشتراكات محلية.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> NewPipe
+            لا يدعم
+            تسجيل
+            الدخول
+            بحساب
+            Google،
+            لذا لا
+            يمكنك
+            الوصول
+            إلى
+            المحتوى
+            المدفوع
+            أو
+            الخاص.
+            كما
+            أنه
+            قد
+            يتأثر
+            بتغييرات
+            YouTube
+            (مثل
+            مشكلة
+            الجودة
+            360p
+            التي
+            حدثت
+            سابقًا).
+        </p>
+
+        <h2 id="libretube">LibreTube: واجهة أندرويد عصرية</h2>
+
+        <p>
+            <strong>LibreTube</strong> هو
+            تطبيق
+            أندرويد
+            مفتوح
+            المصدر
+            (GPL-3.0)
+            يوفر
+            واجهة
+            أكثر
+            عصرية
+            من
+            NewPipe.
+            يعتمد
+            على
+            <strong>Piped</strong>
+            كمصدر
+            للبيانات،
+            مما
+            يعني
+            أنه
+            يحتاج
+            إلى
+            نسخة
+            Piped
+            عامة
+            أو
+            خاصة.
+        </p>
+
+        <p>
+            <strong>القيد:</strong> الاعتماد
+            على
+            Piped
+            يعني
+            أن
+            أداء
+            التطبيق
+            يعتمد
+            على
+            النسخة
+            المختارة.
+            إذا
+            تعطلت
+            النسخة،
+            قد
+            يتأثر
+            التطبيق.
+            كما
+            أنه
+            YouTube
+            فقط،
+            ولا
+            يدعم
+            منصات
+            أخرى
+            مثل
+            NewPipe.
+        </p>
+
+        <h2 id="skytube">SkyTube: تحكم محلي وقوائم حظر</h2>
+
+        <p>
+            <strong>SkyTube</strong> هو
+            عميل
+            YouTube
+            آخر
+            لأندرويد،
+            مفتوح
+            المصدر
+            (GPL-3.0).
+            يركز
+            على
+            <strong>التحكم
+            المحلي</strong>
+            في
+            الاشتراكات
+            والتنزيلات،
+            ويوفر
+            <strong>قوائم
+            حظر
+            للقنوات
+            والفيديوهات</strong>
+            (Channel
+            and
+            Video
+            Blocker).
+        </p>
+
+        <p>
+            هذا
+            مفيد
+            إذا
+            كنت
+            تريد
+            منع
+            محتوى
+            معين
+            من
+            الظهور
+            في
+            التوصيات
+            أو
+            نتائج
+            البحث.
+        </p>
+
+        <h2 id="yattee">Yattee: لمنصة Apple</h2>
+
+        <p>
+            <strong>Yattee</strong> هو
+            مشغل
+            YouTube
+            أصلي
+            لأجهزة
+            Apple
+            (iPhone،
+            iPad،
+            Apple
+            TV،
+            Mac)،
+            مفتوح
+            المصدر
+            (AGPL-3.0).
+            يعمل
+            عبر
+            <strong>Invidious</strong>
+            أو
+            <strong>Piped</strong>،
+            ويوفر
+            تجربة
+            مشاهدة
+            بدون
+            إعلانات
+            على
+            أجهزة
+            Apple.
+        </p>
+
+        <h2 id="peertube">PeerTube: البديل المستقل حقًا</h2>
+
+        <p>
+            <strong>PeerTube</strong> ليس
+            واجهة
+            أمامية
+            لـYouTube.
+            إنه
+            <strong>منصة
+            فيديو
+            مستقلة</strong>،
+            مفتوحة
+            المصدر
+            (AGPL-3.0)،
+            طورتها
+            منظمة
+            Framasoft
+            الفرنسية
+            غير
+            الربحية.
+            يمكنك
+            تشغيل
+            نسخة
+            خاصة
+            بك
+            (Instance)،
+            ونشر
+            الفيديوهات
+            عليها،
+            أو
+            مشاهدة
+            محتوى
+            من
+            شبكة
+            PeerTube
+            الموزعة.
+        </p>
+
+        <p>
+            PeerTube
+            يعتمد
+            على
+            <strong>ActivityPub</strong>
+            (نفس
+            بروتوكول
+            Mastodon)،
+            مما
+            يعني
+            أن
+            النسخ
+            المختلفة
+            يمكنها
+            التواصل
+            مع
+            بعضها.
+            إنه
+            لا
+            يعرض
+            إعلانات،
+            ولا
+            يتتبع
+            المستخدمين،
+            ويمكنك
+            استضافته
+            على
+            خادمك
+            الخاص.
+        </p>
+
+        <p>
+            <strong>القيد:</strong> مكتبة
+            المحتوى
+            أصغر
+            بكثير
+            من
+            YouTube.
+            PeerTube
+            ليس
+            بديلًا
+            لمشاهدة
+            فيديوهات
+            YouTube،
+            بل
+            بديل
+            لمن
+            يريد
+            نشر
+            فيديو
+            أو
+            مشاهدة
+            محتوى
+            من
+            منصات
+            مستقلة.
+        </p>
+
+        <h2 id="other-tools">أدوات مساعدة: youtube-local وLibRedirect</h2>
+
+        <p>
+            <strong>youtube-local</strong> هو
+            عميل
+            YouTube
+            يعمل
+            على
+            جهازك
+            ويفتح
+            في
+            المتصفح،
+            مع
+            اشتراكات
+            محلية
+            وإمكانية
+            التوجيه
+            عبر
+            Tor.
+            مفيد
+            لمن
+            يريد
+            عزل
+            المشاهدة
+            عن
+            المتصفح
+            الأساسي.
+        </p>
+
+        <p>
+            <strong>LibRedirect</strong> هو
+            إضافة
+            متصفح
+            تعيد
+            توجيه
+            روابط
+            YouTube
+            تلقائيًا
+            إلى
+            نسخة
+            Invidious
+            أو
+            Piped
+            التي
+            تختارها.
+            هذا
+            يجعل
+            التجربة
+            سلسة:
+            أنت
+            تنقر
+            على
+            رابط
+            YouTube،
+            فتفتح
+            النسخة
+            البديلة
+            دون
+            أن
+            تنتبه.
+        </p>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Invidious</th>
+                            <th class="px-4 py-2 font-semibold">Piped</th>
+                            <th class="px-4 py-2 font-semibold">FreeTube</th>
+                            <th class="px-4 py-2 font-semibold">NewPipe</th>
+                            <th class="px-4 py-2 font-semibold">PeerTube</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>النوع</strong></td>
+                            <td class="px-4 py-2">واجهة ويب</td>
+                            <td class="px-4 py-2">واجهة ويب</td>
+                            <td class="px-4 py-2">سطح مكتب</td>
+                            <td class="px-4 py-2">أندرويد</td>
+                            <td class="px-4 py-2">منصة مستقلة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>بدون JavaScript</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>اشتراكات محلية</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>SponsorBlock</strong></td>
+                            <td class="px-4 py-2">لا (يدوي)</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>استضافة ذاتية</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>محتوى YouTube</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="self-hosting">الاستضافة الذاتية: Invidious وPiped</h2>
+
+        <p>
+            إذا كنت تريد تحكمًا كاملًا، يمكنك استضافة نسخة
+            خاصة. هذا يتطلب خادمًا (VPS) وDocker.
+        </p>
+
+        <h3>Invidious عبر Docker</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`git clone https://github.com/iv-org/invidious.git
+cd invidious
+docker compose up -d`}</code></pre>
+
+        <p>
+            تحتاج إلى إنشاء مفاتيح سرية (HMAC_KEY
+            وinvidious_companion_key)، وضبط
+            إعدادات قاعدة البيانات. راجع
+            وثائق Invidious الرسمية
+            للتفاصيل.
+        </p>
+
+        <h3>Piped عبر Docker</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`git clone https://github.com/TeamPiped/Piped-Docker
+cd Piped-Docker
+./configure-instance.sh
+docker compose up -d`}</code></pre>
+
+        <p>
+            Piped
+            يحتاج
+            إلى
+            إعداد
+            نطاقات
+            (Hostnames)
+            وشهادات
+            TLS.
+            كما
+            أن
+            YouTube
+            قد
+            يحظر
+            عنوان
+            IP
+            الخادم،
+            لذا
+            يُنصح
+            باستخدام
+            IPv6
+            rotator
+            أو
+            VPN.
+        </p>
+
+        <h2 id="limitations">القيود الواقعية: لماذا قد لا تعمل</h2>
+
+        <p>
+            هذه الأدوات ليست مثالية. من المهم أن تعرف
+            حدودها:
+        </p>
+
+        <ul>
+            <li>
+                <strong>لا تدعم المحتوى المدفوع أو
+                الخاص:</strong> الفيديوهات
+                التي تتطلب عضوية
+                أو دفعًا
+                لا
+                تعمل.
+            </li>
+            <li>
+                <strong>قد تنكسر عند تغييرات
+                YouTube:</strong> YouTube
+                تغيّر أنظمتها
+                باستمرار،
+                والأدوات
+                تحتاج
+                إلى
+                تحديثات
+                لمواكبة
+                ذلك.
+            </li>
+            <li>
+                <strong>النسخ العامة قد تكون
+                بطيئة أو محظورة:</strong> بعض
+                النسخ
+                العامة
+                تتوقف
+                عن
+                العمل
+                أو
+                تصبح
+                بطيئة
+                تحت
+                الحمل.
+            </li>
+            <li>
+                <strong>لا مزامنة مع حساب
+                Google:</strong> لا
+                يمكنك
+                نقل
+                اشتراكاتك
+                أو
+                سجلك
+                تلقائيًا
+                بين
+                الأجهزة
+                دون
+                تصدير
+                واستيراد.
+            </li>
+        </ul>
+
+        <h2 id="how-to-choose">كيف تختار البديل المناسب؟</h2>
+
+        <ul>
+            <li>
+                <strong>تريد مشاهدة خفيفة في المتصفح
+                بدون JavaScript:</strong> Invidious.
+            </li>
+            <li>
+                <strong>تريد أداءً أفضل وتكامل
+                SponsorBlock:</strong> Piped.
+            </li>
+            <li>
+                <strong>تريد تطبيق سطح مكتب:</strong>
+                FreeTube.
+            </li>
+            <li>
+                <strong>تريد تطبيق أندرويد خفيفًا:</strong>
+                NewPipe.
+            </li>
+            <li>
+                <strong>تريد واجهة أندرويد عصرية:</strong>
+                LibreTube.
+            </li>
+            <li>
+                <strong>تريد منع قنوات معينة:</strong>
+                SkyTube.
+            </li>
+            <li>
+                <strong>تستخدم أجهزة Apple:</strong>
+                Yattee.
+            </li>
+            <li>
+                <strong>تريد منصة فيديو مستقلة:</strong>
+                PeerTube.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في مشاهدة YouTube بخصوصية</h2>
+
+        <ul>
+            <li>
+                <strong>استخدم LibRedirect:</strong> لإعادة
+                توجيه روابط YouTube تلقائيًا
+                إلى البديل.
+            </li>
+            <li>
+                <strong>لا تسجل الدخول بحساب
+                Google:</strong> استخدم
+                الاشتراكات المحلية.
+            </li>
+            <li>
+                <strong>جرّب أكثر من نسخة
+                عامة:</strong> إذا كانت
+                نسخة بطيئة، جرّب
+                أخرى.
+            </li>
+            <li>
+                <strong>استضف نسختك الخاصة:</strong> إذا
+                كنت تريد استقرارًا
+                وتحكمًا.
+            </li>
+            <li>
+                <strong>لا تعتمد على البدائل
+                للمحتوى المدفوع:</strong> لا
+                تزال بحاجة إلى
+                YouTube الرسمي
+                لذلك.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تحتاج إلى
+                واجهة
+                ويب
+                أم
+                تطبيق؟ ←
+                <strong>Invidious/Piped
+                أم
+                FreeTube/NewPipe</strong>
+            </li>
+            <li>
+                هل
+                تريد
+                بدون
+                JavaScript؟ ←
+                <strong>Invidious</strong>
+            </li>
+            <li>
+                هل
+                تريد
+                SponsorBlock؟ ←
+                <strong>Piped
+                أو
+                FreeTube</strong>
+            </li>
+            <li>
+                هل
+                تريد
+                استضافة
+                ذاتية؟ ←
+                <strong>Invidious
+                أو
+                Piped
+                أو
+                PeerTube</strong>
+            </li>
+            <li>
+                هل
+                تريد
+                منصة
+                مستقلة
+                عن
+                YouTube؟ ←
+                <strong>PeerTube</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://invidious.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Invidious — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://piped.video/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Piped — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://freetubeapp.io/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    FreeTube — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://newpipe.net/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    NewPipe — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://libretube.dev/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    LibreTube — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://joinpeertube.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    PeerTube — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/SkyTubeTeam/SkyTube"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    SkyTube — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/yattee/yattee"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Yattee — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/libredirect/libredirect"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    LibRedirect — GitHub
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل هذه البدائل قانونية؟</h3>
+        <p>
+            الأدوات نفسها مفتوحة المصدر وقانونية.
+            لكن طريقة استخدامها قد تتعارض
+            مع شروط خدمة YouTube في
+            بعض الحالات. الاستخدام
+            الشخصي للمشاهدة
+            عادةً
+            ما
+            يكون
+            مقبولًا،
+            لكن
+            إعادة
+            نشر
+            المحتوى
+            أو
+            تحميله
+            قد
+            يخضع
+            لقوانين
+            حقوق
+            النشر.
+        </p>
+
+        <h3>هل تعمل مع المحتوى المدفوع؟</h3>
+        <p>
+            لا. معظم هذه الأدوات لا تدعم
+            المحتوى
+            المدفوع
+            أو
+            الخاص
+            بحساب
+            Google.
+            إذا
+            كنت
+            مشتركًا
+            في
+            عضوية
+            قناة
+            أو
+            YouTube
+            Premium،
+            فقد
+            تحتاج
+            إلى
+            التطبيق
+            الرسمي
+            للوصول
+            إلى
+            ذلك
+            المحتوى.
+        </p>
+
+        <h3>ما الفرق بين Invidious وPiped؟</h3>
+        <p>
+            Invidious أخف
+            على
+            الخادم
+            ولا
+            يحتاج
+            JavaScript،
+            وPiped
+            يوفر
+            أداءً
+            أفضل
+            وتكاملًا
+            مع
+            SponsorBlock.
+            كلاهما
+            واجهات
+            أمامية
+            لـYouTube.
+        </p>
+
+        <h3>هل PeerTube بديل لـYouTube؟</h3>
+        <p>
+            ليس
+            بديلًا
+            كاملًا
+            من
+            حيث
+            المحتوى.
+            إنه
+            منصة
+            مستقلة
+            تنشر
+            عليها
+            الفيديوهات،
+            لكن
+            مكتبتها
+            أصغر
+            بكثير.
+            إنه
+            بديل
+            لمن
+            يريد
+            نشر
+            الفيديو
+            أو
+            مشاهدة
+            محتوى
+            من
+            منصات
+            لامركزية.
+        </p>
+
+        <h3>كيف أستضيف Invidious بنفسي؟</h3>
+        <p>
+            تحتاج
+            إلى
+            خادم
+            Linux
+            مع
+            Docker.
+            استنسخ
+            مستودع
+            Invidious،
+            وأنشئ
+            ملف
+            <code>docker-compose.yml</code>،
+            وشغّل
+            <code>docker
+            compose
+            up
+            -d</code>.
+            راجع
+            وثائق
+            Invidious
+            الرسمية
+            للتفاصيل.
+        </p>
+    </PostLayout>
+</BaseLayout>
