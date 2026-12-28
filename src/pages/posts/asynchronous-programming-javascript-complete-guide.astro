@@ -1,0 +1,1097 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "asynchronous-programming-javascript-complete-guide",
+    title: "البرمجة غير المتزامنة في جافاسكريبت: الدليل الشامل من Callbacks إلى Async/Await",
+    metaTitle: "البرمجة غير المتزامنة في جافاسكريبت: دليل شامل",
+    description:
+        "دليل معمق للبرمجة غير المتزامنة في جافاسكريبت: Event Loop، Callbacks، Promises، Async/Await، معالجة الأخطاء، التزامن مقابل التوازي، AbortController، وأفضل الممارسات مع أمثلة عملية.",
+    keywords: [
+        "البرمجة غير المتزامنة جافاسكريبت",
+        "JavaScript async programming",
+        "Event Loop JavaScript",
+        "Promises JavaScript",
+        "async await JavaScript",
+        "Callback Hell",
+        "Microtasks vs Macrotasks",
+        "AbortController",
+        "Promise.all Promise.race",
+        "JavaScript concurrency",
+        "جافاسكريبت غير متزامن",
+        "دالة async",
+    ],
+    category: "برمجة",
+    author: "طلال عمران",
+    date: "28 ديسمبر 2026",
+    pubDate: new Date("2026-12-28"),
+    tags: ["جافاسكريبت", "برمجة", "غير متزامن", "Promises", "Event Loop", "async"],
+    thumbnail: "/images/asynchronous-programming-javascript-complete-guide.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة البرمجة غير المتزامنة" },
+    { id: "why-async", label: "لماذا نحتاج إلى البرمجة غير المتزامنة؟" },
+    { id: "single-threaded", label: "جافاسكريبت أحادية الخيط: الحقيقة والمفارقة" },
+    { id: "event-loop", label: "حلقة الأحداث (Event Loop): قلب النظام" },
+    { id: "callbacks", label: "المرحلة الأولى: Callbacks" },
+    { id: "callback-hell", label: "جحيم الـCallbacks (Callback Hell)" },
+    { id: "promises", label: "المرحلة الثانية: Promises" },
+    { id: "promise-methods", label: "طرق Promise: all، race، allSettled، any" },
+    { id: "async-await", label: "المرحلة الثالثة: Async/Await" },
+    { id: "error-handling", label: "معالجة الأخطاء: try/catch مقابل .catch()" },
+    { id: "microtasks-macrotasks", label: "Microtasks مقابل Macrotasks: ترتيب التنفيذ" },
+    { id: "concurrency-parallelism", label: "التزامن مقابل التوازي" },
+    { id: "abort", label: "AbortController: إلغاء العمليات" },
+    { id: "common-mistakes", label: "الأخطاء الشائعة في الكود غير المتزامن" },
+    { id: "patterns", label: "أنماط عملية: Retry، Queue، Rate Limiting" },
+    { id: "best-practices", label: "أفضل الممارسات في البرمجة غير المتزامنة" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            البرمجة غير المتزامنة هي المفهوم الذي يفصل بين من "يكتب"
+            جافاسكريبت ومن "يفهمها". في كل تطبيق ويب حديث،
+            هناك طلبات شبكة، وقراءة ملفات، ومؤقتات، وأحداث
+            مستخدم — كلها عمليات لا نعرف متى ستنتهي. لو
+            كانت جافاسكريبت تنتظر كل عملية حتى تكتمل،
+            لتجمد المتصفح عند أول طلب. البرمجة غير
+            المتزامنة هي ما يمنع ذلك.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بشرح "كيف تكتب async/await".
+            إنه يفكك النظام من الداخل: <strong>كيف يعمل
+            Event Loop؟</strong>، و<strong>ما الفرق بين
+            Microtasks وMacrotasks؟</strong>،
+            و<strong>لماذا يعود await بنتيجة قبل أن
+            ينتهي الكود؟</strong>، و<strong>كيف تلغي
+            عملية غير متزامنة؟</strong>. سنمر على المراحل
+            الثلاث: Callbacks، ثم Promises، ثم
+            Async/Await، مع أمثلة عملية، وأخطاء
+            شائعة، وأفضل الممارسات.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة البرمجة غير المتزامنة</h2>
+
+        <p>
+            الجدول التالي يلخص المفاهيم الأساسية التي يغطيها الدليل،
+            مع مثال سريع لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المفهوم</th>
+                            <th class="px-4 py-2 font-semibold">الوظيفة</th>
+                            <th class="px-4 py-2 font-semibold">مثال</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Event Loop</strong></td>
+                            <td class="px-4 py-2">يدير تنفيذ المهام غير المتزامنة</td>
+                            <td class="px-4 py-2">يحلّل الكود، ثم الـMicrotasks، ثم الـMacrotasks</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Callback</strong></td>
+                            <td class="px-4 py-2">دالة تُنفَّذ عند اكتمال العملية</td>
+                            <td class="px-4 py-2"><code>setTimeout(() => {}, 1000)</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Promise</strong></td>
+                            <td class="px-4 py-2">كائن يمثل نتيجة مستقبلية</td>
+                            <td class="px-4 py-2"><code>fetch(url).then(...)</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>async/await</strong></td>
+                            <td class="px-4 py-2">كتابة كود غير متزامن بشكل متزامن</td>
+                            <td class="px-4 py-2"><code>await fetch(url)</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Microtask</strong></td>
+                            <td class="px-4 py-2">مهمة عالية الأولوية</td>
+                            <td class="px-4 py-2"><code>Promise.then</code>، <code>queueMicrotask</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Macrotask</strong></td>
+                            <td class="px-4 py-2">مهمة عادية</td>
+                            <td class="px-4 py-2"><code>setTimeout</code>، <code>setInterval</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>AbortController</strong></td>
+                            <td class="px-4 py-2">إلغاء العمليات</td>
+                            <td class="px-4 py-2"><code>controller.abort()</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Promise.all</strong></td>
+                            <td class="px-4 py-2">انتظار عدة وعود معًا</td>
+                            <td class="px-4 py-2"><code>await Promise.all([a, b])</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-async">لماذا نحتاج إلى البرمجة غير المتزامنة؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/asynchronous-programming-javascript-complete-guide/01.webp"
+                alt="البرمجة غير المتزامنة في جافاسكريبت"
+                width="1200"
+                height="682"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            تخيل أنك تطلب قهوة من مقهى. الطريقة <strong>المتزامنة
+            (Synchronous)</strong> أن تقف أمام الكاشير،
+            وتنتظر حتى تُعد القهوة، ثم تدفع وتأخذها.
+            لا يمكنك فعل أي شيء آخر أثناء الانتظار.
+            الطريقة <strong>غير المتزامنة (Asynchronous)</strong>
+            أن تطلب، ثم تجلس وتقرأ كتابًا، وعندما
+            تكون القهوة جاهزة، ينادون عليك.
+        </p>
+
+        <p>
+            جافاسكريبت تعمل بالطريقة الثانية. عندما تطلب
+            من الخادم بيانات (<code>fetch</code>)،
+            فإنها لا تنتظر حتى تصل. تُسجّل ما يجب
+            فعله عند وصول البيانات، وتتركك تكمل
+            عملك. عندما تصل البيانات، يُنفَّذ
+            ما سجّلته.
+        </p>
+
+        <p>
+            هذا مهم لأن عمليات الإدخال/الإخراج
+            (I/O) بطيئة مقارنة بالحسابات. طلب
+            الشبكة قد يستغرق 200 ميلي ثانية،
+            بينما تنفيذ الكود العادي يستغرق
+            ميكروثانية. لو انتظرنا الطلب،
+            لتجمد المتصفح 200 ميلي ثانية —
+            وهذا يعني عدم استجابة كاملة.
+        </p>
+
+        <h2 id="single-threaded">جافاسكريبت أحادية الخيط: الحقيقة والمفارقة</h2>
+
+        <p>
+            جافاسكريبت تُوصف بأنها <strong>أحادية الخيط
+            (Single-Threaded)</strong>: لها خيط تنفيذ
+            واحد. لكن هذا يعني أنها لا تستطيع فعل
+            شيئين في نفس الوقت — وهذا ما يبدو
+            في تناقض مع كونها غير متزامنة.
+        </p>
+
+        <p>
+            الحل: <strong>الخيط الواحد لا يعني
+            الانتظار</strong>. جافاسكريبت لا تنتظر
+            عملية I/O. بدلًا من ذلك، تُفوّض
+            العملية إلى بيئة التشغيل (المتصفح
+            أو Node.js)، وتستمر في تنفيذ
+            كود آخر. عندما تنتهي العملية،
+            تعود النتيجة إلى جافاسكريبت عبر
+            الآلية التي نسميها Event Loop.
+        </p>
+
+        <p>
+            البيئة (المتصفح أو Node.js) هي التي
+            تتعامل مع العمليات الحقيقية:
+            الشبكة، الملفات، المؤقتات.
+            جافاسكريبت هي <strong>لغة قيادة</strong>،
+            وليست لغة حساب ثقيل.
+        </p>
+
+        <h2 id="event-loop">حلقة الأحداث (Event Loop): قلب النظام</h2>
+
+        <p>
+            <strong>Event Loop</strong> هو الآلية التي
+            تنسق بين كود جافاسكريبت والبيئة.
+            يعمل بخطوات:
+        </p>
+
+        <ol>
+            <li>
+                <strong>Call Stack:</strong> تنفيذ
+                الكود المتزامن، دالة
+                تلو الأخرى.
+            </li>
+            <li>
+                <strong>Web APIs (أو Node APIs):</strong> عندما
+                يُستدعى <code>setTimeout</code> أو
+                <code>fetch</code>، تُفوَّض العملية
+                إلى البيئة، وتُسجَّل دالة الـCallback.
+            </li>
+            <li>
+                <strong>Task Queue (Macrotask Queue):</strong> تُوضع
+                الـCallbacks الجاهزة هنا.
+            </li>
+            <li>
+                <strong>Microtask Queue:</strong> تُوضع
+                الـPromises و<code>queueMicrotask</code>
+                هنا.
+            </li>
+            <li>
+                <strong>Event Loop:</strong> إذا كان
+                الـCall Stack فارغًا، ينقل
+                أول مهمة من Microtask
+                Queue إلى Stack. بعد
+                أن تفرغ، ينقل
+                مهمة من
+                Macrotask
+                Queue.
+            </li>
+        </ol>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`console.log("1");
+
+setTimeout(() => console.log("2"), 0);
+
+Promise.resolve().then(() => console.log("3"));
+
+console.log("4");
+
+// النتيجة:
+// 1
+// 4
+// 3
+// 2`}</code></pre>
+
+        <p>
+            الترتيب: <code>1</code> و<code>4</code>
+            كود متزامن (Call Stack). بعدها،
+            الـEvent Loop ينقل
+            <code>Promise.then</code> (Microtask)
+            قبل <code>setTimeout</code>
+            (Macrotask).
+        </p>
+
+        <h2 id="callbacks">المرحلة الأولى: Callbacks</h2>
+
+        <p>
+            الـ<strong>Callback</strong> هو دالة
+            تُمرَّر كوسيط لدالة أخرى، وتُنفَّذ
+            عندما تكتمل العملية. هذا هو
+            أول نمط غير متزامن في
+            جافاسكريبت.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function fetchUser(id, callback) {
+    setTimeout(() => {
+        const user = { id, name: "Ali" };
+        callback(user);
+    }, 1000);
+}
+
+fetchUser(1, (user) => {
+    console.log("User:", user.name);
+});`}</code></pre>
+
+        <p>
+            هذا النمط بسيط، لكنه يعاني من مشكلة:
+            عندما تحتاج إلى تسلسل عدة عمليات،
+            تبدأ الـCallbacks بالتعشيش.
+        </p>
+
+        <h2 id="callback-hell">جحيم الـCallbacks (Callback Hell)</h2>
+
+        <p>
+            تخيل أنك تحتاج إلى: جلب المستخدم، ثم
+            جلب طلباته، ثم جلب تفاصيل أول طلب،
+            ثم جلب المنتج. مع الـCallbacks،
+            يبدو الكود هكذا:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fetchUser(1, (user) => {
+    fetchOrders(user.id, (orders) => {
+        fetchOrderDetails(orders[0].id, (details) => {
+            fetchProduct(details.productId, (product) => {
+                console.log("Product:", product.name);
+            });
+        });
+    });
+});`}</code></pre>
+
+        <p>
+            هذا ما يُسمى <strong>جحيم الـCallbacks
+            (Callback Hell)</strong>. المشاكل:
+        </p>
+
+        <ul>
+            <li>
+                <strong>صعوبة القراءة:</strong> الكود
+                يتحرك بشكل هرمي إلى
+                اليمين.
+            </li>
+            <li>
+                <strong>معالجة الأخطاء:</strong> يجب
+                تمرير الخطأ في كل
+                مستوى.
+            </li>
+            <li>
+                <strong>صعوبة الاختبار:</strong> لا
+                يمكن إعادة استخدام
+                الأجزاء.
+            </li>
+            <li>
+                <strong>الارتباط الشديد:</strong> كل
+                عملية تعتمد على
+                نتيجة السابقة.
+            </li>
+        </ul>
+
+        <h2 id="promises">المرحلة الثانية: Promises</h2>
+
+        <p>
+            <strong>Promise</strong> هو كائن يمثل
+            <strong>نتيجة مستقبلية</strong> لعملية
+            غير متزامنة. إنه يكون في واحدة
+            من ثلاث حالات:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Pending:</strong> العملية
+                لم تكتمل بعد.
+            </li>
+            <li>
+                <strong>Fulfilled:</strong> العملية
+                نجحت، ولها قيمة.
+            </li>
+            <li>
+                <strong>Rejected:</strong> العملية
+                فشلت، ولها سبب.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function fetchUser(id) {
+    return new Promise((resolve, reject) => {
+        setTimeout(() => {
+            if (id > 0) {
+                resolve({ id, name: "Ali" });
+            } else {
+                reject(new Error("Invalid ID"));
+            }
+        }, 1000);
+    });
+}
+
+fetchUser(1)
+    .then((user) => console.log("User:", user.name))
+    .catch((err) => console.error("Error:", err.message));`}</code></pre>
+
+        <p>
+            الـPromises تحل جحيم الـCallbacks عبر
+            <strong>التسلسل (Chaining)</strong>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fetchUser(1)
+    .then((user) => fetchOrders(user.id))
+    .then((orders) => fetchOrderDetails(orders[0].id))
+    .then((details) => fetchProduct(details.productId))
+    .then((product) => console.log("Product:", product.name))
+    .catch((err) => console.error("Error:", err));`}</code></pre>
+
+        <p>
+            الكود أصبح خطيًا. معالجة الأخطاء أصبحت
+            في مكان واحد (<code>.catch</code>).
+        </p>
+
+        <h2 id="promise-methods">طرق Promise: all، race، allSettled، any</h2>
+
+        <p>
+            جافاسكريبت توفر طرقًا لتشغيل عدة وعود
+            معًا:
+        </p>
+
+        <h3>Promise.all</h3>
+
+        <p>
+            ينتظر <strong>جميع</strong> الوعود، ويعيد
+            مصفوفة بالنتائج. إذا فشل واحد،
+            يفشل الكل.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const [user, orders, products] = await Promise.all([
+    fetchUser(1),
+    fetchOrders(1),
+    fetchProducts(),
+]);`}</code></pre>
+
+        <h3>Promise.race</h3>
+
+        <p>
+            يعيد <strong>أول</strong> وعد يكتمل
+            (نجاحًا أو فشلًا).
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const result = await Promise.race([
+    fetchData(),
+    new Promise((_, reject) =>
+        setTimeout(() => reject(new Error("Timeout")), 5000)
+    ),
+]);`}</code></pre>
+
+        <h3>Promise.allSettled</h3>
+
+        <p>
+            ينتظر <strong>جميع</strong> الوعود،
+            ويعيد حالة كل واحد (نجاح أو فشل)
+            دون أن يفشل الكل.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const results = await Promise.allSettled([
+    fetchUser(1),
+    fetchUser(-1), // سيفشل
+    fetchUser(2),
+]);
+
+// results:
+// [
+//   { status: "fulfilled", value: {...} },
+//   { status: "rejected", reason: Error },
+//   { status: "fulfilled", value: {...} },
+// ]`}</code></pre>
+
+        <h3>Promise.any</h3>
+
+        <p>
+            يعيد <strong>أول</strong> وعد ينجح.
+            إذا فشلت كلها، يفشل
+            بـ<code>AggregateError</code>.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const data = await Promise.any([
+    fetchFromServer1(),
+    fetchFromServer2(),
+    fetchFromServer3(),
+]);
+// يُعيد أول نتيجة ناجحة`}</code></pre>
+
+        <h2 id="async-await">المرحلة الثالثة: Async/Await</h2>
+
+        <p>
+            <strong>Async/Await</strong> هو السكر النحوي
+            (Syntactic Sugar) فوق الـPromises.
+            يجعل الكود غير المتزامن يبدو
+            متزامنًا.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`async function showProduct() {
+    try {
+        const user = await fetchUser(1);
+        const orders = await fetchOrders(user.id);
+        const details = await fetchOrderDetails(orders[0].id);
+        const product = await fetchProduct(details.productId);
+        console.log("Product:", product.name);
+    } catch (err) {
+        console.error("Error:", err);
+    }
+}
+
+showProduct();`}</code></pre>
+
+        <p>
+            الكود أصبح خطيًا تمامًا. <code>await</code>
+            "ينتظر" الـPromise، لكنه لا يجمد
+            الخيط — بل يتركه ينفذ كودًا آخر
+            حتى ينتهي الـPromise.
+        </p>
+
+        <p>
+            <strong>ملاحظة مهمة:</strong> <code>await</code>
+            يُستخدم فقط داخل دالة <code>async</code>.
+            و<code>async</code> تعني أن الدالة
+            تُعيد <strong>Promise دائمًا</strong>.
+        </p>
+
+        <h2 id="error-handling">معالجة الأخطاء: try/catch مقابل .catch()</h2>
+
+        <p>
+            مع الـPromises، هناك طريقتان لمعالجة
+            الأخطاء:
+        </p>
+
+        <h3>مع الـPromises المباشر</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`fetchUser(1)
+    .then((user) => console.log(user))
+    .catch((err) => console.error(err))
+    .finally(() => console.log("Done"));`}</code></pre>
+
+        <h3>مع async/await</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`async function loadUser() {
+    try {
+        const user = await fetchUser(1);
+        console.log(user);
+    } catch (err) {
+        console.error(err);
+    } finally {
+        console.log("Done");
+    }
+}`}</code></pre>
+
+        <p>
+            <strong>أخطاء شائعة:</strong>
+        </p>
+
+        <ul>
+            <li>
+                <strong>نسيان <code>await</code>:</strong> إذا
+                نسيت <code>await</code>، فستحصل
+                على Promise، ليس القيمة.
+            </li>
+            <li>
+                <strong>عدم معالجة الرفض:</strong> إذا
+                لم يكن هناك <code>catch</code>
+                أو <code>try/catch</code>،
+                فسيظهر خطأ
+                <code>UnhandledPromiseRejection</code>.
+            </li>
+            <li>
+                <strong>عدم انتظار <code>Promise.all</code>:</strong> إذا
+                استخدمت <code>Promise.all</code>
+                دون <code>await</code>، فأنت
+                لا تنتظر شيئًا.
+            </li>
+        </ul>
+
+        <h2 id="microtasks-macrotasks">Microtasks مقابل Macrotasks: ترتيب التنفيذ</h2>
+
+        <p>
+            هذا من أكثر المواضيع إرباكًا في جافاسكريبت.
+            الـEvent Loop يعطي <strong>أولوية
+            للـMicrotasks</strong> على
+            الـMacrotasks.
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">Microtasks</th>
+                            <th class="px-4 py-2 font-semibold">Macrotasks</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><code>Promise.then</code></td>
+                            <td class="px-4 py-2"><code>setTimeout</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>queueMicrotask</code></td>
+                            <td class="px-4 py-2"><code>setInterval</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>MutationObserver</code></td>
+                            <td class="px-4 py-2">أحداث المستخدم (click)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>process.nextTick</code></td>
+                            <td class="px-4 py-2">I/O</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p>
+            عند كل دورة، يُنفَّذ <strong>كل
+            الـMicrotasks</strong> قبل أي
+            Macrotask. هذا يفسر لماذا
+            <code>Promise.resolve().then()</code>
+            تُنفَّذ قبل <code>setTimeout(fn, 0)</code>.
+        </p>
+
+        <h2 id="concurrency-parallelism">التزامن مقابل التوازي</h2>
+
+        <p>
+            هذان المصطلحان يخلط بينهما كثيرون:
+        </p>
+
+        <ul>
+            <li>
+                <strong>التزامن (Concurrency):</strong> التعامل
+                مع عدة مهام في نفس الوقت
+                (تداخلها). جافاسكريبت
+                تزامنية.
+            </li>
+            <li>
+                <strong>التوازي (Parallelism):</strong> تنفيذ
+                عدة مهام في نفس اللحظة
+                (على أنوية مختلفة). جافاسكريبت
+                أحادية الخيط، لكن
+                Web Workers تسمح
+                بالتوازي.
+            </li>
+        </ul>
+
+        <p>
+            بمعنى آخر: جافاسكريبت تستطيع <strong>التعامل
+            مع</strong> آلاف الطلبات في نفس الوقت،
+            لكنها <strong>تنفذ</strong> حسابًا
+            واحدًا فقط في اللحظة الواحدة.
+            للتوازي الحقيقي، استخدم
+            <strong>Web Workers</strong>.
+        </p>
+
+        <h2 id="abort">AbortController: إلغاء العمليات</h2>
+
+        <p>
+            أحيانًا نحتاج إلى إلغاء عملية غير
+            متزامنة: إغلاق صفحة، تغيير
+            رأي المستخدم، انتهاء المهلة.
+            <code>AbortController</code> هو
+            الآلية الحديثة لذلك.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const controller = new AbortController();
+const { signal } = controller;
+
+fetch("https://api.example.com/data", { signal })
+    .then((res) => res.json())
+    .then((data) => console.log(data))
+    .catch((err) => {
+        if (err.name === "AbortError") {
+            console.log("Request aborted");
+        }
+    });
+
+// إلغاء الطلب
+controller.abort();`}</code></pre>
+
+        <p>
+            <code>AbortController</code> مفيد
+            أيضًا مع:
+        </p>
+
+        <ul>
+            <li>
+                <strong><code>fetch</code>:</strong> إلغاء
+                طلبات الشبكة.
+            </li>
+            <li>
+                <strong><code>setTimeout</code>:</strong> إلغاء
+                المؤقتات.
+            </li>
+            <li>
+                <strong><code>addEventListener</code>:</strong> إزالة
+                مستمعات الأحداث.
+            </li>
+            <li>
+                <strong>عمليات أخرى:</strong> إذا كانت
+                تدعم <code>signal</code>.
+            </li>
+        </ul>
+
+        <h2 id="common-mistakes">الأخطاء الشائعة في الكود غير المتزامن</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">الخطأ</th>
+                            <th class="px-4 py-2 font-semibold">السبب</th>
+                            <th class="px-4 py-2 font-semibold">الحل</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2">نسيان <code>await</code></td>
+                            <td class="px-4 py-2">تحصل على Promise، ليس القيمة</td>
+                            <td class="px-4 py-2">أضف <code>await</code> قبل الاستدعاء</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><code>forEach</code> مع <code>async</code></td>
+                            <td class="px-4 py-2"><code>forEach</code> لا ينتظر الـPromises</td>
+                            <td class="px-4 py-2">استخدم <code>for...of</code> أو <code>Promise.all</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">عدم معالجة الرفض</td>
+                            <td class="px-4 py-2">UnhandledPromiseRejection</td>
+                            <td class="px-4 py-2">أضف <code>catch</code> أو <code>try/catch</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">استخدام <code>async</code> مع <code>setTimeout</code></td>
+                            <td class="px-4 py-2">لا يعيد Promise</td>
+                            <td class="px-4 py-2">غلّفها في <code>new Promise</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2">تسلسل الوعود دون داعٍ</td>
+                            <td class="px-4 py-2">انتظار تسلسلي أبطأ</td>
+                            <td class="px-4 py-2">استخدم <code>Promise.all</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="patterns">أنماط عملية: Retry، Queue، Rate Limiting</h2>
+
+        <h3>إعادة المحاولة (Retry)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`async function retry(fn, retries = 3, delay = 1000) {
+    for (let i = 0; i < retries; i++) {
+        try {
+            return await fn();
+        } catch (err) {
+            if (i === retries - 1) throw err;
+            await new Promise((r) => setTimeout(r, delay * (i + 1)));
+        }
+    }
+}`}</code></pre>
+
+        <h3>قائمة الانتظار (Queue)</h3>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`class AsyncQueue {
+    #queue = [];
+    #running = false;
+
+    add(task) {
+        this.#queue.push(task);
+        this.#run();
+    }
+
+    async #run() {
+        if (this.#running) return;
+        this.#running = true;
+        while (this.#queue.length > 0) {
+            const task = this.#queue.shift();
+            await task();
+        }
+        this.#running = false;
+    }
+}`}</code></pre>
+
+        <h2 id="best-practices">أفضل الممارسات في البرمجة غير المتزامنة</h2>
+
+        <ul>
+            <li>
+                <strong>فضّل async/await على .then():</strong> كود
+                أكثر قابلية للقراءة.
+            </li>
+            <li>
+                <strong>استخدم try/catch:</strong> لا تترك
+                الوعود دون معالجة.
+            </li>
+            <li>
+                <strong>لا تنسَ await:</strong> هذه
+                أشهر مشكلة في الكود
+                غير المتزامن.
+            </li>
+            <li>
+                <strong>استخدم Promise.all للتوازي:</strong> لا
+                تنتظر تسلسليًا
+                عندما يمكنك
+                الانتظار معًا.
+            </li>
+            <li>
+                <strong>استخدم AbortController:</strong> لإلغاء
+                العمليات عند
+                الحاجة.
+            </li>
+            <li>
+                <strong>استخدم Web Workers للحسابات الثقيلة:</strong> لا
+                تجمّد الخيط الرئيسي.
+            </li>
+            <li>
+                <strong>افهم ترتيب Microtasks:</strong> لا
+                تفترض ترتيبًا خاطئًا
+                لـ<code>setTimeout</code>
+                و<code>Promise.then</code>.
+            </li>
+            <li>
+                <strong>لا تستخدم <code>forEach</code> مع <code>async</code>:</strong> إنه
+                لا ينتظر.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تفهم
+                الفرق
+                بين
+                المتزامن
+                وغير
+                المتزامن؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تعرف
+                كيف
+                يعمل
+                Event Loop؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تعرف
+                ترتيب
+                Microtasks
+                وMacrotasks؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تستخدم
+                async/await
+                بدلًا
+                من
+                جحيم
+                الـCallbacks؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تعالج
+                الأخطاء
+                في
+                كل
+                العمليات
+                غير
+                المتزامنة؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تستخدم
+                Promise.all
+                للتوازي؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تعرف
+                كيف
+                تلغي
+                عملية
+                بـAbortController؟ ←
+                <strong>نعم</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — Promise
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — async function
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — AbortController
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Event_loop"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — The event loop
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://javascript.info/async"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    JavaScript.info — Promises, async/await
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://nodejs.org/en/learn/asynchronous-work/event-loop-timers-and-nexttick"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Node.js — The Node.js Event Loop
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما الفرق بين async/await وPromises؟</h3>
+        <p>
+            <code>async/await</code> هو
+            <strong>سكر نحوي</strong>
+            فوق
+            الـPromises.
+            الكود
+            الذي
+            تكتبه
+            بـasync/await
+            يُترجم
+            إلى
+            Promises
+            في
+            النهاية.
+            الميزة
+            أنه
+            أكثر
+            قابلية
+            للقراءة.
+        </p>
+
+        <h3>لماذا <code>Promise.then</code> تعمل قبل <code>setTimeout</code>؟</h3>
+        <p>
+            لأن
+            <code>Promise.then</code>
+            تُضاف
+            إلى
+            <strong>Microtask
+            Queue</strong>،
+            بينما
+            <code>setTimeout</code>
+            يُضاف
+            إلى
+            <strong>Macrotask
+            Queue</strong>.
+            الـEvent Loop
+            يعطي
+            أولوية
+            للـMicrotasks.
+        </p>
+
+        <h3>هل جافاسكريبت متعددة الخيوط؟</h3>
+        <p>
+            لا.
+            جافاسكريبت
+            <strong>أحادية
+            الخيط</strong>.
+            لكن
+            يمكنك
+            استخدام
+            <strong>Web
+            Workers</strong>
+            لتشغيل
+            كود
+            في
+            خيوط
+            منفصلة،
+            للتوازي
+            الحقيقي.
+        </p>
+
+        <h3>كيف أتعامل مع أخطاء async/await؟</h3>
+        <p>
+            استخدم
+            <code>try/catch</code>
+            داخل
+            الدالة
+            غير
+            المتزامنة،
+            أو
+            أضف
+            <code>.catch()</code>
+            عند
+            استدعاء
+            الدالة.
+            لا
+            تترك
+            الوعود
+            دون
+            معالجة.
+        </p>
+
+        <h3>ما الفرق بين <code>Promise.all</code> و<code>Promise.allSettled</code>؟</h3>
+        <p>
+            <code>Promise.all</code>
+            يفشل
+            إذا
+            فشل
+            أي
+            وعد،
+            بينما
+            <code>Promise.allSettled</code>
+            ينتظر
+            الجميع
+            ويعيد
+            حالة
+            كل
+            واحد
+            (نجاح
+            أو
+            فشل)
+            دون
+            أن
+            يفشل
+            الكل.
+        </p>
+    </PostLayout>
+</BaseLayout>
