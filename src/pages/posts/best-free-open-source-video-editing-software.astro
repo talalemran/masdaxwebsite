@@ -1,0 +1,1312 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "best-free-open-source-video-editing-software",
+    title: "أفضل برامج مونتاج الفيديو المجانية ومفتوحة المصدر: دليل شامل",
+    metaTitle: "أفضل برامج مونتاج الفيديو المجانية ومفتوحة المصدر",
+    description:
+        "دليل معمق لأفضل برامج مونتاج الفيديو المجانية ومفتوحة المصدر: Kdenlive، Shotcut، DaVinci Resolve، OpenShot، Olive، وأدوات الذكاء الاصطناعي المحلية مثل OpenCut AI وConcat، مع مقارنة في الميزات والأداء والمنصات.",
+    keywords: [
+        "برامج مونتاج فيديو مجانية",
+        "مونتاج فيديو مفتوح المصدر",
+        "Kdenlive",
+        "Shotcut",
+        "DaVinci Resolve",
+        "OpenShot",
+        "Olive",
+        "OpenCut AI",
+        "Concat video editor",
+        "AI video editing local",
+        "تحرير فيديو لينكس",
+        "مونتاج بدون علامة مائية",
+        "open source video editor",
+        "free video editing software",
+    ],
+    category: "برامج",
+    author: "طلال عمران",
+    date: "28 ديسمبر 2026",
+    pubDate: new Date("2026-12-29"),
+    tags: ["مونتاج", "فيديو", "مفتوح المصدر", "Kdenlive", "Shotcut", "DaVinci Resolve", "ذكاء اصطناعي"],
+    thumbnail: "/images/best-free-open-source-video-editing-software.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة برامج المونتاج" },
+    { id: "what-free-means", label: "ماذا تعني 'مجانية' و'مفتوحة المصدر'؟" },
+    { id: "kdenlive", label: "Kdenlive: الخيار الأول لمستخدمي لينكس" },
+    { id: "shotcut", label: "Shotcut: المرونة والتوافق مع كل الصيغ" },
+    { id: "davinci-resolve", label: "DaVinci Resolve: الاحتراف مجانًا (بشروط)" },
+    { id: "openshot", label: "OpenShot: البساطة للمبتدئين" },
+    { id: "olive", label: "Olive: محرر العقد (Node-Based) التجريبي" },
+    { id: "ai-editors", label: "محررات الذكاء الاصطناعي المحلية: OpenCut AI وConcat" },
+    { id: "other-tools", label: "أدوات أخرى: Flowblade وBlender VSE" },
+    { id: "comparison", label: "جدول المقارنة الشامل" },
+    { id: "how-to-choose", label: "كيف تختار برنامج المونتاج المناسب؟" },
+    { id: "best-practices", label: "أفضل الممارسات في المونتاج مفتوح المصدر" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            لسنوات، كانت برامج المونتاج الاحترافية حكرًا على Adobe Premiere
+            وFinal Cut وAvid، بأسعار واشتراكات لا تناسب الجميع. لكن
+            البدائل المجانية ومفتوحة المصدر لم تعد "خيارات مضطرًا
+            إليها". أدوات مثل <strong>Kdenlive</strong>
+            و<strong>Shotcut</strong> و<strong>DaVinci Resolve</strong>
+            (النسخة المجانية) أصبحت قادرة على إنتاج فيديوهات
+            احترافية، وبعضها يتضمن ميزات ذكاء اصطناعي محلية
+            لا تجدها في البرامج المدفوعة.
+        </p>
+
+        <p>
+            هذا الدليل لا يكتفي بقائمة أسماء. إنه يفكك الفرق بين
+            "مجاني" و"مفتوح المصدر"، ويشرح ما الذي تقدمه كل
+            أداة فعلاً، ومن يناسبها. سنمر على محررات المونتاج
+            غير الخطي (NLE) التقليدية، وعلى الجيل الجديد من
+            المحررات المدعومة بالذكاء الاصطناعي التي تعمل
+            محليًا، مع مقارنة في الأداء والمنصات والميزات.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة برامج المونتاج</h2>
+
+        <p>
+            الجدول التالي يلخص أبرز البرامج المجانية ومفتوحة المصدر، مع
+            ترخيصها والمنصات التي تدعمها والاستخدام الأمثل لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">البرنامج</th>
+                            <th class="px-4 py-2 font-semibold">الترخيص</th>
+                            <th class="px-4 py-2 font-semibold">المنصات</th>
+                            <th class="px-4 py-2 font-semibold">أفضل استخدام</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>Kdenlive</strong></td>
+                            <td class="px-4 py-2">GPL (مفتوح المصدر)</td>
+                            <td class="px-4 py-2">Linux، Windows، macOS، BSD</td>
+                            <td class="px-4 py-2">المستخدم المتقدم على لينكس</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Shotcut</strong></td>
+                            <td class="px-4 py-2">GPLv3 (مفتوح المصدر)</td>
+                            <td class="px-4 py-2">Windows، macOS، Linux</td>
+                            <td class="px-4 py-2">التوافق مع الصيغ والمرونة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>DaVinci Resolve (مجاني)</strong></td>
+                            <td class="px-4 py-2">مجاني (ليس مفتوح المصدر)</td>
+                            <td class="px-4 py-2">Windows، macOS، Linux</td>
+                            <td class="px-4 py-2">التصحيح اللوني والاحتراف</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>OpenShot</strong></td>
+                            <td class="px-4 py-2">GPL (مفتوح المصدر)</td>
+                            <td class="px-4 py-2">Windows، macOS، Linux</td>
+                            <td class="px-4 py-2">المبتدئين والبساطة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Olive</strong></td>
+                            <td class="px-4 py-2">GPL-3.0 (مفتوح المصدر)</td>
+                            <td class="px-4 py-2">Windows، macOS، Linux</td>
+                            <td class="px-4 py-2">محرر العقد (Node-Based)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>OpenCut AI</strong></td>
+                            <td class="px-4 py-2">مفتوح المصدر</td>
+                            <td class="px-4 py-2">الويب (استضافة ذاتية)</td>
+                            <td class="px-4 py-2">الذكاء الاصطناعي المحلي</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Concat</strong></td>
+                            <td class="px-4 py-2">AGPL-3.0</td>
+                            <td class="px-4 py-2">Windows، macOS، Linux</td>
+                            <td class="px-4 py-2">أتمتة الذكاء الاصطناعي</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="what-free-means">ماذا تعني "مجانية" و"مفتوحة المصدر"؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/best-free-open-source-video-editing-software/01.webp"
+                alt="أفضل برامج مونتاج الفيديو المجانية ومفتوحة المصدر"
+                width="1200"
+                height="682"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            الفرق مهم. <strong>المفتوح المصدر</strong> يعني أن الكود
+            متاح للتدقيق والتعديل. <strong>المجاني</strong> يعني
+            أنك لا تدفع مقابل الاستخدام، لكن الكود قد يكون
+            مغلقًا. DaVinci Resolve، مثلًا، النسخة المجانية
+            منها <strong>ليست مفتوحة المصدر</strong>، لكنها
+            مجانية بالكامل بلا علامة مائية.
+            Kdenlive وShotcut وOpenShot مفتوحة المصدر
+            بالكامل، ولا تحتوي على أي قيود على التصدير.
+        </p>
+
+        <p>
+            الفرق الثاني هو <strong>حدود النسخة المجانية</strong>.
+            DaVinci Resolve المجاني يحد التصدير إلى
+            دقة Ultra HD (3840×2160) أو أقل، ويدعم
+            بطاقة رسوميات واحدة فقط على Windows
+            وLinux. Kdenlive وShotcut
+            لا يفرضان مثل هذه القيود.
+        </p>
+
+        <h2 id="kdenlive">Kdenlive: الخيار الأول لمستخدمي لينكس</h2>
+
+        <p>
+            <strong>Kdenlive</strong> هو محرر الفيديو غير الخطي
+            الرائد في عالم KDE، ومفتوح المصدر بالكامل
+            (GPL). إنه الخيار الأقوى لمن يعمل على
+            Linux، لكنه متاح أيضًا على Windows
+            وmacOS.
+        </p>
+
+        <p>
+            الإصدار <strong>26.12</strong> (ديسمبر) ركز
+            على الاستقرار: أصلح <strong>32 عطلًا</strong>
+            وتحسينات في الأداء والتعامل مع المشاريع.
+            الميزات الجديدة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Audio Ducking:</strong> خفض
+                تلقائي لمستوى
+                الموسيقى الخلفية
+                عند وجود
+                تعليق صوتي.
+            </li>
+            <li>
+                <strong>Multi-Clip Speed Changes:</strong> تغيير
+                سرعة عدة
+                مقاطع في
+                وقت واحد.
+            </li>
+            <li>
+                <strong>Shadertoy Effect:</strong> عرض
+                مؤثرات GLSL
+                مخصصة.
+            </li>
+            <li>
+                <strong>تحسينات في Time Remapping:</strong> استيفاء
+                لكل
+                إطار
+                مفتاحي.
+            </li>
+        </ul>
+
+        <p>
+            Kdenlive يدعم المشاريع متعددة المسارات،
+            والتأثيرات، والانتقالات، والعناوين،
+            والترجمات، والبث المباشر، والعمل
+            بالوكيل (Proxy) للمواد الثقيلة.
+            إنه قوي بما يكفي لمشاريع
+            YouTube والأفلام القصيرة
+            دون ترخيص مدفوع.
+        </p>
+
+        <h2 id="shotcut">Shotcut: المرونة والتوافق مع كل الصيغ</h2>
+
+        <p>
+            <strong>Shotcut</strong> هو محرر فيديو
+            مفتوح المصدر (GPLv3) يعمل على
+            Windows وmacOS وLinux. ميزته
+            الأساسية: <strong>لا يفرض استيرادًا
+            مسبقًا</strong> لكل المواد. يمكنك
+            تحرير الملفات مباشرة، وهو يدعم
+            مجموعة واسعة من الصيغ.
+        </p>
+
+        <p>
+            الإصدار <strong>26.9</strong> أضاف:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Audio Ducking</strong> و<strong>Adjustment
+                Clip</strong> (مقطع وهمي
+                تطبق عليه
+                المؤثرات على
+                الطبقات
+                السفلية).
+            </li>
+            <li>
+                <strong>تحسينات في المزج
+                الصوتي:</strong> التحكم
+                في مستوى
+                الصوت
+                ومقياس
+                المستوى
+                في
+                رأس
+                المسار.
+            </li>
+            <li>
+                <strong>ترقية FFmpeg إلى
+                الإصدار 9.0:</strong>
+                توافق
+                أوسع
+                مع
+                الصيغ.
+            </li>
+        </ul>
+
+        <p>
+            Shotcut يدعم الترجمة، وأدوات
+            الصوت، والتصحيح اللوني،
+            وتتبع الحركة، والتسجيل،
+            والعمل بالوكيل، والتسريع
+            العتادي، و4K/8K.
+            إنه مرن جدًا، لكنه قد
+            يكون أقل سهولة
+            للمبتدئين بسبب
+            كثرة الخيارات.
+        </p>
+
+        <h2 id="davinci-resolve">DaVinci Resolve: الاحتراف مجانًا (بشروط)</h2>
+
+        <p>
+            <strong>DaVinci Resolve</strong> ليس مفتوح
+            المصدر، لكن نسخته المجانية تقدم
+            قدرات لا تجدها في أي محرر
+            مفتوح المصدر. إنها تجمع
+            بين <strong>المونتاج،
+            والتصحيح اللوني،
+            والمؤثرات البصرية،
+            والرسوم المتحركة،
+            والصوت</strong>
+            في برنامج واحد.
+        </p>
+
+        <p>
+            النسخة المجانية تدعم:
+        </p>
+
+        <ul>
+            <li>
+                التصدير حتى دقة
+                <strong>Ultra HD
+                (3840×2160)</strong>
+                بمعدل
+                <strong>60
+                إطارًا
+                في
+                الثانية</strong>.
+            </li>
+            <li>
+                جميع صيغ
+                الفيديو
+                8-bit
+                تقريبًا.
+            </li>
+            <li>
+                التصحيح
+                اللوني
+                HDR.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيود:</strong> التصدير
+            محدود
+            بـUltra HD،
+            ولا
+            يمكن
+            استخدام
+            أكثر
+            من
+            بطاقة
+            رسوميات
+            واحدة
+            على
+            Windows
+            وLinux.
+            الميزات
+            المتقدمة
+            مثل
+            <strong>AI
+            المتقدم،
+            وتقليل
+            الضوضاء،
+            والعزل
+            الصوتي،
+            وتتبع
+            الكاميرا،
+            والمؤثرات
+            الإضافية</strong>
+            تتطلب
+            النسخة
+            المدفوعة
+            (Studio).
+        </p>
+
+        <p>
+            إذا كنت تريد
+            تعلم
+            برنامج
+            احترافي
+            يمكن
+            أن
+            يرافقك
+            في
+            مشاريع
+            أكبر،
+            فDaVinci
+            Resolve
+            خيار
+            ممتاز.
+            لكنه
+            ثقيل
+            على
+            الموارد،
+            ويحتاج
+            إلى
+            GPU
+            قوي.
+        </p>
+
+        <h2 id="openshot">OpenShot: البساطة للمبتدئين</h2>
+
+        <p>
+            <strong>OpenShot</strong> هو
+            محرر
+            فيديو
+            مفتوح
+            المصدر
+            (GPL)
+            صمم
+            ليكون
+            <strong>الأسهل
+            في
+            التعلم</strong>.
+            واجهته
+            تشبه
+            برامج
+            مثل
+            Windows
+            Movie
+            Maker،
+            مما
+            يجعله
+            مناسبًا
+            للمبتدئين.
+        </p>
+
+        <p>
+            الميزات:
+        </p>
+
+        <ul>
+            <li>
+                <strong>عناوين
+                2D
+                و3D:</strong> أكثر
+                من
+                40
+                قالبًا
+                قابلًا
+                للتعديل،
+                والعناوين
+                ثلاثية
+                الأبعاد
+                تُرسم
+                عبر
+                Blender.
+            </li>
+            <li>
+                <strong>ComfyUI
+                Integration:</strong> أول
+                خطوة
+                نحو
+                تحويل
+                النص
+                إلى
+                فيديو
+                والمهام
+                القائمة
+                على
+                التقسيم
+                (Segmentation).
+            </li>
+            <li>
+                <strong>تصدير
+                مسرّع
+                بـGPU:</strong> تحسينات
+                في
+                الأداء.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> OpenShot
+            يعاني
+            مع
+            الملفات
+            الكبيرة.
+            إذا
+            كنت
+            تعمل
+            على
+            مشاريع
+            طويلة
+            أو
+            مواد
+            4K،
+            فقد
+            يكون
+            بطيئًا
+            أو
+            غير
+            مستقر.
+            إنه
+            ممتاز
+            للمشاريع
+            الصغيرة
+            والتعليمية،
+            وليس
+            للإنتاج
+            الثقيل.
+        </p>
+
+        <h2 id="olive">Olive: محرر العقد (Node-Based) التجريبي</h2>
+
+        <p>
+            <strong>Olive</strong> هو
+            محرر
+            فيديو
+            مفتوح
+            المصدر
+            (GPL-3.0)
+            يتبع
+            نهجًا
+            مختلفًا:
+            <strong>المخطط
+            الزمني
+            كرسم
+            بياني
+            (Graph)</strong>،
+            وليس
+            كطبقات
+            تقليدية.
+            هذا
+            يجعله
+            مألوفًا
+            لمن
+            يأتي
+            من
+            أدوات
+            التركيب
+            مثل
+            Nuke
+            أو
+            Blender.
+        </p>
+
+        <p>
+            الميزات:
+        </p>
+
+        <ul>
+            <li>
+                <strong>مقاطع
+                غير
+                محدودة
+                على
+                المسارات:</strong>
+                مع
+                محاذاة
+                (Snapping)
+                وموجات
+                صوتية
+                وخطوة
+                إطارًا
+                بإطار.
+            </li>
+            <li>
+                <strong>عناوين:</strong> أكثر
+                من
+                40
+                قالبًا
+                SVG
+                قابلًا
+                للتعديل،
+                وعناوين
+                ثلاثية
+                الأبعاد
+                عبر
+                Blender.
+            </li>
+            <li>
+                <strong>تطوير
+                نشط:</strong> لكنه
+                لا
+                يزال
+                في
+                مرحلة
+                بيتا.
+            </li>
+        </ul>
+
+        <p>
+            <strong>القيد:</strong> Olive
+            ليس
+            للمبتدئين.
+            واجهته
+            وتعريفه
+            للمشروع
+            يختلفان
+            عن
+            المحررات
+            التقليدية.
+            إذا
+            كنت
+            تريد
+            تجربة
+            جديدة
+            وتحب
+            التفكير
+            بالعقد،
+            فهو
+            خيار
+            مثير.
+        </p>
+
+        <h2 id="ai-editors">محررات الذكاء الاصطناعي المحلية: OpenCut AI وConcat</h2>
+
+        <p>
+            الجيل الجديد من المحررات
+            المفتوحة المصدر يدمج
+            الذكاء الاصطناعي
+            <strong>محليًا</strong>،
+            دون
+            إرسال
+            الفيديو
+            إلى
+            السحابة.
+        </p>
+
+        <h3>OpenCut AI</h3>
+
+        <p>
+            <strong>OpenCut AI</strong> هو
+            محرر
+            فيديو
+            مفتوح
+            المصدر
+            (TypeScript)
+            يعمل
+            على
+            الاستضافة
+            الذاتية
+            (Self-Hosted).
+            يمكنك
+            تشغيله
+            على
+            خادم
+            بقيمة
+            20
+            دولارًا
+            شهريًا
+            أو
+            على
+            جهازك.
+        </p>
+
+        <p>
+            الميزات:
+        </p>
+
+        <ul>
+            <li>
+                <strong>AI
+                Dubbing
+                محلي:</strong> ترجمة
+                بـNLLB-200
+                واستنساخ
+                صوتي
+                بـXTTS
+                v2،
+                بالكامل
+                دون
+                إنترنت.
+            </li>
+            <li>
+                <strong>إزالة
+                الخلفية
+                من
+                الفيديو:</strong> لكل
+                إطار،
+                دون
+                الحاجة
+                إلى
+                كروما.
+            </li>
+            <li>
+                <strong>Auto
+                B-roll:</strong> مطابقة
+                النص
+                مع
+                مكتبتك
+                باستخدام
+                CLIP.
+            </li>
+            <li>
+                <strong>تحرير
+                بالنص:</strong> حذف
+                جملة
+                يحذف
+                المقطع
+                المقابل.
+            </li>
+            <li>
+                <strong>إزالة
+                كلمات
+                الحشو
+                والصمت
+                تلقائيًا.</strong>
+            </li>
+        </ul>
+
+        <h3>Concat</h3>
+
+        <p>
+            <strong>Concat</strong> هو
+            محرر
+            فيديو
+            مبني
+            بلغة
+            Rust،
+            مفتوح
+            المصدر
+            (AGPL-3.0).
+            يقدم
+            واجهة
+            تقليدية
+            مع
+            أدوات
+            ذكاء
+            اصطناعي
+            محلية
+            ودعم
+            <strong>MCP
+            (Model
+            Context
+            Protocol)</strong>
+            لأتمتة
+            المونتاج.
+        </p>
+
+        <p>
+            الميزات:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Auto-Captions
+                محلي:</strong> عبر
+                Whisper.
+            </li>
+            <li>
+                <strong>Text-to-Speech
+                واستنساخ
+                صوتي</strong>.
+            </li>
+            <li>
+                <strong>إزالة
+                الخلفية
+                للأشخاص
+                أو
+                الكائنات</strong>.
+            </li>
+            <li>
+                <strong>MCP
+                Server:</strong> يمكن
+                لوكلاء
+                الذكاء
+                الاصطناعي
+                التحكم
+                في
+                سير
+                العمل.
+            </li>
+        </ul>
+
+        <p>
+            كلا
+            المشروعين
+            جديدان
+            نسبيًا،
+            لكنهما
+            يمثلان
+            اتجاهًا
+            مهمًا:
+            أدوات
+            مونتاج
+            مفتوحة
+            المصدر
+            تدمج
+            الذكاء
+            الاصطناعي
+            دون
+            التخلي
+            عن
+            الخصوصية.
+        </p>
+
+        <h2 id="other-tools">أدوات أخرى: Flowblade وBlender VSE</h2>
+
+        <p>
+            <strong>Flowblade</strong> هو
+            محرر
+            فيديو
+            مفتوح
+            المصدر
+            <strong>لـLinux فقط</strong>.
+            خفيف
+            وسريع،
+            ويتبع
+            نموذج
+            تحرير
+            يعتمد
+            على
+            "نقطة
+            الإدراج"
+            (Insert
+            Point)
+            بدلًا
+            من
+            السحب
+            والإفلات
+            التقليدي.
+            إنه
+            خيار
+            جيد
+            لمن
+            يريد
+            أداءً
+            عاليًا
+            على
+            أجهزة
+            محدودة.
+        </p>
+
+        <p>
+            <strong>Blender VSE</strong>
+            (Video
+            Sequence
+            Editor)
+            هو
+            محرر
+            الفيديو
+            المدمج
+            في
+            Blender.
+            ليس
+            بديلًا
+            كاملًا
+            لـKdenlive،
+            لكنه
+            مفيد
+            إذا
+            كنت
+            تحتاج
+            إلى
+            دمج
+            المؤثرات
+            ثلاثية
+            الأبعاد
+            مع
+            المونتاج
+            في
+            برنامج
+            واحد.
+        </p>
+
+        <h2 id="comparison">جدول المقارنة الشامل</h2>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Kdenlive</th>
+                            <th class="px-4 py-2 font-semibold">Shotcut</th>
+                            <th class="px-4 py-2 font-semibold">DaVinci Resolve</th>
+                            <th class="px-4 py-2 font-semibold">OpenShot</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>مفتوح المصدر</strong></td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">نعم</td>
+                            <td class="px-4 py-2">لا</td>
+                            <td class="px-4 py-2">نعم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>دقة التصدير المجانية</strong></td>
+                            <td class="px-4 py-2">بلا حدود</td>
+                            <td class="px-4 py-2">بلا حدود</td>
+                            <td class="px-4 py-2">حتى Ultra HD</td>
+                            <td class="px-4 py-2">بلا حدود</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الأداء مع 4K</strong></td>
+                            <td class="px-4 py-2">جيد (مع Proxy)</td>
+                            <td class="px-4 py-2">جيد</td>
+                            <td class="px-4 py-2">ممتاز</td>
+                            <td class="px-4 py-2">ضعيف مع الملفات الكبيرة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الذكاء الاصطناعي</strong></td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">محدود (Whisper)</td>
+                            <td class="px-4 py-2">محدود (Studio)</td>
+                            <td class="px-4 py-2">ComfyUI</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>مناسب لـ</strong></td>
+                            <td class="px-4 py-2">المحترف على لينكس</td>
+                            <td class="px-4 py-2">المرن</td>
+                            <td class="px-4 py-2">الاحترافي</td>
+                            <td class="px-4 py-2">المبتدئ</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="how-to-choose">كيف تختار برنامج المونتاج المناسب؟</h2>
+
+        <ul>
+            <li>
+                <strong>تريد مفتوح المصدر بالكامل على لينكس:</strong>
+                Kdenlive.
+            </li>
+            <li>
+                <strong>تريد مرونة وتوافقًا مع كل الصيغ:</strong>
+                Shotcut.
+            </li>
+            <li>
+                <strong>تريد أقصى قدرات احترافية مجانًا (مع قيود):</strong>
+                DaVinci Resolve.
+            </li>
+            <li>
+                <strong>أنت مبتدئ وتريد أسهل واجهة:</strong>
+                OpenShot.
+            </li>
+            <li>
+                <strong>تريد تجربة محرر العقد (Node-Based):</strong>
+                Olive.
+            </li>
+            <li>
+                <strong>تريد ذكاءً اصطناعيًا محليًا:</strong>
+                OpenCut AI أو Concat.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات في المونتاج مفتوح المصدر</h2>
+
+        <ul>
+            <li>
+                <strong>استخدم Proxy للمواد الثقيلة:</strong> إذا كنت
+                تعمل
+                على
+                فيديو
+                4K
+                على
+                جهاز
+                متوسط،
+                فحوّله
+                إلى
+                نسخة
+                منخفضة
+                الدقة
+                للتحرير،
+                ثم
+                استخدم
+                الأصل
+                في
+                التصدير.
+            </li>
+            <li>
+                <strong>احفظ المشروع دوريًا:</strong> المشاريع
+                الطويلة
+                قد
+                تنهار
+                إذا
+                أغلقت
+                البرنامج
+                دون
+                حفظ.
+            </li>
+            <li>
+                <strong>اختبر التصدير قبل المشاهدة:</strong> لا
+                تفترض
+                أن
+                الإعدادات
+                تعمل
+                كما
+                تريد.
+            </li>
+            <li>
+                <strong>راقب الحرارة والأداء:</strong> المونتاج
+                يستهلك
+                موارد
+                كثيرة.
+            </li>
+            <li>
+                <strong>لا تعتمد على الذكاء الاصطناعي فقط:</strong> الأدوات
+                المحلية
+                جيدة،
+                لكنها
+                لا
+                تزال
+                تحتاج
+                إلى
+                مراجعة
+                بشرية.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل
+                تحتاج
+                إلى
+                مفتوح
+                المصدر
+                أم
+                مجاني
+                فقط؟ ←
+                <strong>Kdenlive/Shotcut
+                أم
+                DaVinci</strong>
+            </li>
+            <li>
+                هل
+                جهازك
+                يتحمل
+                DaVinci
+                Resolve؟ ←
+                <strong>يحتاج
+                GPU
+                قوي</strong>
+            </li>
+            <li>
+                هل
+                تعمل
+                على
+                Linux
+                أم
+                Windows/macOS؟ ←
+                <strong>Kdenlive
+                وFlowblade
+                ممتازان
+                على
+                Linux</strong>
+            </li>
+            <li>
+                هل
+                تحتاج
+                إلى
+                ذكاء
+                اصطناعي
+                محلي؟ ←
+                <strong>OpenCut
+                AI
+                أو
+                Concat</strong>
+            </li>
+            <li>
+                هل
+                تعمل
+                مع
+                مواد
+                4K
+                على
+                جهاز
+                متوسط؟ ←
+                <strong>استخدم
+                Proxy</strong>
+            </li>
+            <li>
+                هل
+                تريد
+                تجربة
+                محرر
+                العقد؟ ←
+                <strong>Olive</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://kdenlive.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Kdenlive — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://shotcut.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Shotcut — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.blackmagicdesign.com/products/davinciresolve"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    DaVinci Resolve — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.openshot.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OpenShot — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://olivevideoeditor.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Olive — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://opencutai.video/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    OpenCut AI — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/jub0t/Concat"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Concat — GitHub
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل Kdenlive أفضل من Shotcut؟</h3>
+        <p>
+            لا
+            يوجد
+            "أفضل"
+            مطلق.
+            Kdenlive
+            أقوى
+            في
+            الميزات
+            والاستقرار
+            على
+            Linux،
+            وShotcut
+            أكثر
+            مرونة
+            في
+            التعامل
+            مع
+            الصيغ
+            المختلفة
+            دون
+            استيراد.
+            جرّب
+            كليهما
+            على
+            مشروع
+            صغير.
+        </p>
+
+        <h3>هل DaVinci Resolve مجاني حقًا؟</h3>
+        <p>
+            النسخة
+            المجانية
+            مجانية
+            بالكامل،
+            بدون
+            علامة
+            مائية،
+            لكنها
+            محدودة
+            في
+            دقة
+            التصدير
+            (Ultra
+            HD)
+            وعدد
+            بطاقات
+            الرسوميات
+            والميزات
+            المتقدمة.
+            للمشاريع
+            الأكبر،
+            تحتاج
+            إلى
+            النسخة
+            المدفوعة
+            (Studio).
+        </p>
+
+        <h3>هل OpenShot مناسب للمشاريع الكبيرة؟</h3>
+        <p>
+            لا.
+            OpenShot
+            يعاني
+            مع
+            الملفات
+            الكبيرة
+            والمواد
+            الثقيلة.
+            إنه
+            ممتاز
+            للمشاريع
+            الصغيرة
+            والتعليمية،
+            لكن
+            للإنتاج
+            الجاد،
+            استخدم
+            Kdenlive
+            أو
+            Shotcut
+            أو
+            DaVinci.
+        </p>
+
+        <h3>هل يمكنني استخدام Olive للإنتاج؟</h3>
+        <p>
+            Olive
+            لا
+            يزال
+            في
+            مرحلة
+            بيتا.
+            يمكنك
+            استخدامه
+            للتجربة،
+            لكن
+            لا
+            تعتمد
+            عليه
+            في
+            مشروع
+            حساس.
+        </p>
+
+        <h3>ما أفضل أداة للذكاء الاصطناعي المحلي؟</h3>
+        <p>
+            <strong>OpenCut
+            AI</strong>
+            يقدم
+            مجموعة
+            واسعة
+            من
+            الميزات
+            المحلية
+            (Dubbing،
+            إزالة
+            خلفية،
+            B-roll).
+            <strong>Concat</strong>
+            يركز
+            على
+            الأتمتة
+            عبر
+            MCP
+            والترجمة
+            المحلية.
+            كلاهما
+            جديد،
+            لكنهما
+            يمثلان
+            الاتجاه
+            المستقبلي.
+        </p>
+    </PostLayout>
+</BaseLayout>
