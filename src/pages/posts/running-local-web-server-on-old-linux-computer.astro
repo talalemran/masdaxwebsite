@@ -1,0 +1,941 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "running-local-web-server-on-old-linux-computer",
+    title: "تشغيل خادم ويب محلي على حاسوب قديم بنظام لينكس",
+    metaTitle: "خادم ويب محلي على حاسوب قديم بنظام لينكس",
+    description:
+        "دليل عملي لتحويل حاسوب قديم إلى خادم ويب محلي بنظام لينكس: اختيار التوزيعة الخفيفة، Lighttpd مقابل Nginx، تحسين الذاكرة، Swap، الأمان، النشر، والمراقبة.",
+    keywords: [
+        "خادم ويب محلي",
+        "حاسوب قديم لينكس",
+        "Lighttpd",
+        "Nginx خفيف",
+        "خادم ويب منزلي",
+        "Linux home server",
+        "تحسين خادم ويب",
+        "خادم محلي قديم",
+        "استضافة موقع محلي",
+        "self-hosted web server",
+        "إعادة استخدام حاسوب قديم",
+        "خادم ويب منزلي لينكس",
+        "توفير الذاكرة لينكس",
+        "Swap لينكس",
+    ],
+    category: "أنظمة تشغيل",
+    author: "طلال عمران",
+    date: "30 ديسمبر 2026",
+    pubDate: new Date("2026-12-30"),
+    tags: ["لينكس", "خادم ويب", "أجهزة قديمة", "Lighttpd", "Nginx", "استضافة ذاتية"],
+    thumbnail: "/images/running-local-web-server-on-old-linux-computer.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة تشغيل خادم ويب على جهاز قديم" },
+    { id: "why-old-hardware", label: "لماذا حاسوب قديم؟" },
+    { id: "distro-choice", label: "اختيار التوزيعة: خفيفة وحديثة" },
+    { id: "web-server-choice", label: "خادم الويب: Lighttpd أم Nginx؟" },
+    { id: "lighttpd-setup", label: "إعداد Lighttpd: البساطة والكفاءة" },
+    { id: "nginx-setup", label: "إعداد Nginx: التوازن بين القوة والوزن" },
+    { id: "memory-optimization", label: "تحسين الذاكرة: Swap والعمل بدون واجهة رسومية" },
+    { id: "filesystem-tuning", label: "ضبط نظام الملفات والقرص" },
+    { id: "network-tuning", label: "ضبط الشبكة وTCP" },
+    { id: "security", label: "الأمان: جدار ناري وSSH محصّن" },
+    { id: "deployment", label: "النشر: systemd وDocker الخفيف" },
+    { id: "monitoring", label: "المراقبة والصيانة" },
+    { id: "best-practices", label: "أفضل الممارسات" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في زاوية من المنزل، أو في درج المكتب، هناك حاسوب قديم
+            لم يعد يصلح لتحرير الفيديو أو الألعاب. لكنه لا يزال
+            يحتوي على معالج يعمل، وذاكرة كافية، وقرص صلب. في
+            2026، يمكن لهذا الحاسوب أن يتحول إلى <strong>خادم
+            ويب محلي</strong> يخدم موقعًا شخصيًا، أو مدونة،
+            أو لوحة تحكم منزلية، أو حتى واجهة API صغيرة.
+        </p>
+
+        <p>
+            الفكرة ليست جديدة، لكن الأدوات أصبحت أنضج. التوزيعات
+            الخفيفة مثل <strong>Debian</strong> و<strong>Alpine
+            Linux</strong> و<strong>Ubuntu Server</strong>
+            تستهلك موارد أقل من أي وقت مضى. خوادم
+            الويب مثل <strong>Lighttpd</strong>
+            و<strong>Nginx</strong> مصممة للعمل
+            على أجهزة محدودة. وبعض الأدوات
+            مثل <strong>Caddy</strong> تجعل
+            إدارة شهادات HTTPS تلقائية.
+            هذا الدليل يمر عبر الخطوات
+            العملية: من اختيار التوزيعة
+            إلى تحسين الذاكرة، ومن
+            إعداد خادم الويب إلى
+            تأمينه ومراقبته.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة تشغيل خادم ويب على جهاز قديم</h2>
+
+        <p>
+            الجدول التالي يلخص المكونات الأساسية التي ستحتاجها،
+            والاختيارات المتاحة لكل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المكوّن</th>
+                            <th class="px-4 py-2 font-semibold">الخيارات</th>
+                            <th class="px-4 py-2 font-semibold">ملاحظة</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>التوزيعة</strong></td>
+                            <td class="px-4 py-2">Debian، Alpine، Ubuntu Server</td>
+                            <td class="px-4 py-2">خفيفة، بدون واجهة رسومية</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>خادم الويب</strong></td>
+                            <td class="px-4 py-2">Lighttpd، Nginx، Caddy</td>
+                            <td class="px-4 py-2">Lighttpd للأجهزة المحدودة جدًا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>لغة الخلفية</strong></td>
+                            <td class="px-4 py-2">PHP-FPM، Python (Gunicorn)، Node.js</td>
+                            <td class="px-4 py-2">اختر واحدة فقط</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>قاعدة البيانات</strong></td>
+                            <td class="px-4 py-2">SQLite، MariaDB</td>
+                            <td class="px-4 py-2">SQLite أخف بكثير</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>HTTPS</strong></td>
+                            <td class="px-4 py-2">Caddy (تلقائي)، Certbot + Nginx</td>
+                            <td class="px-4 py-2">Caddy يبسط الإدارة</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الحماية</strong></td>
+                            <td class="px-4 py-2">UFW، Fail2Ban، SSH محصّن</td>
+                            <td class="px-4 py-2">ضروري حتى للشبكة المحلية</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-old-hardware">لماذا حاسوب قديم؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/running-local-web-server-on-old-linux-computer/01.webp"
+                alt="تشغيل خادم ويب محلي على حاسوب قديم بنظام لينكس"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            الأسباب عملية وبسيطة. أولًا، <strong>التكلفة</strong>:
+            الحاسوب موجود بالفعل، وتكلفة تشغيله الكهربائية
+            أقل من استئجار خادم سحابي. ثانيًا،
+            <strong>التحكم</strong>: البيانات تبقى
+            في منزلك، ولا تمر عبر خوادم شركة.
+            ثالثًا، <strong>التعلم</strong>: إدارة
+            خادم ويب محلي تجربة تعليمية
+            ممتازة في لينكس والشبكات.
+        </p>
+
+        <p>
+            لكن يجب أن تكون واقعيًا بشأن العتاد. خادم ويب
+            لموقع شخصي أو مدونة لا يحتاج إلى موارد
+            كبيرة. حاسوب بمعالج 64-بت، وذاكرة
+            <strong>2–4 جيجابايت</strong>، وقرص
+            SSD (أو حتى قرص صلب عادي) يمكنه
+            خدمة موقع صغير بسهولة [reference:0].
+            إذا كنت تخطط لتشغيل قواعد بيانات
+            ثقيلة أو تطبيقات متعددة، فقد
+            تحتاج إلى ذاكرة أكبر.
+        </p>
+
+        <h2 id="distro-choice">اختيار التوزيعة: خفيفة وحديثة</h2>
+
+        <p>
+            التوزيعة هي الأساس. للخادم المحلي، تريد
+            نظامًا <strong>خفيفًا</strong>،
+            <strong>مستقرًا</strong>،
+            و<strong>مدعومًا لفترة طويلة</strong>.
+            الخيارات الرئيسية:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Debian (netinst):</strong> خفيفة،
+                مستقرة، وحزمة البرامج واسعة.
+                يمكنك تثبيتها بدون
+                واجهة رسومية
+                (اختر “Debian
+                server” أو
+                أزل سطح
+                المكتب).
+            </li>
+            <li>
+                <strong>Ubuntu Server:</strong> مبنية
+                على Debian، مع دعم
+                تجاري اختياري
+                ووثائق
+                واسعة.
+                مناسبة
+                إذا
+                كنت
+                تفضل
+                بيئة
+                مألوفة.
+            </li>
+            <li>
+                <strong>Alpine Linux:</strong> أخف
+                التوزيعات،
+                لكنها
+                تستخدم
+                musl libc
+                وOpenRC
+                بدلًا من
+                systemd.
+                مناسبة
+                للأجهزة
+                ذات
+                الذاكرة
+                المحدودة
+                جدًا
+                (128–256
+                ميجابايت)،
+                لكن
+                بعض
+                البرامج
+                قد
+                تحتاج
+                إلى
+                تعديل.
+            </li>
+        </ul>
+
+        <p>
+            القاعدة: إذا كان جهازك يملك 2 جيجابايت
+            أو أكثر، فDebian أو Ubuntu Server
+            كافيتان. إذا كان أقل، فAlpine
+            قد تكون ضرورية.
+        </p>
+
+        <h2 id="web-server-choice">خادم الويب: Lighttpd أم Nginx؟</h2>
+
+        <p>
+            هذا هو القرار الأهم. <strong>Lighttpd</strong>
+            و<strong>Nginx</strong> كلاهما خفيف
+            مقارنة بـApache، لكن لكل منهما
+            نقاط قوة.
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المعيار</th>
+                            <th class="px-4 py-2 font-semibold">Lighttpd</th>
+                            <th class="px-4 py-2 font-semibold">Nginx</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>استهلاك الذاكرة</strong></td>
+                            <td class="px-4 py-2">منخفض جدًا</td>
+                            <td class="px-4 py-2">منخفض (أعلى قليلًا)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الأداء على أجهزة محدودة</strong></td>
+                            <td class="px-4 py-2">ممتاز</td>
+                            <td class="px-4 py-2">جيد جدًا</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>الوكيل العكسي (Reverse Proxy)</strong></td>
+                            <td class="px-4 py-2">أساسي</td>
+                            <td class="px-4 py-2">قوي وناضج</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>HTTP/2 وHTTP/3</strong></td>
+                            <td class="px-4 py-2">محدود</td>
+                            <td class="px-4 py-2">مدعوم</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>المجتمع والتوثيق</strong></td>
+                            <td class="px-4 py-2">أصغر</td>
+                            <td class="px-4 py-2">واسع جدًا</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p>
+            <strong>Lighttpd</strong> هو الخيار الأفضل
+            إذا كان جهازك محدودًا جدًا (ذاكرة
+            128–512 ميجابايت)، أو إذا كنت
+            تخدم صفحات ثابتة بشكل أساسي.
+            إنه مصمم لاستهلاك أقل قدر
+            ممكن من الموارد [reference:1].
+        </p>
+
+        <p>
+            <strong>Nginx</strong> هو الخيار الأفضل
+            إذا كنت تحتاج إلى <strong>وكيل
+            عكسي</strong>، أو <strong>HTTP/2</strong>،
+            أو <strong>موازنة حمل</strong>،
+            أو مجتمع أكبر من الإضافات
+            والدروس. استهلاكه للذاكرة
+            منخفض جدًا (قد يصل إلى
+            <strong>~10 ميجابايت</strong>
+            في الخمول) [reference:2].
+        </p>
+
+        <p>
+            <strong>Caddy</strong> خيار ثالث يستحق
+            النظر إذا كنت تريد <strong>HTTPS
+            تلقائيًا</strong> وإعدادات أقل.
+            لكنه يستهلك ذاكرة أكثر
+            قليلًا (~20–35 ميجابايت
+            في الخمول) [reference:3].
+        </p>
+
+        <h2 id="lighttpd-setup">إعداد Lighttpd: البساطة والكفاءة</h2>
+
+        <p>
+            على Debian أو Ubuntu:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`sudo apt update
+sudo apt install lighttpd lighttpd-mod-openssl
+
+# تفعيل الخدمة
+sudo systemctl enable --now lighttpd`}</code></pre>
+
+        <p>
+            ملف الإعدادات الرئيسي هو
+            <code>/etc/lighttpd/lighttpd.conf</code>.
+            لتقليل استهلاك الذاكرة،
+            يمكنك ضبط بعض القيم:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# في /etc/lighttpd/lighttpd.conf
+server.max-connections = 64
+server.max-fds = 1024
+server.kbytes-per-second = 1024`}</code></pre>
+
+        <p>
+            Lighttpd يدعم <strong>FastCGI</strong> لتشغيل
+            PHP أو Python. إذا كنت تستخدم
+            PHP، فثبّت <code>php-fpm</code>
+            واربطه بـLighttpd.
+        </p>
+
+        <h2 id="nginx-setup">إعداد Nginx: التوازن بين القوة والوزن</h2>
+
+        <p>
+            على Debian أو Ubuntu:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`sudo apt install nginx
+
+# تفعيل الخدمة
+sudo systemctl enable --now nginx`}</code></pre>
+
+        <p>
+            لتحسين Nginx للأجهزة القديمة، عدّل
+            <code>/etc/nginx/nginx.conf</code>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`worker_processes 1;
+events {
+    worker_connections 128;
+}
+http {
+    # تقليل buffers
+    client_body_buffer_size 8k;
+    client_header_buffer_size 1k;
+    large_client_header_buffers 2 1k;
+    
+    # تقليل الذاكرة المؤقتة للـSSL
+    ssl_session_cache shared:SSL:2m;
+    ssl_session_timeout 5m;
+    
+    keepalive_timeout 30;
+    
+    gzip on;
+    gzip_min_length 256;
+    gzip_types text/plain text/css application/json application/javascript;
+}`}</code></pre>
+
+        <p>
+            هذه الإعدادات تقلل من استهلاك الذاكرة
+            وتناسب الأجهزة ذات الذاكرة
+            المحدودة [reference:4].
+        </p>
+
+        <h2 id="memory-optimization">تحسين الذاكرة: Swap والعمل بدون واجهة رسومية</h2>
+
+        <p>
+            <strong>أولًا: لا تثبّت واجهة رسومية.</strong>
+            خادم الويب لا يحتاج إلى GNOME أو KDE.
+            التوزيعات الخادمية (Debian netinst،
+            Ubuntu Server) تأتي بدون واجهة
+            رسومية، وهذا يوفر مئات
+            الميجابايتات من الذاكرة [reference:5].
+        </p>
+
+        <p>
+            <strong>ثانيًا: أنشئ Swap.</strong> حتى مع
+            ذاكرة كافية، فإن Swap يمنع
+            انهيار النظام عند الذروة.
+            القاعدة: اجعل حجم Swap
+            مساويًا للذاكرة الفيزيائية
+            (أو أقل قليلًا إذا كانت
+            الذاكرة 4 جيجابايت أو
+            أكثر) [reference:6].
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# إنشاء ملف Swap بحجم 2GB
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+
+# جعله دائمًا
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+
+# ضبط swappiness (استخدم Swap فقط عند الحاجة)
+sudo sysctl vm.swappiness=10
+echo 'vm.swappiness=10' | sudo tee -a /etc/sysctl.conf`}</code></pre>
+
+        <p>
+            <strong>ثالثًا: أوقف الخدمات غير الضرورية.</strong>
+            استخدم <code>systemctl list-unit-files --state=enabled</code>
+            لمعرفة الخدمات المفعلة، وعطّل
+            ما لا تحتاجه (مثل Bluetooth،
+            Avahi، إلخ).
+        </p>
+
+        <h2 id="filesystem-tuning">ضبط نظام الملفات والقرص</h2>
+
+        <p>
+            إذا كان القرص بطيئًا (قرص صلب دوار)، فإن
+            <strong>noatime</strong> يقلل من عمليات
+            الكتابة. أضفه إلى خيارات التركيب في
+            <code>/etc/fstab</code>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# مثال
+UUID=xxxx / ext4 defaults,noatime 0 1`}</code></pre>
+
+        <p>
+            استخدم <strong>SSD</strong> إذا كان ذلك ممكنًا.
+            الفرق في الأداء كبير، خاصة
+            مع قواعد البيانات والتطبيقات
+            الديناميكية.
+        </p>
+
+        <h2 id="network-tuning">ضبط الشبكة وTCP</h2>
+
+        <p>
+            للأجهزة القديمة، يمكن ضبط بعض
+            معاملات الشبكة لتقليل الحمل.
+            أضف إلى <code>/etc/sysctl.conf</code>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تقليل استهلاك الذاكرة لـTCP
+net.ipv4.tcp_rmem = 4096 87380 6291456
+net.ipv4.tcp_wmem = 4096 16384 4194304
+net.core.rmem_max = 6291456
+net.core.wmem_max = 4194304
+net.ipv4.tcp_max_syn_backlog = 1024
+net.core.somaxconn = 1024`}</code></pre>
+
+        <p>
+            هذه القيم تقلل من حجم مخازن TCP
+            وتناسب الأجهزة ذات الذاكرة
+            المحدودة [reference:7].
+        </p>
+
+        <h2 id="security">الأمان: جدار ناري وSSH محصّن</h2>
+
+        <p>
+            حتى لو كان الخادم على الشبكة المحلية فقط،
+            فالأمان ضروري.
+        </p>
+
+        <ul>
+            <li>
+                <strong>جدار ناري:</strong> استخدم
+                <code>ufw</code> (Debian/Ubuntu)
+                وافتح فقط المنافذ
+                التي تحتاجها
+                (80، 443،
+                22).
+            </li>
+            <li>
+                <strong>SSH:</strong> عطّل
+                تسجيل الدخول
+                بكلمة المرور،
+                واستخدم
+                المفاتيح
+                فقط. غيّر
+                المنفذ
+                الافتراضي
+                إذا
+                أردت.
+            </li>
+            <li>
+                <strong>HTTPS:</strong> استخدم
+                <strong>Caddy</strong>
+                (شهادات
+                تلقائية)
+                أو
+                <strong>Certbot</strong>
+                مع
+                Nginx/Lighttpd.
+                حتى
+                على
+                الشبكة
+                المحلية،
+                التشفير
+                يحمي
+                من
+                التنصت.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# UFW
+sudo ufw default deny incoming
+sudo ufw allow 22/tcp
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable`}</code></pre>
+
+        <h2 id="deployment">النشر: systemd وDocker الخفيف</h2>
+
+        <p>
+            لتشغيل تطبيق ويب (مثل تطبيق Python أو Node.js)
+            إلى جانب خادم الويب، استخدم
+            <strong>systemd</strong> لإدارته
+            كخدمة. هذا يضمن إعادة التشغيل
+            التلقائي عند الفشل.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# /etc/systemd/system/myapp.service
+[Unit]
+Description=My Web App
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/var/www/myapp
+ExecStart=/usr/bin/python3 app.py
+Restart=always
+
+[Install]
+WantedBy=multi-user.target`}</code></pre>
+
+        <p>
+            يمكنك أيضًا استخدام <strong>Docker</strong>
+            مع صور خفيفة (مثل <code>nginx:alpine</code>).
+            لكن Docker يضيف عبئًا على الذاكرة.
+            إذا كانت ذاكرة جهازك محدودة
+            (أقل من 1 جيجابايت)، ففكر
+            في تثبيت التطبيقات مباشرة
+            بدون Docker [reference:8].
+        </p>
+
+        <h2 id="monitoring">المراقبة والصيانة</h2>
+
+        <p>
+            راقب استهلاك الذاكرة والمعالج بانتظام:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# مراقبة سريعة
+free -h
+htop
+df -h
+
+# مراقبة سجلات Nginx/Lighttpd
+sudo tail -f /var/log/nginx/access.log
+sudo journalctl -u nginx -f`}</code></pre>
+
+        <p>
+            حدّث النظام دوريًا (<code>apt update && apt upgrade</code>)
+            وراقب الثغرات الأمنية.
+        </p>
+
+        <h2 id="best-practices">أفضل الممارسات</h2>
+
+        <ul>
+            <li>
+                <strong>ابدأ بسيطًا:</strong> لا تشغّل
+                كل شيء في
+                البداية.
+                أضف
+                الخدمات
+                تدريجيًا.
+            </li>
+            <li>
+                <strong>لا تستخدم واجهة رسومية:</strong> وفّر
+                الذاكرة
+                للخادم.
+            </li>
+            <li>
+                <strong>استخدم Swap:</strong> يمنع
+                الانهيار
+                عند
+                الذروة.
+            </li>
+            <li>
+                <strong>أمّن SSH:</strong> مفاتيح
+                فقط،
+                بلا
+                كلمات
+                مرور.
+            </li>
+            <li>
+                <strong>فعّل HTTPS:</strong> حتى
+                محليًا.
+            </li>
+            <li>
+                <strong>راقب السجلات:</strong> اكتشف
+                المشاكل
+                مبكرًا.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل اخترت
+                توزيعة
+                خفيفة
+                بدون
+                واجهة
+                رسومية؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                ثبّت
+                Lighttpd
+                أو
+                Nginx
+                أو
+                Caddy؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                أنشأت
+                Swap؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                ضبطت
+                إعدادات
+                Nginx/Lighttpd
+                للذاكرة
+                المحدودة؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                فعّلت
+                جدار
+                الحماية
+                وأمنت
+                SSH؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                فعّلت
+                HTTPS؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تراقب
+                السجلات
+                والموارد؟ ←
+                <strong>نعم</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://www.lighttpd.net/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Lighttpd — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://nginx.org/en/docs/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Nginx — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://caddyserver.com/docs/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Caddy — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.debian.org/CD/netinst/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Debian — Network Install
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://alpinelinux.org/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Alpine Linux — Official Website
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://ubuntu.com/server/docs"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Ubuntu Server — Official Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.digitalocean.com/community/tutorials/how-to-add-swap-space-on-ubuntu-22-04"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    DigitalOcean — How To Add Swap Space
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل أحتاج إلى IP عام لخادم محلي؟</h3>
+        <p>
+            لا. إذا
+            كان
+            الخادم
+            للاستخدام
+            المحلي
+            فقط،
+            فيكفي
+            عنوان
+            IP
+            خاص
+            على
+            الشبكة
+            المحلية
+            (مثل
+            192.168.x.x).
+            للوصول
+            من
+            الخارج،
+            استخدم
+            VPN
+            (مثل
+            Tailscale)
+            بدلًا
+            من
+            فتح
+            المنافذ [reference:9].
+        </p>
+
+        <h3>كم ذاكرة أحتاج لخادم ويب محلي؟</h3>
+        <p>
+            لموقع
+            شخصي
+            بسيط،
+            1–2
+            جيجابايت
+            كافية
+            إذا
+            استخدمت
+            Lighttpd
+            أو
+            Nginx
+            بدون
+            واجهة
+            رسومية.
+            إذا
+            كنت
+            تشغّل
+            PHP
+            وMariaDB،
+            فقد
+            تحتاج
+            إلى
+            2–4
+            جيجابايت.
+        </p>
+
+        <h3>هل Lighttpd أفضل من Nginx للأجهزة القديمة؟</h3>
+        <p>
+            نعم،
+            غالبًا.
+            Lighttpd
+            أخف
+            وأقل
+            استهلاكًا
+            للذاكرة،
+            خاصة
+            على
+            الأجهزة
+            ذات
+            الموارد
+            المحدودة
+            جدًا [reference:10].
+            لكن
+            Nginx
+            يتفوق
+            في
+            الوكيل
+            العكسي
+            وHTTP/2
+            والمجتمع.
+        </p>
+
+        <h3>هل يمكنني استخدام Caddy بدلًا منهما؟</h3>
+        <p>
+            نعم،
+            إذا
+            كنت
+            تريد
+            HTTPS
+            تلقائيًا
+            وإعدادات
+            أبسط.
+            لكن
+            Caddy
+            يستهلك
+            ذاكرة
+            أكثر
+            قليلًا
+            (~20–35
+            ميجابايت
+            في
+            الخمول) [reference:11].
+        </p>
+
+        <h3>هل أحتاج إلى Docker؟</h3>
+        <p>
+            ليس
+            بالضرورة.
+            Docker
+            يضيف
+            عبئًا
+            على
+            الذاكرة.
+            إذا
+            كانت
+            ذاكرة
+            جهازك
+            محدودة،
+            فثبّت
+            التطبيقات
+            مباشرة
+            عبر
+            systemd.
+            Docker
+            مفيد
+            إذا
+            كنت
+            تريد
+            عزل
+            التطبيقات
+            أو
+            تشغيل
+            عدة
+            خدمات
+            على
+            نفس
+            الجهاز
+            دون
+            تعارض
+            الاعتماديات [reference:12].
+        </p>
+    </PostLayout>
+</BaseLayout>
