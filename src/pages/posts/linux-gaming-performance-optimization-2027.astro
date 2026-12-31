@@ -1,0 +1,1095 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "linux-gaming-performance-optimization-2027",
+    title: "ضبط أفضل أداء للألعاب على لينكس في 2027",
+    metaTitle: "ضبط أداء الألعاب على لينكس 2027: البرامج والأدوات والإعدادات",
+    description:
+        "دليل عملي لتحسين أداء الألعاب على لينكس: معاملات النواة (vm.max_map_count، split_lock_detect)، MGLRU، حاكم المعالج وamd-pstate EPP، Shaderless وتجميع التظليل، GameMode وMangoHud، تعريفات NVIDIA وAMD، Proton-GE، وFSR/DLSS.",
+    keywords: [
+        "أداء الألعاب على لينكس",
+        "تحسين أداء الألعاب لينكس",
+        "vm.max_map_count",
+        "MGLRU",
+        "amd-pstate EPP",
+        "Shaderless",
+        "GameMode",
+        "MangoHud",
+        "Proton-GE",
+        "FSR",
+        "DLSS",
+        "NVIDIA Linux gaming",
+        "AMD RADV",
+        "Linux gaming performance 2027",
+    ],
+    category: "ألعاب وترفيه",
+    author: "طلال عمران",
+    date: "31 ديسمبر 2026",
+    pubDate: new Date("2026-12-31"),
+    tags: ["لينكس", "ألعاب", "أداء", "Proton", "NVIDIA", "AMD", "MangoHud"],
+    thumbnail: "/images/linux-gaming-performance-optimization-2027.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة تحسين الأداء" },
+    { id: "kernel-params", label: "معاملات النواة: vm.max_map_count وsplit_lock_detect" },
+    { id: "mglru", label: "MGLRU: إدارة الذاكرة متعددة الأجيال" },
+    { id: "cpu-governor", label: "حاكم المعالج وamd-pstate EPP" },
+    { id: "shader-compilation", label: "تجميع التظليل (Shader Compilation): قاتل التقطيع" },
+    { id: "nvidia-drivers", label: "تعريفات NVIDIA: VK_NV_low_latency2 والإصدارات" },
+    { id: "amd-mesa", label: "AMD وMesa RADV: تحسينات تتبع الأشعة" },
+    { id: "gamemode-mangohud", label: "GameMode وMangoHud: الأدوات الأساسية" },
+    { id: "proton-ge", label: "Proton-GE: الإصدارات المخصصة" },
+    { id: "fsr-dlss", label: "FSR وDLSS: الرفع الذكي على لينكس" },
+    { id: "other-tools", label: "أدوات أخرى: Gamescope وvkBasalt" },
+    { id: "launch-options", label: "خيارات التشغيل في Steam: أمثلة عملية" },
+    { id: "how-to-choose", label: "كيف تختار التحسينات المناسبة؟" },
+    { id: "best-practices", label: "أفضل الممارسات" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2026، لم يعد أداء الألعاب على لينكس "مسألة حظ". معظم المشاكل
+            التي كانت تسبب تقطيعًا أو انخفاضًا في عدد الإطارات أصبحت
+            مفهومة، ومعظمها له حل. الفرق بين تجربة لعب سيئة وتجربة
+            سلسة لا يتطلب عتادًا جديدًا، بل <strong>فهمًا لطبقات
+            الأداء</strong>: النواة، والمعالج، وتعريفات الرسوميات،
+            وطبقة التوافق (Proton)، وطبقة التظليل.
+        </p>
+
+        <p>
+            هذا الدليل يمر عبر هذه الطبقات بالترتيب. يبدأ بمعاملات النواة
+            التي تمنع الانهيارات وتحسن استجابة النظام، ثم ينتقل إلى
+            حاكم المعالج وEPP، ثم إلى أحد أكبر أسباب التقطيع في
+            الألعاب الحديثة: <strong>تجميع التظليل (Shader
+            Compilation)</strong>، حيث أدوات مثل
+            <strong>Shaderless</strong> و<strong>nvshader</strong>
+            أصبحت تحل المشكلة قبل تشغيل اللعبة. بعد ذلك،
+            نمر على تعريفات NVIDIA وAMD، وأدوات
+            <strong>GameMode</strong> و<strong>MangoHud</strong>،
+            و<strong>Proton-GE</strong>، وتقنيات الرفع
+            الذكي <strong>FSR</strong> و<strong>DLSS</strong>.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة تحسين الأداء</h2>
+
+        <p>
+            الجدول التالي يلخص المحاور الرئيسية التي يؤثر كل منها على
+            الأداء، والأداة أو الإعداد المرتبط بها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المحور</th>
+                            <th class="px-4 py-2 font-semibold">المشكلة التي يحلها</th>
+                            <th class="px-4 py-2 font-semibold">الأداة / الإعداد</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>معاملات النواة</strong></td>
+                            <td class="px-4 py-2">انهيارات في ألعاب AAA، تقطيع بسبب split locks</td>
+                            <td class="px-4 py-2"><code>vm.max_map_count</code>، <code>split_lock_detect=off</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>MGLRU</strong></td>
+                            <td class="px-4 py-2">تأخر في استجابة الذاكرة تحت الحمل</td>
+                            <td class="px-4 py-2"><code>/sys/kernel/mm/lru_gen/enabled</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>حاكم المعالج</strong></td>
+                            <td class="px-4 py-2">هبوط التردد بين الإطارات (frame-time tail)</td>
+                            <td class="px-4 py-2"><code>amd_pstate.epp_boost</code>، <code>EPP=performance</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>تجميع التظليل</strong></td>
+                            <td class="px-4 py-2">تقطيع (Stutter) عند ظهور مؤثرات جديدة</td>
+                            <td class="px-4 py-2">Shaderless، nvshader، Steam Shader Pre-Caching</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>تعريفات NVIDIA</strong></td>
+                            <td class="px-4 py-2">زمن وصول وتقطيع في VKD3D-Proton</td>
+                            <td class="px-4 py-2">NVIDIA 615.78.08+</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>AMD RADV</strong></td>
+                            <td class="px-4 py-2">أداء تتبع الأشعة</td>
+                            <td class="px-4 py-2">Mesa 26.0+</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>أدوات التشغيل</strong></td>
+                            <td class="px-4 py-2">أولوية المعالج، قياس الأداء</td>
+                            <td class="px-4 py-2">GameMode، MangoHud</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Proton-GE</strong></td>
+                            <td class="px-4 py-2">توافق أوسع مع ألعاب معينة</td>
+                            <td class="px-4 py-2">GE-Proton</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="kernel-params">معاملات النواة: vm.max_map_count وsplit_lock_detect</h2>
+
+        <p>
+            <img
+                src="/images/articles/linux-gaming-performance-optimization-2027/01.webp"
+                alt="ضبط أداء الألعاب على لينكس"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            <strong><code>vm.max_map_count</code></strong> هو حد عدد
+            "خرائط الذاكرة" (Memory Mappings) التي يمكن لعملية
+            واحدة أن تملكها. ألعاب AAA الحديثة، خاصة تلك
+            التي تعمل عبر Wine/Proton، قد تحتاج إلى مئات
+            الآلاف من هذه الخرائط. إذا كان الحد منخفضًا،
+            فقد تنهار اللعبة أو تفشل في التحميل .
+        </p>
+
+        <p>
+            القيم الشائعة:
+        </p>
+
+        <ul>
+            <li>
+                <strong>65530:</strong> القيمة القديمة (غير كافية
+                للألعاب الحديثة).
+            </li>
+            <li>
+                <strong>1048576:</strong> القيمة الافتراضية في
+                Arch Linux، وتعتبرها Fedora
+                آمنة .
+            </li>
+            <li>
+                <strong>2147483642:</strong> القيمة التي
+                يستخدمها SteamOS (MAX_INT - 5)، وهي
+                سخية جدًا وتضمن عدم حدوث المشكلة
+                .
+            </li>
+        </ul>
+
+        <p>
+            لرفع القيمة، أنشئ ملفًا في <code>/etc/sysctl.d/</code>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# /etc/sysctl.d/99-gaming.conf
+vm.max_map_count = 2147483642`}</code></pre>
+
+        <p>
+            ثم طبّق التغيير دون إعادة تشغيل:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`sudo sysctl --system`}</code></pre>
+
+        <p>
+            <strong><code>split_lock_detect</code></strong> هو
+            إعداد آخر مهم. بعض الألعاب تستخدم "أقفال
+            مقسومة" (Split Locks)، وهي تعليمات على
+            المعالج قد تسبب تباطؤًا كبيرًا. نواة
+            لينكس تكتشف هذه الأقفال وتعاقب
+            العملية التي تستخدمها. تعطيل هذا
+            الإجراء يحسن الأداء في الألعاب
+            التي تعتمد عليها.
+        </p>
+
+        <p>
+            أضف إلى معاملات الإقلاع في GRUB:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`split_lock_detect=off`}</code></pre>
+
+        <p>
+            هذا الإعداد آمن لمعظم المستخدمين، لكنه قد يقلل
+            من الحماية في بيئات متعددة المستأجرين.
+            للاستخدام الشخصي، الفائدة أكبر من
+            المخاطرة.
+        </p>
+
+        <h2 id="mglru">MGLRU: إدارة الذاكرة متعددة الأجيال</h2>
+
+        <p>
+            <strong>MGLRU (Multi-Gen Least Recently Used)</strong>
+            هي خوارزمية إدارة صفحات الذاكرة في النواة.
+            تحل مشكلة "إعادة تدوير الصفحات" (Page
+            Reclaim) التي كانت تسبب تأخرًا في
+            الاستجابة تحت الحمل. تفعيلها يمكن
+            أن يحسن أداء الألعاب، خاصة على
+            الأجهزة ذات الذاكرة المحدودة
+            .
+        </p>
+
+        <p>
+            للتفعيل، اكتب القيمة <code>5</code> إلى
+            ملف التحكم:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`echo 5 | sudo tee /sys/kernel/mm/lru_gen/enabled`}</code></pre>
+
+        <p>
+            لجعل التغيير دائمًا، أضفه إلى خدمة systemd
+            أو إلى <code>/etc/rc.local</code>. كما
+            يُنصح بضبط <code>vm.swappiness</code>
+            على قيمة منخفضة (مثل 10) لتقليل
+            الاعتماد على القرص .
+        </p>
+
+        <h2 id="cpu-governor">حاكم المعالج وamd-pstate EPP</h2>
+
+        <p>
+            هذا هو أحد أهم التحسينات التي ظهرت في
+            2026. المشكلة: في ألعاب كثيرة، خيط
+            المعالج الرئيسي (Render Thread)
+            يستيقظ وينام بسرعة بين الإطارات.
+            عندما ينام، يهبط تردد المعالج
+            (Frequency Droop)، وعندما
+            يستيقظ مرة أخرى، يبدأ من
+            تردد منخفض. النتيجة: تأخر
+            في الإطار التالي (Frame-Time
+            Tail) حتى لو كان المعالج
+            "مشغولًا" خلال الإطار نفسه
+            .
+        </p>
+
+        <p>
+            الحل: <strong>EPP (Energy Performance
+            Preference)</strong> هو تلميح
+            للعتاد يخبره بمدى تفضيله
+            للأداء مقابل توفير الطاقة.
+            على معالجات AMD الحديثة
+            (Zen 2+)، يمكن ضبطه عبر
+            <code>amd-pstate</code>.
+        </p>
+
+        <p>
+            في 2026، ظهرت رقعة (Patch) من مهندس
+            في Meta تُسمى <strong><code>epp_boost</code></strong>،
+            وهي تضيف تعزيزًا لكل نواة على
+            حدة: إذا كانت النواة مشغولة
+            بنسبة 50% أو أكثر، يُرفع
+            EPP إلى <code>performance</code>
+            مؤقتًا. في اختبارات Steam
+            Deck، أدت هذه الرقعة إلى
+            تحسين <strong>1%-Low FPS
+            بنسبة تصل إلى 31.8%</strong>
+            في Civilization VI .
+        </p>
+
+        <p>
+            لتفعيل <code>epp_boost</code> (إذا كانت
+            نواتك تدعمها):
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# إضافة إلى معاملات الإقلاع
+amd_pstate.epp_boost=1`}</code></pre>
+
+        <p>
+            يمكنك أيضًا ضبط EPP يدويًا عبر
+            <code>sysfs</code>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`echo performance | sudo tee /sys/devices/system/cpu/cpu*/cpufreq/energy_performance_preference`}</code></pre>
+
+        <p>
+            <strong>تحذير:</strong> ضبط EPP على
+            <code>performance</code> لكل الأنوية
+            يزيد استهلاك الطاقة. استخدم
+            <code>epp_boost</code> إذا كان
+            متاحًا، لأنه أكثر ذكاءً.
+        </p>
+
+        <h2 id="shader-compilation">تجميع التظليل (Shader Compilation): قاتل التقطيع</h2>
+
+        <p>
+            هذا هو السبب الأول للتقطيع (Stutter) في
+            الألعاب الحديثة على لينكس. الألعاب
+            التي تستخدم Unreal Engine 5 أو
+            محركات حديثة أخرى تُجمّع
+            التظليل (Shaders) أثناء اللعب.
+            عندما يظهر مؤثر جديد لأول
+            مرة، تتوقف اللعبة لثوانٍ
+            بينما يُجمّع التظليل.
+        </p>
+
+        <p>
+            Steam يحاول حل هذا عبر
+            <strong>Shader Pre-Caching</strong>:
+            ينزّل تظليلًا جاهزًا من
+            لاعبين آخرين على عتاد
+            مشابه. لكن
+            هذا لا يغطي كل الألعاب
+            ولا كل التظليلات.
+        </p>
+
+        <p>
+            في 2026، ظهرت أدوات متخصصة:
+        </p>
+
+        <h3>Shaderless</h3>
+
+        <p>
+            <strong>Shaderless</strong> هو أداة
+            مفتوحة المصدر (C#) تعمل
+            على <strong>تجميع تظليل
+            DirectX 12 وDirectX 11
+            مسبقًا</strong> داخل بادئة
+            Proton الخاصة باللعبة،
+            قبل تشغيلها.
+            إنها منفذ غير رسمي
+            لأداة SCSKiller
+            (ويندوز).
+        </p>
+
+        <p>
+            في اختبارات على
+            Borderlands 4
+            (Unreal Engine
+            5.5)، انخفضت
+            خطوط الأنابيب
+            التي تحتاج
+            إلى تجميع
+            من <strong>93.6%</strong>
+            إلى <strong>15.6%</strong>،
+            وانخفض زمن
+            التجميع
+            النموذجي
+            من
+            <strong>131
+            مللي
+            ثانية</strong>
+            إلى
+            <strong>0.36
+            مللي
+            ثانية</strong>
+            .
+        </p>
+
+        <h3>nvshader</h3>
+
+        <p>
+            <strong>nvshader</strong> هو
+            أداة مكتوبة بـZig
+            لإدارة ذاكرات
+            التظليل
+            (Shader Caches)
+            على
+            لينكس.
+            يدعم
+            DXVK
+            وvkd3d-proton
+            وMesa
+            وتعريفات
+            NVIDIA
+            .
+            يمكنه
+            <strong>تسخين
+            الذاكرة
+            مسبقًا</strong>
+            (Pre-warm)
+            عبر
+            Fossilize،
+            ومشاركة
+            الذاكنة
+            بين
+            الأجهزة
+            المتوافقة
+            .
+        </p>
+
+        <p>
+            <strong>SilkyShaders</strong> هو
+            مشروع
+            آخر
+            (2026)
+            يركز
+            على
+            AMD
+            Radeon
+            وMesa
+            RADV
+            لتقليل
+            تقطيع
+            التظليل
+            .
+        </p>
+
+        <h2 id="nvidia-drivers">تعريفات NVIDIA: VK_NV_low_latency2 والإصدارات</h2>
+
+        <p>
+            إذا كنت تستخدم بطاقة NVIDIA، فالتعريفات
+            هي العامل الأكبر. في 2026،
+            الإصدار <strong>615.78.08</strong>
+            أضاف دعم <strong><code>VK_NV_low_latency2
+            revision 3</code></strong>، وهو
+            يحسن زمن الوصول ويقلل التقطيع
+            مع <strong>VKD3D-Proton</strong>،
+            خاصة عند تفعيل <strong>Frame
+            Generation</strong> .
+        </p>
+
+        <p>
+            كما أصلح الإصدار مشاكل تلف
+            في The Last of Us Part II،
+            ومشاكل في SELinux،
+            وحسّن إدارة ذاكرة GPU
+            أثناء النوم .
+        </p>
+
+        <p>
+            <strong>ملاحظة مهمة:</strong> التعريف
+            المفتوح <strong>NVK</strong>
+            (المدمج في Mesa) لا يزال
+            أبطأ من التعريف
+            الرسمي. اختبارات
+            2026 تظهر أنه
+            يعمل بنحو
+            <strong>60% من أداء</strong>
+            التعريف
+            الرسمي
+            في
+            ألعاب
+            مثل
+            Cyberpunk
+            2077 .
+            إذا
+            كان
+            الأداء
+            أولوية،
+            فاستخدم
+            التعريف
+            الرسمي.
+        </p>
+
+        <h2 id="amd-mesa">AMD وMesa RADV: تحسينات تتبع الأشعة</h2>
+
+        <p>
+            على جانب AMD، التحسينات تأتي عبر
+            <strong>Mesa RADV</strong> (تعريف
+            Vulkan مفتوح المصدر). في
+            2026، شهد RADV تحسنًا
+            كبيرًا في أداء <strong>تتبع
+            الأشعة (Ray Tracing)</strong>
+            .
+        </p>
+
+        <ul>
+            <li>
+                <strong>HPLOC:</strong> تقنية من
+                AMD تحسن تتبع الأشعة،
+                وأضافت
+                <strong>~5% أداء</strong>
+                في Cyberpunk 2077
+                .
+            </li>
+            <li>
+                <strong>Submit Thread:</strong> تفعيل
+                خيط الإرسال في RADV
+                (عبر
+                <code>MESA_VK_ENABLE_SUBMIT_THREAD=1</code>)
+                أضاف
+                <strong>~10 إطارات
+                في الثانية</strong>
+                على RX 9070 XT
+                .
+            </li>
+        </ul>
+
+        <p>
+            تأكد من استخدام أحدث إصدار من Mesa
+            (26.0 أو أحدث) للحصول على هذه
+            التحسينات.
+        </p>
+
+        <h2 id="gamemode-mangohud">GameMode وMangoHud: الأدوات الأساسية</h2>
+
+        <p>
+            <strong>GameMode</strong> هو خدمة (Daemon)
+            تطلبها اللعبة عند التشغيل. تقوم
+            مؤقتًا بتطبيق تحسينات: أولوية
+            معالج أعلى، وحاكم أداء،
+            وربط أنوية (Core Pinning)،
+            وتعطيل بعض خدمات الخلفية
+            .
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تثبيت GameMode
+sudo apt install gamemode
+
+# تشغيل لعبة مع GameMode
+gamemoderun %command%`}</code></pre>
+
+        <p>
+            <strong>MangoHud</strong> هو طبقة عرض
+            (Overlay) تعرض معلومات الأداء:
+            عدد الإطارات، زمن الإطار،
+            استهلاك GPU وCPU، درجات
+            الحرارة . إنه
+            ضروري لتشخيص المشاكل.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# تشغيل لعبة مع MangoHud وGameMode
+MANGOHUD=1 gamemoderun %command%`}</code></pre>
+
+        <p>
+            لاحظ أن <code>gamemoderun</code> يجب
+            أن يسبق <code>%command%</code>،
+            و<code>MANGOHUD=1</code> هو
+            متغير بيئة يوضع قبل الأمر
+            .
+        </p>
+
+        <h2 id="proton-ge">Proton-GE: الإصدارات المخصصة</h2>
+
+        <p>
+            <strong>Proton-GE</strong> (من
+            GloriousEggroll) هو إصدار
+            مجتمعي من Proton يتضمن
+            رقعات وتصحيحات إضافية
+            لا تصل إلى Proton
+            الرسمي .
+        </p>
+
+        <p>
+            في 2026، يستخدم
+            Proton-GE
+            إعدادات
+            افتراضية
+            محسّنة:
+            <strong>esync</strong>
+            و<strong>fsync</strong>
+            مفعلان،
+            و<strong>DXVK</strong>
+            بدلًا
+            من
+            WineD3D .
+            كما
+            يدعم
+            <code>WINE_FULLSCREEN_FSR_STRENGTH</code>
+            لضبط
+            قوة
+            FSR
+            .
+        </p>
+
+        <p>
+            إذا كانت لعبة معينة لا تعمل مع Proton
+            الرسمي، فجرّب Proton-GE. كما أن
+            بعض الألعاب تعمل بشكل أفضل
+            معه حتى لو لم تكن هناك
+            مشكلة توافق.
+        </p>
+
+        <h2 id="fsr-dlss">FSR وDLSS: الرفع الذكي على لينكس</h2>
+
+        <p>
+            <strong>FSR (FidelityFX Super
+            Resolution)</strong> من AMD
+            و<strong>DLSS (Deep Learning
+            Super Sampling)</strong> من
+            NVIDIA هما تقنيتان لرفع
+            الدقة (Upscaling): تُرسم
+            اللعبة بدقة أقل، ثم
+            تُرفع إلى الدقة
+            الأصلية، مما يوفر
+            أداءً كبيرًا.
+        </p>
+
+        <ul>
+            <li>
+                <strong>FSR:</strong> يعمل على
+                جميع بطاقات
+                الرسوميات
+                تقريبًا،
+                وهو
+                مدعوم
+                في
+                Proton-GE
+                عبر
+                <code>WINE_FULLSCREEN_FSR=1</code>
+                .
+            </li>
+            <li>
+                <strong>DLSS:</strong> يعمل
+                على
+                بطاقات
+                NVIDIA
+                RTX،
+                وأصبح
+                مدعومًا
+                أيضًا
+                عبر
+                <strong>NVK</strong>
+                (التعريف
+                المفتوح)
+                في
+                Mesa
+                26.2 .
+                لكن
+                الأداء
+                قد
+                يختلف.
+            </li>
+        </ul>
+
+        <p>
+            إذا كنت تستخدم بطاقة NVIDIA،
+            فيمكنك تفعيل DLSS من
+            داخل اللعبة. إذا كنت
+            على AMD أو Intel،
+            فاستخدم FSR.
+        </p>
+
+        <h2 id="other-tools">أدوات أخرى: Gamescope وvkBasalt</h2>
+
+        <p>
+            <strong>Gamescope</strong> هو مُركّب
+            (Compositor) مصغر من
+            Valve، يسمح بتشغيل
+            الألعاب بدقة مختلفة
+            عن دقة الشاشة،
+            ويحسن
+            الإدخال
+            وزمن
+            الوصول.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`gamescope -W 1920 -H 1080 -r 60 -- %command%`}</code></pre>
+
+        <p>
+            <strong>vkBasalt</strong> هو طبقة
+            مؤثرات Vulkan (مثل
+            Sharpening وSMAA)،
+            وهو مفيد لتحسين
+            الجودة البصرية
+            على الأجهزة
+            المنخفضة
+            .
+        </p>
+
+        <h2 id="launch-options">خيارات التشغيل في Steam: أمثلة عملية</h2>
+
+        <p>
+            خيارات التشغيل (Launch Options) هي
+            مكان وضع الأوامر والمتغيرات
+            لكل لعبة. أمثلة:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`# GameMode + MangoHud
+MANGOHUD=1 gamemoderun %command%
+
+# Gamescope + FSR
+gamescope -W 1920 -H 1080 -r 60 -F fsr -- %command%
+
+# Proton-GE مع FSR
+WINE_FULLSCREEN_FSR=1 %command%
+
+# تعطيل كتابة المراقبة (لألعاب محددة)
+PROTON_NO_WRITE_WATCH=1 %command%`}</code></pre>
+
+        <p>
+            <strong><code>PROTON_NO_WRITE_WATCH=1</code></strong>
+            يعطل "مراقبة الكتابة"
+            في ntdll، وهو قد
+            يحسن الأداء في
+            بعض الألعاب
+            المحددة .
+        </p>
+
+        <h2 id="how-to-choose">كيف تختار التحسينات المناسبة؟</h2>
+
+        <ul>
+            <li>
+                <strong>إذا كانت لعبة AAA تنهار عند التحميل:</strong>
+                ارفع <code>vm.max_map_count</code>.
+            </li>
+            <li>
+                <strong>إذا كان التقطيع يحدث عند مؤثرات جديدة:</strong>
+                استخدم Shaderless أو nvshader.
+            </li>
+            <li>
+                <strong>إذا كان زمن الإطار غير ثابت (Frame-Time Tail):</strong>
+                جرّب <code>amd_pstate.epp_boost</code> أو
+                اضبط EPP على performance.
+            </li>
+            <li>
+                <strong>إذا كنت على NVIDIA وتعاني من تقطيع في DX12:</strong>
+                حدّث إلى 615.78.08+.
+            </li>
+            <li>
+                <strong>إذا كنت على AMD وتريد أداء تتبع أشعة أفضل:</strong>
+                استخدم Mesa 26.0+.
+            </li>
+            <li>
+                <strong>إذا كنت تريد أداءً عامًا أفضل:</strong>
+                GameMode + MangoHud + Proton-GE.
+            </li>
+            <li>
+                <strong>إذا كنت على جهاز محمول (Steam Deck):</strong>
+                <code>epp_boost</code> وMGLRU
+                وShaderless هي الأولويات.
+            </li>
+        </ul>
+
+        <h2 id="best-practices">أفضل الممارسات</h2>
+
+        <ul>
+            <li>
+                <strong>قِس قبل أن تحسّن:</strong> استخدم
+                MangoHud لمعرفة
+                ما إذا كنت
+                محدودًا
+                بالمعالج
+                أم
+                ببطاقة
+                الرسوميات.
+            </li>
+            <li>
+                <strong>لا تطبق كل التحسينات دفعة واحدة:</strong> جرّب
+                واحدًا
+                في
+                كل
+                مرة،
+                وقِس
+                الأثر.
+            </li>
+            <li>
+                <strong>حدّث التعريفات:</strong> NVIDIA
+                وMesa
+                يضيفان
+                تحسينات
+                أداء
+                في
+                كل
+                إصدار.
+            </li>
+            <li>
+                <strong>لا تعطل mitigations الأمان:</strong> تعطيل
+                <code>split_lock_detect</code>
+                آمن
+                نسبيًا،
+                لكن
+                لا
+                تعطل
+                حماية
+                النواة
+                الأخرى.
+            </li>
+            <li>
+                <strong>استخدم Steam Play وProton-GE:</strong> لا
+                تتردد
+                في
+                تجربة
+                إصدارات
+                مختلفة
+                للعبة
+                معينة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل رفعت
+                <code>vm.max_map_count</code>؟ ←
+                <strong>نعم، إلى 2M+
+                للألعاب الحديثة</strong>
+            </li>
+            <li>
+                هل
+                فعّلت
+                MGLRU؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                ضبطت
+                EPP
+                أو
+                <code>epp_boost</code>؟ ←
+                <strong>نعم، خاصة
+                على AMD</strong>
+            </li>
+            <li>
+                هل
+                تستخدم
+                Shaderless
+                أو
+                nvshader
+                للألعاب
+                التي
+                تعاني
+                من
+                التقطيع؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                حدّثت
+                تعريف
+                NVIDIA
+                إلى
+                615.78.08+؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تستخدم
+                Mesa
+                26.0+
+                على
+                AMD؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تستخدم
+                GameMode
+                وMangoHud؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                جرّبت
+                Proton-GE
+                للألعاب
+                الصعبة؟ ←
+                <strong>نعم</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://wiki.archlinux.org/title/Gaming"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Arch Wiki — Gaming
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/FeralInteractive/gamemode"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    GameMode — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/flightlessmango/MangoHud"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MangoHud — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/GloriousEggroll/proton-ge-custom"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Proton-GE — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/cyberps96/Shaderless"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Shaderless — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://github.com/GhostKellz/nvshader"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    nvshader — GitHub
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://www.phoronix.com/"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    Phoronix — Linux Hardware Reviews & Benchmarks
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>ما أهم تحسين للألعاب على لينكس؟</h3>
+        <p>
+            يعتمد
+            على
+            مشكلتك.
+            إذا
+            كانت
+            الألعاب
+            تنهار،
+            فـ<code>vm.max_map_count</code>.
+            إذا
+            كان
+            التقطيع،
+            فـShaderless.
+            إذا
+            كان
+            زمن
+            الإطار
+            غير
+            ثابت،
+            فـ<code>epp_boost</code>.
+            ابدأ
+            بالتشخيص.
+        </p>
+
+        <h3>هل تعطيل split_lock_detect آمن؟</h3>
+        <p>
+            للاستخدام
+            الشخصي،
+            نعم.
+            يقلل
+            الأداء
+            في
+            بعض
+            الألعاب.
+            لا
+            تفعله
+            في
+            بيئات
+            متعددة
+            المستأجرين.
+        </p>
+
+        <h3>هل NVK (التعريف المفتوح) جاهز للألعاب؟</h3>
+        <p>
+            ليس
+            للأداء
+            الأقصى.
+            NVK
+            يعمل
+            بنحو
+            <strong>60%</strong>
+            من
+            أداء
+            التعريف
+            الرسمي
+            في
+            2026.
+            إذا
+            كان
+            الأداء
+            أولوية،
+            فاستخدم
+            التعريف
+            الرسمي.
+        </p>
+
+        <h3>هل Shaderless يعمل على AMD؟</h3>
+        <p>
+            يعمل،
+            لكن
+            التجميع
+            لم
+            يُختبر
+            بالكامل
+            على
+            AMD
+            بعد.
+            المشروع
+            يطلب
+            مختبِرين
+            من
+            AMD.
+            على
+            NVIDIA،
+            هو
+            أكثر
+            نضجًا.
+        </p>
+
+        <h3>ما الفرق بين GameMode وMangoHud؟</h3>
+        <p>
+            GameMode
+            يطبق
+            تحسينات
+            أداء.
+            MangoHud
+            يعرض
+            معلومات
+            الأداء.
+            يمكنك
+            استخدامهما
+            معًا
+            عبر
+            <code>MANGOHUD=1
+            gamemoderun
+            %command%</code>.
+        </p>
+    </PostLayout>
+</BaseLayout>
