@@ -1,0 +1,1120 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import PostLayout from "@/components/PostLayout.astro";
+
+const postModules = import.meta.glob("../posts/*.astro", { eager: true });
+const allPosts = Object.values(postModules)
+    .map((mod: any) => mod.post)
+    .sort((a, b) => b.pubDate.valueOf() - a.pubDate.valueOf());
+
+export const post = {
+    slug: "writing-clean-fast-vanilla-javascript",
+    title: "كتابة كود جافاسكريبت نظيف وسريع بدون مكتبات خارجية (Vanilla JS)",
+    metaTitle: "جافاسكريبت نظيف وسريع بدون مكتبات: دليل Vanilla JS",
+    description:
+        "دليل عملي لكتابة كود جافاسكريبت نظيف وسريع بدون مكتبات خارجية: الأداء، إدارة DOM، الأحداث، Fetch API، التخزين المحلي، Async/Await، Web Components، الأدوات المدمجة في المتصفح، والاختبارات.",
+    keywords: [
+        "Vanilla JS",
+        "جافاسكريبت نظيف",
+        "جافاسكريبت سريع",
+        "بدون مكتبات",
+        "Vanilla JavaScript 2026",
+        "DOM API",
+        "Fetch API",
+        "Web Components",
+        "JavaScript performance",
+        "إدارة الأحداث",
+        "تصميم كود جافاسكريبت",
+        "clean JavaScript",
+    ],
+    category: "برمجة",
+    author: "طلال عمران",
+    date: "1 يناير 2027",
+    pubDate: new Date("2027-01-01"),
+    tags: ["جافاسكريبت", "Vanilla JS", "أداء", "نظافة الكود", "DOM", "متصفحات"],
+    thumbnail: "/images/writing-clean-fast-vanilla-javascript.webp",
+};
+
+const tocItems = [
+    { id: "at-a-glance", label: "نظرة سريعة: خريطة Vanilla JS" },
+    { id: "why-vanilla", label: "لماذا Vanilla JS في 2027؟" },
+    { id: "clean-code", label: "الكود النظيف: قواعد وأسس" },
+    { id: "performance", label: "الأداء: القياس قبل التحسين" },
+    { id: "dom-selection", label: "اختيار عناصر DOM والتعامل معها" },
+    { id: "dom-mutation", label: "تعديل DOM: الكفاءة أولًا" },
+    { id: "events", label: "الأحداث: التفويض والتنظيم" },
+    { id: "async", label: "Fetch API وAsync/Await" },
+    { id: "error-handling", label: "معالجة الأخطاء" },
+    { id: "modules", label: "الوحدات (Modules): التنظيم دون حزم" },
+    { id: "storage", label: "التخزين المحلي والجلسات" },
+    { id: "web-components", label: "Web Components: مكونات أصلية" },
+    { id: "modern-apis", label: "واجهات حديثة: IntersectionObserver وAbortController" },
+    { id: "testing", label: "الاختبارات: أدوات المتصفح المدمجة" },
+    { id: "best-practices", label: "أفضل الممارسات في Vanilla JS" },
+    { id: "final-checklist", label: "قائمة تحقق نهائية" },
+    { id: "useful-links", label: "روابط ومصادر مفيدة" },
+    { id: "faq", label: "أسئلة شائعة" },
+];
+---
+
+<BaseLayout
+    title={post.title}
+    metaTitle={post.metaTitle}
+    description={post.description}
+    keywords={post.keywords}
+    canonical={`/posts/${post.slug}/`}
+    ogImage={post.thumbnail}
+    ogType="article"
+>
+    <PostLayout {post} allPosts={allPosts}>
+        <p>
+            في 2027، أصبحت جافاسكريبت الخام (Vanilla JS) خيارًا جادًا، وليس
+            مجرد "عودة إلى الماضي". المتصفحات الحديثة تقدم اليوم ما كان
+            يحتاج إلى مكتبات ضخمة قبل سنوات: <code>fetch</code>
+            للشبكة، <code>querySelector</code> للـDOM،
+            <code>IntersectionObserver</code> للتمرير،
+            <code>Web Components</code> للمكونات،
+            <code>async/await</code> للبرمجة غير المتزامنة.
+        </p>
+
+        <p>
+            المشكلة أن كثيرين يظنون أن "بدون مكتبات" يعني "كود بدائي".
+            العكس هو الصحيح: بدون مكتبات، تصبح <strong>مسؤولاً
+            عن كل شيء</strong> — عن الأداء، وعن الأمان، وعن
+            نظافة الكود. هذا الدليل لا يروج لترك الأطر، بل
+            يقدم مبادئ عملية لكتابة جافاسكريبت نظيفة وسريعة
+            يمكنك أن تفتخر بها، سواء كنت تستخدم مكتبات
+            أو لا. سنمر على الأداء، والـDOM، والأحداث،
+            والوحدات، والتخزين، والاختبارات، مع أمثلة
+            واقعية.
+        </p>
+
+        <nav
+            class="toc bg-navy-50 border border-navy-200 dark:bg-zinc-800 dark:border-zinc-700 rounded-lg p-8 my-6"
+            aria-label="جدول المحتويات"
+        >
+            <p class="font-bold text-lg mb-4 text-navy-700 dark:text-white">
+                محتويات المقال
+            </p>
+            <ol class="list-decimal list-inside space-y-3 text-lg">
+                {tocItems.map((item) => (
+                    <li>
+                        <a
+                            href={`#${item.id}`}
+                            class="text-navy-700 dark:text-white hover:text-accent dark:hover:text-accent hover:underline"
+                        >
+                            {item.label}
+                        </a>
+                    </li>
+                ))}
+            </ol>
+        </nav>
+
+        <h2 id="at-a-glance">نظرة سريعة: خريطة Vanilla JS</h2>
+
+        <p>
+            الجدول التالي يلخص المكونات الأساسية التي سنغطيها، مع
+            الفكرة التي يحلها كل منها:
+        </p>
+
+        <div class="overflow-x-auto my-4">
+            <div class="inline-block min-w-full overflow-hidden rounded-lg border border-navy-200 dark:border-zinc-700">
+                <table class="min-w-full text-right">
+                    <thead class="bg-navy-50 dark:bg-zinc-800 text-navy-700 dark:text-zinc-300">
+                        <tr>
+                            <th class="px-4 py-2 font-semibold">المكوّن</th>
+                            <th class="px-4 py-2 font-semibold">الوظيفة</th>
+                            <th class="px-4 py-2 font-semibold">مثال</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                        <tr>
+                            <td class="px-4 py-2"><strong>DOM API</strong></td>
+                            <td class="px-4 py-2">الوصول إلى الصفحة</td>
+                            <td class="px-4 py-2"><code>querySelector</code>، <code>classList</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Events</strong></td>
+                            <td class="px-4 py-2">التفاعل مع المستخدم</td>
+                            <td class="px-4 py-2"><code>addEventListener</code>، Event Delegation</td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Fetch</strong></td>
+                            <td class="px-4 py-2">طلبات الشبكة</td>
+                            <td class="px-4 py-2"><code>await fetch(url)</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Modules</strong></td>
+                            <td class="px-4 py-2">تنظيم الكود</td>
+                            <td class="px-4 py-2"><code>import/export</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Storage</strong></td>
+                            <td class="px-4 py-2">حفظ البيانات محليًا</td>
+                            <td class="px-4 py-2"><code>localStorage</code>، <code>IndexedDB</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Web Components</strong></td>
+                            <td class="px-4 py-2">مكونات قابلة لإعادة الاستخدام</td>
+                            <td class="px-4 py-2"><code>customElements.define</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>Observers</strong></td>
+                            <td class="px-4 py-2">مراقبة DOM والتمرير</td>
+                            <td class="px-4 py-2"><code>IntersectionObserver</code></td>
+                        </tr>
+                        <tr>
+                            <td class="px-4 py-2"><strong>AbortController</strong></td>
+                            <td class="px-4 py-2">إلغاء العمليات</td>
+                            <td class="px-4 py-2"><code>controller.abort()</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 id="why-vanilla">لماذا Vanilla JS في 2027؟</h2>
+
+        <p>
+            <img
+                src="/images/articles/writing-clean-fast-vanilla-javascript/01.webp"
+                alt="كتابة كود جافاسكريبت نظيف وسريع"
+                width="1200"
+                height="800"
+                loading="lazy"
+                class="w-full h-auto rounded-lg mb-4"
+            />
+        </p>
+
+        <p>
+            الأسباب عديدة. أولًا، <strong>الحجم</strong>. مكتبة مثل React
+            تضيف مئات الكيلوبايتات إلى حزمة JavaScript. في موقع
+            صغير أو صفحة هبوط أو لوحة تحكم بسيطة، هذا
+            عبء لا مبرر له. Vanilla JS لا يضيف شيئًا.
+        </p>
+
+        <p>
+            ثانيًا، <strong>الأداء</strong>. بدون طبقات إضافية
+            من التجريد، يصبح الكود أقرب إلى المتصفح.
+            التحديثات أسرع، والذاكرة أقل، والتحكم
+            أدق. في الأجهزة الضعيفة أو الاتصالات
+            البطيئة، الفرق ملموس.
+        </p>
+
+        <p>
+            ثالثًا، <strong>الاستدامة</strong>. المكتبات تتغير،
+            والأطر تُستبدل. Vanilla JS لا يعتمد على
+            إصدار معين أو شركة. الكود الذي تكتبه
+            اليوم سيعمل بعد عشر سنوات، لأن
+            المتصفحات تحافظ على توافقها الخلفي.
+        </p>
+
+        <p>
+            لكن هذا لا يعني أن الأطر "خطأ". إذا كنت تبني
+            تطبيقًا معقدًا بمئات المكونات، فالأطر
+            توفر وقتًا وجهدًا. القاعدة: <strong>لا
+            تستخدم مكتبة إلا إذا كانت تقدم لك
+            قيمة تفوق تكلفتها</strong>.
+        </p>
+
+        <h2 id="clean-code">الكود النظيف: قواعد وأسس</h2>
+
+        <p>
+            الكود النظيف هو الكود الذي يفهمه غيرك في
+            دقيقة. إنه لا يحتاج إلى تعليقات كثيرة،
+            لأن الأسماء تشرح نفسها. هذه القواعد:
+        </p>
+
+        <ul>
+            <li>
+                <strong>أسماء واضحة:</strong>
+                <code>getUserById</code> أفضل من
+                <code>getU</code>.
+            </li>
+            <li>
+                <strong>دوال صغيرة:</strong> كل دالة
+                تفعل شيئًا واحدًا. إذا تجاوزت
+                20 سطرًا، ففكر في تقسيمها.
+            </li>
+            <li>
+                <strong>تجنب التعليقات غير الضرورية:</strong> إذا
+                احتجت إلى تعليق لشرح ماذا
+                تفعل الدالة، فأعد تسميتها.
+            </li>
+            <li>
+                <strong>استخدم <code>const</code> افتراضيًا:</strong> و<code>let</code>
+                فقط عندما تحتاج إلى إعادة
+                التعيين.
+            </li>
+            <li>
+                <strong>تجنب المتغيرات العامة:</strong> استخدم
+                الوحدات (Modules) أو IIFE
+                لعزل النطاق.
+            </li>
+            <li>
+                <strong>لا تكرر الكود:</strong> إذا
+                كررت منطقًا، فاستخرج دالة.
+            </li>
+            <li>
+                <strong>استخدم أسماء أحداث واضحة:</strong> <code>handleClick</code>،
+                <code>onSubmit</code>، بدلًا من
+                <code>doStuff</code>.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// سيئ
+function p(d) {
+    let x = d.filter(i => i.a > 0);
+    let y = x.map(i => i.n);
+    return y;
+}
+
+// جيد
+function getPositivePrices(items) {
+    return items
+        .filter(item => item.price > 0)
+        .map(item => item.name);
+}`}</code></pre>
+
+        <h2 id="performance">الأداء: القياس قبل التحسين</h2>
+
+        <p>
+            التحسين بدون قياس مضيعة للوقت. استخدم
+            <strong>Performance API</strong> المدمج
+            في المتصفح:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`performance.mark("start");
+// ... الكود الذي تريد قياسه
+performance.mark("end");
+performance.measure("my-operation", "start", "end");
+
+const measures = performance.getEntriesByName("my-operation");
+console.log(measures[0].duration); // بالميلي ثانية`}</code></pre>
+
+        <p>
+            افتح <strong>Chrome DevTools → Performance</strong>
+            لرؤية المخطط الزمني. الأدوات المدمجة
+            كافية لتشخيص معظم المشاكل.
+        </p>
+
+        <p>
+            المبادئ العامة للأداء:
+        </p>
+
+        <ul>
+            <li>
+                <strong>قلل عدد عمليات DOM:</strong> كل
+                تعديل يكلف. اجمع التعديلات
+                في خطوة واحدة.
+            </li>
+            <li>
+                <strong>استخدم <code>DocumentFragment</code>:</strong> لإضافة
+                عناصر متعددة دون
+                إعادة رسم الصفحة
+                في كل مرة.
+            </li>
+            <li>
+                <strong>لا تقرأ وتكتب DOM بالتناوب:</strong> القراءة
+                بعد الكتابة تسبب
+                "Reflow". اجمع
+                القراءات ثم
+                الكتابات.
+            </li>
+            <li>
+                <strong>استخدم <code>requestAnimationFrame</code>:</strong> لتحديث
+                الشاشة في
+                التوقيت المناسب.
+            </li>
+            <li>
+                <strong>أجّل الكود غير الحرج:</strong> استخدم
+                <code>defer</code> أو
+                <code>async</code>
+                على وسوم
+                <code>&lt;script&gt;</code>.
+            </li>
+        </ul>
+
+        <h2 id="dom-selection">اختيار عناصر DOM والتعامل معها</h2>
+
+        <p>
+            <code>document.querySelector</code> و<code>querySelectorAll</code>
+            هما الأدوات الأساسية. استخدم
+            <code>getElementById</code> إذا كنت
+            تبحث عن عنصر بمعرف (أسرع قليلًا).
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const header = document.querySelector("header");
+const buttons = document.querySelectorAll("button.primary");
+const main = document.getElementById("main");`}</code></pre>
+
+        <p>
+            <code>querySelectorAll</code> يعيد
+            <code>NodeList</code> (ثابت، وليس
+            حيًا). يمكنك تحويله إلى مصفوفة
+            عبر <code>Array.from</code>
+            أو <code>[...buttons]</code>
+            لاستخدام طرق المصفوفات.
+        </p>
+
+        <p>
+            للعمل على عدة عناصر:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`buttons.forEach((btn) => {
+    btn.classList.add("ready");
+});
+
+// أو
+for (const btn of buttons) {
+    btn.classList.add("ready");
+}`}</code></pre>
+
+        <p>
+            استخدم <code>classList</code> بدلًا
+            من <code>className</code>. إنه
+            أسرع وأنظف:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`button.classList.add("active");
+button.classList.remove("disabled");
+button.classList.toggle("visible");
+console.log(button.classList.contains("active"));`}</code></pre>
+
+        <h2 id="dom-mutation">تعديل DOM: الكفاءة أولًا</h2>
+
+        <p>
+            التعديل المباشر على DOM مكلف. كل إضافة
+            أو حذف قد يسبب إعادة حساب
+            التخطيط (Layout) وإعادة الرسم
+            (Repaint). للحفاظ على
+            الأداء، استخدم:
+        </p>
+
+        <h3>DocumentFragment</h3>
+
+        <p>
+            <code>DocumentFragment</code> هو
+            حاوية خفيفة لا تُضاف إلى DOM.
+            تبني فيها العناصر ثم تضيفها
+            دفعة واحدة:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const list = document.getElementById("list");
+const fragment = document.createDocumentFragment();
+
+for (let i = 0; i < 1000; i++) {
+    const li = document.createElement("li");
+    li.textContent = \`Item \${i}\`;
+    fragment.appendChild(li);
+}
+
+list.appendChild(fragment); // إضافة واحدة`}</code></pre>
+
+        <p>
+            بدون <code>DocumentFragment</code>،
+            كانت القائمة ستُحدَّث 1000 مرة،
+            وهذا بطيء جدًا.
+        </p>
+
+        <h3>textContent بدلًا من innerHTML</h3>
+
+        <p>
+            <code>innerHTML</code> يسبب إعادة
+            تحليل HTML، وقد يفتح ثغرات
+            XSS إذا استخدمت مدخلات
+            المستخدم. <code>textContent</code>
+            أسرع وأكثر أمانًا:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// سيئ (وخطر)
+element.innerHTML = userInput;
+
+// جيد
+element.textContent = userInput;`}</code></pre>
+
+        <h2 id="events">الأحداث: التفويض والتنظيم</h2>
+
+        <p>
+            إضافة مستمع حدث لكل عنصر في قائمة
+            طويلة تستهلك الذاكرة وقد تبطئ
+            الصفحة. <strong>تفويض الأحداث
+            (Event Delegation)</strong> يحل
+            المشكلة:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const list = document.querySelector(".item-list");
+
+list.addEventListener("click", (event) => {
+    const item = event.target.closest(".item");
+    if (!item) return;
+    console.log("Clicked:", item.dataset.id);
+});`}</code></pre>
+
+        <p>
+            مستمع واحد على القائمة بدلًا من
+            مستمع لكل عنصر. ويعمل تلقائيًا
+            للعناصر المضافة لاحقًا.
+        </p>
+
+        <p>
+            نظّم أحداثك في دوال صغيرة:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function handleSubmit(event) {
+    event.preventDefault();
+    const formData = new FormData(event.target);
+    submitOrder(Object.fromEntries(formData));
+}
+
+document.querySelector("#order-form").addEventListener("submit", handleSubmit);`}</code></pre>
+
+        <p>
+            لإزالة المستمع، استخدم
+            <strong>AbortController</strong>
+            بدلًا من <code>removeEventListener</code>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const controller = new AbortController();
+
+document.addEventListener("keydown", onKeyDown, {
+    signal: controller.signal,
+});
+
+// لاحقًا
+controller.abort();`}</code></pre>
+
+        <p>
+            هذا أنظف من تمرير مرجع الدالة
+            لكل مستمع.
+        </p>
+
+        <h2 id="async">Fetch API وAsync/Await</h2>
+
+        <p>
+            <code>fetch</code> هي واجهة الشبكة المدمجة.
+            استخدمها مع <code>async/await</code>
+            لكتابة كود قابل للقراءة:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`async function fetchUser(id) {
+    const response = await fetch(\`/api/users/\${id}\`);
+    if (!response.ok) {
+        throw new Error(\`HTTP \${response.status}\`);
+    }
+    return response.json();
+}`}</code></pre>
+
+        <p>
+            لا تنسَ <code>response.ok</code>:
+            <code>fetch</code> لا يرفض الوعود
+            عند أخطاء HTTP (4xx، 5xx). يجب
+            أن تتحقق يدويًا.
+        </p>
+
+        <p>
+            لإلغاء الطلب، استخدم
+            <code>AbortController</code>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`async function search(query, signal) {
+    const response = await fetch(\`/api/search?q=\${encodeURIComponent(query)}\`, { signal });
+    return response.json();
+}
+
+const controller = new AbortController();
+search("vanilla js", controller.signal);
+
+// إلغاء
+controller.abort();`}</code></pre>
+
+        <p>
+            للطلبات المتوازية، استخدم
+            <code>Promise.all</code>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const [user, posts, comments] = await Promise.all([
+    fetchUser(1),
+    fetchPosts(1),
+    fetchComments(1),
+]);`}</code></pre>
+
+        <h2 id="error-handling">معالجة الأخطاء</h2>
+
+        <p>
+            الكود النظيف يعالج الأخطاء بوضوح.
+            لا تخفِ المشاكل تحت
+            <code>try/catch</code> صامت،
+            بل سجلها وأبلغ المستخدم.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`async function loadData() {
+    try {
+        const data = await fetchData();
+        render(data);
+    } catch (error) {
+        console.error("Failed to load data:", error);
+        showError("تعذر تحميل البيانات. حاول مرة أخرى.");
+    }
+}`}</code></pre>
+
+        <p>
+            للأخطاء العامة (Uncaught exceptions)،
+            استخدم <code>window.onerror</code>
+            و<code>window.addEventListener("unhandledrejection")</code>
+            لتسجيلها:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`window.addEventListener("error", (event) => {
+    console.error("Global error:", event.error);
+});
+
+window.addEventListener("unhandledrejection", (event) => {
+    console.error("Unhandled promise rejection:", event.reason);
+});`}</code></pre>
+
+        <h2 id="modules">الوحدات (Modules): التنظيم دون حزم</h2>
+
+        <p>
+            <code>import/export</code> أصبحت مدعومة
+            أصليًا في المتصفحات. لا حاجة
+            إلى Webpack أو Rollup لمشروع
+            صغير:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// utils.js
+export function formatDate(date) {
+    return new Intl.DateTimeFormat("ar").format(date);
+}
+
+export const API_URL = "https://api.example.com";
+
+// main.js
+import { formatDate, API_URL } from "./utils.js";`}</code></pre>
+
+        <p>
+            في HTML، استخدم <code>type="module"</code>:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`<script type="module" src="/js/main.js"></script>`}</code></pre>
+
+        <p>
+            الوحدات تفيد في:
+        </p>
+
+        <ul>
+            <li>
+                <strong>عزل النطاق:</strong> كل وحدة
+                نطاقها الخاص.
+            </li>
+            <li>
+                <strong>الاعتماديات الواضحة:</strong> تعرف
+                ما تستورده وما
+                تصدره.
+            </li>
+            <li>
+                <strong>التحميل المتأخر:</strong> الوحدات
+                تُحمَّل تلقائيًا
+                بطريقة
+                <code>defer</code>.
+            </li>
+        </ul>
+
+        <h2 id="storage">التخزين المحلي والجلسات</h2>
+
+        <p>
+            <code>localStorage</code> و<code>sessionStorage</code>
+            يخزنان بيانات نصية. <code>localStorage</code>
+            يبقى بعد إغلاق المتصفح، و<code>sessionStorage</code>
+            يختفي مع الجلسة.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`// حفظ كائن
+const user = { name: "Ali", theme: "dark" };
+localStorage.setItem("user", JSON.stringify(user));
+
+// استرجاع
+const stored = localStorage.getItem("user");
+const parsed = stored ? JSON.parse(stored) : null;
+
+// حذف
+localStorage.removeItem("user");`}</code></pre>
+
+        <p>
+            <strong>تحذير:</strong> <code>localStorage</code>
+            ليس آمنًا لتخزين الرموز (Tokens) أو
+            كلمات المرور، لأنه يمكن قراءته
+            من أي كود JavaScript في الصفحة.
+            استخدمه فقط للبيانات غير
+            الحساسة (مثل التفضيلات).
+        </p>
+
+        <p>
+            للبيانات الكبيرة، استخدم
+            <strong>IndexedDB</strong> (متزامن
+            مع المتصفح، وقادر على تخزين
+            كائنات أكثر تعقيدًا).
+        </p>
+
+        <h2 id="web-components">Web Components: مكونات أصلية</h2>
+
+        <p>
+            <strong>Web Components</strong> تسمح
+            بإنشاء عناصر HTML مخصصة بدون
+            أطر. ثلاثة أجزاء:
+        </p>
+
+        <ul>
+            <li>
+                <strong>Custom Elements:</strong> تعريف
+                عنصر HTML
+                جديد
+                (<code>&lt;my-card&gt;</code>).
+            </li>
+            <li>
+                <strong>Shadow DOM:</strong> عزل
+                الأنماط والبنية
+                الداخلية.
+            </li>
+            <li>
+                <strong>Templates:</strong> قوالب HTML
+                قابلة للاستنساخ.
+            </li>
+        </ul>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`class UserCard extends HTMLElement {
+    connectedCallback() {
+        const name = this.getAttribute("name") || "Anonymous";
+        this.innerHTML = \`
+            <style>
+                .card {
+                    border: 1px solid #ccc;
+                    padding: 1rem;
+                    border-radius: 0.5rem;
+                }
+            </style>
+            <div class="card">
+                <h2>\${name}</h2>
+            </div>
+        \`;
+    }
+}
+
+customElements.define("user-card", UserCard);`}</code></pre>
+
+        <p>
+            استخدمها في HTML:
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`<user-card name="Ali"></user-card>`}</code></pre>
+
+        <p>
+            Web Components ليست بديلًا كاملًا
+            عن React أو Vue، لكنها ممتازة
+            للمكونات الصغيرة القابلة
+            لإعادة الاستخدام.
+        </p>
+
+        <h2 id="modern-apis">واجهات حديثة: IntersectionObserver وAbortController</h2>
+
+        <p>
+            <strong>IntersectionObserver</strong> يراقب
+            ظهور العناصر في الشاشة،
+            وهو مثالي للتحميل
+            الكسول (Lazy Loading):
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+            entry.target.src = entry.target.dataset.src;
+            observer.unobserve(entry.target);
+        }
+    });
+});
+
+document.querySelectorAll("img[data-src]").forEach((img) => {
+    observer.observe(img);
+});`}</code></pre>
+
+        <p>
+            <strong>ResizeObserver</strong> يراقب
+            تغير أبعاد العناصر. <strong>MutationObserver</strong>
+            يراقب تغير DOM. هذه الواجهات
+            كانت تتطلب مكتبات قبل سنوات،
+            واليوم هي جزء من المتصفح.
+        </p>
+
+        <h2 id="testing">الاختبارات: أدوات المتصفح المدمجة</h2>
+
+        <p>
+            لا تحتاج إلى Jest أو Mocha لاختبار
+            كود Vanilla JS. يمكنك كتابة
+            اختبارات بسيطة باستخدام
+            <code>console.assert</code>
+            أو أدوات المتصفح مثل
+            <strong>Testing Library</strong>
+            إن أردت.
+        </p>
+
+        <pre dir="ltr" class="bg-zinc-900 text-zinc-100 rounded-lg p-4 overflow-x-auto text-left text-sm my-4"><code>{`function assert(condition, message) {
+    if (!condition) {
+        throw new Error(\`Assertion failed: \${message}\`);
+    }
+}
+
+function testFormatDate() {
+    assert(formatDate(new Date("2027-01-01")) === "1 يناير 2027", "formatDate");
+}
+
+testFormatDate();`}</code></pre>
+
+        <p>
+            للأتمتة، يمكنك استخدام
+            <strong>Playwright</strong> أو
+            <strong>Vitest</strong>، لكن
+            للمشاريع الصغيرة، لا تحتاج
+            إلى شيء أكثر من
+            <code>node:test</code> أو
+            حتى اختبارات يدوية
+            في وحدة التحكم.
+        </p>
+
+        <h2 id="best-practices">أفضل الممارسات في Vanilla JS</h2>
+
+        <ul>
+            <li>
+                <strong>استخدم <code>defer</code>:</strong> لتحميل
+                السكربتات دون
+                حجب الصفحة.
+            </li>
+            <li>
+                <strong>لا تستخدم متغيرات عامة:</strong> استخدم
+                الوحدات أو IIFE
+                لتجنب التلوث.
+            </li>
+            <li>
+                <strong>افصل المنطق عن العرض:</strong> ضع
+                الحسابات في
+                دوال نقية، والـDOM
+                في دوال
+                عرض.
+            </li>
+            <li>
+                <strong>استخدم <code>addEventListener</code> بدلًا
+                من <code>onclick</code>:</strong> أكثر
+                مرونة.
+            </li>
+            <li>
+                <strong>لا تعِد اختراع العجلة:</strong> استخدم
+                الواجهات المدمجة
+                قبل أن
+                تكتب
+                مكتبتك.
+            </li>
+            <li>
+                <strong>استخدم <code>const</code> و<code>let</code>:</strong> وتجنب
+                <code>var</code>.
+            </li>
+            <li>
+                <strong>اتبع PSR/ESLint:</strong> استخدم
+                <code>eslint</code>
+                إذا
+                كنت
+                تريد
+                اتساقًا
+                آليًا،
+                لكن
+                حتى
+                بدونه،
+                التزم
+                بقواعد
+                بسيطة.
+            </li>
+        </ul>
+
+        <h2 id="final-checklist">قائمة تحقق نهائية</h2>
+
+        <ul>
+            <li>
+                هل تستخدم
+                <code>const</code>
+                و<code>let</code>
+                بدلًا من
+                <code>var</code>؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تستخدم
+                <code>textContent</code>
+                بدلًا من
+                <code>innerHTML</code>؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تفوّض
+                الأحداث
+                في
+                القوائم
+                الطويلة؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تستخدم
+                <code>DocumentFragment</code>
+                للإضافات
+                المتعددة؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تتحقق
+                من
+                <code>response.ok</code>
+                في
+                <code>fetch</code>؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تستخدم
+                <code>AbortController</code>
+                لإلغاء
+                الطلبات
+                والمستمعات؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تنظم
+                الكود
+                في
+                وحدات
+                (Modules)؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تعالج
+                الأخطاء
+                بوضوح
+                دون
+                إخفائها؟ ←
+                <strong>نعم</strong>
+            </li>
+            <li>
+                هل
+                تقيس
+                الأداء
+                قبل
+                التحسين؟ ←
+                <strong>نعم</strong>
+            </li>
+        </ul>
+
+        <h2 id="useful-links">روابط ومصادر مفيدة</h2>
+
+        <p>
+            فيما يلي روابط رسمية ومراجع يمكنك الرجوع
+            إليها:
+        </p>
+
+        <ul>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/JavaScript"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — JavaScript Documentation
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — Document Object Model (DOM)
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — Fetch API
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — Web Components
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — Intersection Observer API
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/API/AbortController"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — AbortController
+                </a>
+            </li>
+            <li>
+                <a
+                    href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules"
+                    target="_blank"
+                    rel="nofollow noopener"
+                >
+                    MDN — JavaScript Modules
+                </a>
+            </li>
+        </ul>
+
+        <h2 id="faq">أسئلة شائعة</h2>
+
+        <h3>هل Vanilla JS كافٍ لمشروع حقيقي؟</h3>
+        <p>
+            نعم
+            للمشاريع
+            الصغيرة
+            والمتوسطة:
+            صفحات
+            الهبوط،
+            المدونات،
+            لوحات
+            التحكم
+            البسيطة،
+            الأدوات
+            الداخلية.
+            للمشاريع
+            الكبيرة
+            بمئات
+            المكونات،
+            قد
+            تحتاج
+            إلى
+            إطار
+            لتوفير
+            الوقت.
+        </p>
+
+        <h3>هل أحتاج إلى Webpack أو Vite مع Vanilla JS؟</h3>
+        <p>
+            لا،
+            إذا
+            كنت
+            تستخدم
+            وحدات
+            ES
+            أصلية
+            (<code>type="module"</code>).
+            المتصفحات
+            الحديثة
+            تدعمها
+            مباشرة.
+            Vite
+            مفيد
+            إذا
+            كنت
+            تستخدم
+            TypeScript
+            أو
+            تحتاج
+            إلى
+            تحسين
+            الحزم
+            للإنتاج.
+        </p>
+
+        <h3>كيف أدير الحالة (State) بدون مكتبة؟</h3>
+        <p>
+            استخدم
+            كائنًا
+            بسيطًا
+            ودوال
+            تحديث:
+            <code>const state = &#123; count: 0 &#125;; function
+            increment() &#123; state.count++; render(); &#125;</code>.
+            للمشاريع
+            الأكبر،
+            يمكنك
+            استخدام
+            نمط
+            "المخزن"
+            (Store) مع
+            <code>Proxy</code>
+            أو
+            <code>EventTarget</code>.
+        </p>
+
+        <h3>هل <code>innerHTML</code> دائمًا سيئ؟</h3>
+        <p>
+            ليس
+            دائمًا.
+            <code>innerHTML</code>
+            أسرع
+            من
+            إنشاء
+            العناصر
+            يدويًا
+            في
+            بعض
+            الحالات،
+            لكنه
+            خطر
+            إذا
+            أدخلت
+            بيانات
+            المستخدم.
+            استخدمه
+            فقط
+            مع
+            HTML
+            موثوق
+            أو
+            بعد
+            التنقية
+            (Sanitization).
+        </p>
+
+        <h3>كيف أختبر كود Vanilla JS؟</h3>
+        <p>
+            يمكنك
+            استخدام
+            <code>node:test</code>
+            للمنطق
+            النقي،
+            و<strong>Playwright</strong>
+            أو
+            <strong>Cypress</strong>
+            للاختبارات
+            التفاعلية.
+            للمشاريع
+            الصغيرة،
+            اختبارات
+            يدوية
+            في
+            وحدة
+            التحكم
+            كافية.
+        </p>
+    </PostLayout>
+</BaseLayout>
